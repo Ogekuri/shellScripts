@@ -663,14 +663,16 @@ def _render_box_table(
     """@brief Render one box-drawing table.
 
     @details Builds column widths from headers and rows, then emits top,
-    header, separator, body, and bottom lines using `┌ ┬ ┐ ├ ┼ ┤ └ ┴ ┘ ─`
-    and `│` glyphs, prefixing every line with `indent`. Time complexity
+    header, separator, body, and bottom lines using the rounded base glyphs
+    `╭ ╮ ╰ ╯ │ ─ ┬ ┴ ├ ┼ ┤` and the double-line header separator glyphs
+    `╞ ═ ╪ ╡`, prefixing every line with `indent`. Time complexity
     O(n*m) over table cells.
     @param headers {list[str]} Column header cells.
     @param rows {list[list[str]]} Body rows with one cell per column.
     @param indent {str} Left padding applied to every rendered line.
     @return {list[str]} Fully rendered table lines.
-    @satisfies REQ-097, REQ-108, REQ-118, REQ-119, REQ-120
+    @satisfies REQ-097, REQ-108, REQ-118, REQ-119, REQ-120, DES-071,
+    DES-072, DES-073
     """
 
     widths = [
@@ -690,9 +692,9 @@ def _render_box_table(
         )
         return f"{indent}│{body}│"
 
-    top = f"{indent}┌" + "┬".join("─" * (width + 2) for width in widths) + "┐"
-    separator = f"{indent}├" + "┼".join("─" * (width + 2) for width in widths) + "┤"
-    bottom = f"{indent}└" + "┴".join("─" * (width + 2) for width in widths) + "┘"
+    top = f"{indent}╭" + "┬".join("─" * (width + 2) for width in widths) + "╮"
+    separator = f"{indent}╞" + "╪".join("═" * (width + 2) for width in widths) + "╡"
+    bottom = f"{indent}╰" + "┴".join("─" * (width + 2) for width in widths) + "╯"
     lines = [top, _row(headers), separator]
     lines.extend(_row(row) for row in rows)
     lines.append(bottom)

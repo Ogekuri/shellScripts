@@ -2233,7 +2233,7 @@ from shell_scripts.utils import print_warn
 
 ---
 
-# config_cli.py | Python | 2314L | 65 symbols | 11 imports | 94 comments
+# config_cli.py | Python | 2316L | 65 symbols | 11 imports | 94 comments
 > Path: `src/shell_scripts/config_cli.py`
 
 ## Imports
@@ -2394,12 +2394,13 @@ Time complexity O(n) over default node count.
 
 ### fn `def _render_box_table(` `priv` (L660-661)
 
-### fn `def _row(cells: list[str]) -> str` `priv` (L681-692)
+### fn `def _row(cells: list[str]) -> str` `priv` (L683-694)
 - @brief Render one box-drawing table.
 - @brief Render one padded table row line.
 - @details Builds column widths from headers and rows, then emits top,
-header, separator, body, and bottom lines using `┌ ┬ ┐ ├ ┼ ┤ └ ┴ ┘ ─`
-and `│` glyphs, prefixing every line with `indent`. Time complexity
+header, separator, body, and bottom lines using the rounded base glyphs
+`╭ ╮ ╰ ╯ │ ─ ┬ ┴ ├ ┼ ┤` and the double-line header separator glyphs
+`╞ ═ ╪ ╡`, prefixing every line with `indent`. Time complexity
 O(n*m) over table cells.
 - @param headers {list[str]} Column header cells.
 - @param rows {list[list[str]]} Body rows with one cell per column.
@@ -2407,23 +2408,24 @@ O(n*m) over table cells.
 - @param cells {list[str]} Cell texts for the row.
 - @return {list[str]} Fully rendered table lines.
 - @return {str} Indented line framed by `│` glyphs.
-- @satisfies REQ-097, REQ-108, REQ-118, REQ-119, REQ-120
+- @satisfies REQ-097, REQ-108, REQ-118, REQ-119, REQ-120, DES-071,
+DES-072, DES-073
 
-### fn `def _render_json(value: Any) -> str` `priv` (L702-714)
+### fn `def _render_json(value: Any) -> str` `priv` (L704-716)
 - @brief Render one configuration value as compact JSON.
 - @details Scalars, lists, and mappings serialize deterministically with sorted keys and no ASCII escaping. Time complexity O(n) over value size.
 - @param value {Any} Configuration value to serialize.
 - @return {str} Single-line JSON representation.
 - @satisfies REQ-096, REQ-099
 
-### fn `def _render_default_value(parts: tuple[str, ...]) -> Any` `priv` (L715-729)
+### fn `def _render_default_value(parts: tuple[str, ...]) -> Any` `priv` (L717-731)
 - @brief Resolve one schema default value by path segments.
 - @details Navigates `DEFAULT_RUNTIME_CONFIG` by the supplied tuple and returns `None` when the path is absent, so rendering always has a comparable default. Time complexity O(n) over path depth.
 - @param parts {tuple[str,...]} Canonical path segments of one option.
 - @return {Any} Declared default value or `None`.
 - @satisfies REQ-096
 
-### fn `def _render_indicator(parts: tuple[str, ...], value: Any) -> str` `priv` (L730-748)
+### fn `def _render_indicator(parts: tuple[str, ...], value: Any) -> str` `priv` (L732-750)
 - @brief Render the default or custom indicator for one leaf value.
 - @details Emits `(default)` when the active value equals the schema default and `(custom | default: <Default_Value>)` otherwise. Time complexity O(1) plus default resolution.
 - @param parts {tuple[str,...]} Canonical path segments of one option.
@@ -2431,9 +2433,9 @@ O(n*m) over table cells.
 - @return {str} Indicator token without surrounding parentheses content markers.
 - @satisfies REQ-096
 
-### fn `def _render_print_leaf(` `priv` (L749-757)
+### fn `def _render_print_leaf(` `priv` (L751-759)
 
-### fn `def _render_print_children(` `priv` (L857-862)
+### fn `def _render_print_children(` `priv` (L859-864)
 - @brief Render one `--print` leaf option block.
 - @details Emits the leaf line with the `= <JSON>` value, the default or
 custom indicator, the selection action hint, and the collection summary
@@ -2454,7 +2456,7 @@ collection size.
 - @satisfies REQ-096, REQ-097, REQ-115, REQ-118, REQ-119, REQ-120,
 REQ-121, REQ-133
 
-### fn `def _plain_kind_label(kind: str) -> str` `priv` (L908-927)
+### fn `def _plain_kind_label(kind: str) -> str` `priv` (L910-929)
 - @brief Render one `--print` tree level.
 - @brief Render one capitalized schema kind label.
 - @details Emits a `│` bar line before each subgroup, `├──`/`└──` branch
@@ -2474,14 +2476,14 @@ connectors, node names printed verbatim as CLI path tokens, and the
 REQ-118, REQ-119, REQ-120, REQ-121, REQ-133
 - @satisfies REQ-107
 
-### fn `def _render_kind_label(node: OptionSpec) -> str` `priv` (L928-963)
+### fn `def _render_kind_label(node: OptionSpec) -> str` `priv` (L930-965)
 - @brief Render the composite `--info` type label of one option.
 - @details Produces `[String]`, `[Integer]`, `[Float]`, `[Boolean]`, `[Selection]`, `[Array[<Item>]]`, `[Array[Dictionary]]`, `[Map[String, <Value>]]`, and `[Dictionary]` labels, appending the schema-declared constraint after a colon when declared. Time complexity O(1).
 - @param node {OptionSpec} Schema record of the option.
 - @return {str} Bracketed type label without the surrounding brackets content markers applied by the caller.
 - @satisfies REQ-107, REQ-112, REQ-113
 
-### fn `def _first_default_collection_sample(node: OptionSpec, parts: tuple[str, ...]) -> tuple[str, str]` `priv` (L964-987)
+### fn `def _first_default_collection_sample(node: OptionSpec, parts: tuple[str, ...]) -> tuple[str, str]` `priv` (L966-989)
 - @brief Derive one concrete copy-pasteable collection sample.
 - @details Reads the schema default collection and returns the first list element JSON token or the first map key and JSON value token, falling back to placeholder tokens when the default collection is empty. Time complexity O(1) over the first entry.
 - @param node {OptionSpec} Schema record of the collection option.
@@ -2489,9 +2491,9 @@ REQ-118, REQ-119, REQ-120, REQ-121, REQ-133
 - @return {tuple[str,str]} `(item_or_key_token, value_token)`.
 - @satisfies REQ-110, REQ-113, REQ-133
 
-### fn `def _render_info_leaf(` `priv` (L988-995)
+### fn `def _render_info_leaf(` `priv` (L990-997)
 
-### fn `def _render_object_row_template(node: OptionSpec) -> str` `priv` (L1128-1150)
+### fn `def _render_object_row_template(node: OptionSpec) -> str` `priv` (L1130-1152)
 - @brief Render one `--info` leaf option block.
 - @brief Build one ready-to-use JSON row template for an object array.
 - @details Emits the `[<Type>] <description>` header line and the
@@ -2516,9 +2518,9 @@ Time complexity O(n) over declared choices and item fields.
 REQ-117, REQ-133
 - @satisfies REQ-112, REQ-133
 
-### fn `def _render_info_children(` `priv` (L1151-1155)
+### fn `def _render_info_children(` `priv` (L1153-1157)
 
-### fn `def _atomic_write_text(target: Path, content: str) -> None` `priv` (L1190-1227)
+### fn `def _atomic_write_text(target: Path, content: str) -> None` `priv` (L1192-1229)
 - @brief Render one `--info` hierarchy level.
 - @brief Write one text file atomically via a same-directory temporary.
 - @details Emits a `│` bar line before each subgroup, `├──`/`└──` branch
@@ -2539,25 +2541,25 @@ connectors, node names printed verbatim as CLI path tokens, and the
 REQ-117, REQ-133
 - @satisfies DES-037, REQ-103, REQ-105
 
-### fn `def _render_default_config_text() -> str` `priv` (L1228-1245)
+### fn `def _render_default_config_text() -> str` `priv` (L1230-1247)
 - @brief Render the system default configuration file content.
 - @details Serializes `DEFAULT_RUNTIME_CONFIG` with sorted keys, two-space indentation, and a trailing newline for deterministic bootstrapped content. Time complexity O(n) over configuration size.
 - @return {str} Canonical default configuration JSON text.
 - @satisfies REQ-116
 
-### fn `def _ensure_bootstrap() -> bool` `priv` (L1246-1269)
+### fn `def _ensure_bootstrap() -> bool` `priv` (L1248-1271)
 - @brief Initialize the configuration file with defaults when missing.
 - @details Creates the configuration parent directory and writes the default JSON payload when `config.json` does not exist, so every configuration command executes against an initialized file; existing files are left untouched. Time complexity O(n) over configuration size on the initialization path, O(1) otherwise.
 - @return {bool} `True` when the configuration file exists or was initialized; `False` when initialization failed.
 - @satisfies REQ-116
 
-### fn `def _load_overrides() -> "tuple[dict[str, Any] | None, str | None]"` `priv` (L1270-1295)
+### fn `def _load_overrides() -> "tuple[dict[str, Any] | None, str | None]"` `priv` (L1272-1297)
 - @brief Load on-disk configuration overrides.
 - @details Reads the canonical config file and returns its object payload; a missing file yields an empty mapping, while unreadable files, invalid JSON, and non-object roots yield an error message. Time complexity O(n) over file size.
 - @return {tuple[dict|None, str|None]} `(payload, None)` on success or `(None, error_message)` on failure.
 - @satisfies REQ-101, REQ-103, REQ-105
 
-### fn `def _write_overrides(payload: dict[str, Any]) -> None` `priv` (L1296-1314)
+### fn `def _write_overrides(payload: dict[str, Any]) -> None` `priv` (L1298-1316)
 - @brief Persist configuration overrides to the canonical config file.
 - @details Writes sorted-key, two-space-indented JSON with a trailing newline through the atomic same-directory temporary-file write. Time complexity O(n) over payload size.
 - @param payload {dict[str,Any]} Full on-disk override mapping.
@@ -2565,7 +2567,7 @@ REQ-117, REQ-133
 - @throws {OSError} Propagated when the atomic write fails.
 - @satisfies DES-037, REQ-103, REQ-105
 
-### fn `def _validate_scalar_kind(value: Any, kind: str, spec: OptionSpec) -> str | None` `priv` (L1315-1358)
+### fn `def _validate_scalar_kind(value: Any, kind: str, spec: OptionSpec) -> str | None` `priv` (L1317-1360)
 - @brief Validate one already-typed scalar against a schema kind.
 - @details Enforces strict Python/JSON type separation: booleans are not integers, integers are not floats, strings are non-empty, and selection values must be declared choices when choices exist. Time complexity O(1).
 - @param value {Any} Typed candidate value.
@@ -2574,7 +2576,7 @@ REQ-117, REQ-133
 - @return {str|None} `None` when valid; the error explanation otherwise.
 - @satisfies REQ-101, REQ-102
 
-### fn `def _validate_array_payload(payload: Any, spec: OptionSpec) -> str | None` `priv` (L1359-1383)
+### fn `def _validate_array_payload(payload: Any, spec: OptionSpec) -> str | None` `priv` (L1361-1385)
 - @brief Validate one decoded array payload against its item schema.
 - @details For object arrays validates every row as a dictionary whose present fields match the declared `FieldSpec` kinds and whose required fields are present; for primitive arrays validates every element against the declared item kind. Time complexity O(n) over array length.
 - @param payload {Any} Decoded JSON array candidate.
@@ -2582,7 +2584,7 @@ REQ-117, REQ-133
 - @return {str|None} `None` when valid; the error explanation otherwise.
 - @satisfies REQ-102, REQ-124, REQ-128
 
-### fn `def _validate_object_row(item: Any, index: int, spec: OptionSpec) -> str | None` `priv` (L1384-1413)
+### fn `def _validate_object_row(item: Any, index: int, spec: OptionSpec) -> str | None` `priv` (L1386-1415)
 - @brief Validate one object-array row against its declared fields.
 - @details Requires a dictionary, rejects undeclared keys when fields are declared, enforces required-field presence, and validates each present field kind. Time complexity O(n) over row field count.
 - @param item {Any} Decoded row candidate.
@@ -2591,7 +2593,7 @@ REQ-117, REQ-133
 - @return {str|None} `None` when valid; the error explanation otherwise.
 - @satisfies REQ-102, REQ-124, REQ-128
 
-### fn `def _validate_map_payload(payload: Any, spec: OptionSpec) -> str | None` `priv` (L1414-1440)
+### fn `def _validate_map_payload(payload: Any, spec: OptionSpec) -> str | None` `priv` (L1416-1442)
 - @brief Validate one decoded map payload against its value kind.
 - @details Requires a JSON object with non-empty string keys and validates every value against the declared map value kind; `list` value kinds denote vectors of non-empty strings. Time complexity O(n) over entry count.
 - @param payload {Any} Decoded JSON object candidate.
@@ -2599,14 +2601,14 @@ REQ-117, REQ-133
 - @return {str|None} `None` when valid; the error explanation otherwise.
 - @satisfies REQ-102, REQ-127, REQ-128
 
-### fn `def _validate_string_vector(value: Any) -> str | None` `priv` (L1441-1458)
+### fn `def _validate_string_vector(value: Any) -> str | None` `priv` (L1443-1460)
 - @brief Validate one vector of non-empty strings.
 - @details Accepts only JSON arrays whose elements are non-empty strings, matching the runtime command-vector normalization contract. Time complexity O(n) over vector length.
 - @param value {Any} Decoded JSON array candidate.
 - @return {str|None} `None` when valid; the error explanation otherwise.
 - @satisfies REQ-102, REQ-127
 
-### fn `def _coerce_token(raw: str, kind: str, spec: OptionSpec) -> "tuple[bool, Any, str | None]"` `priv` (L1459-1517)
+### fn `def _coerce_token(raw: str, kind: str, spec: OptionSpec) -> "tuple[bool, Any, str | None]"` `priv` (L1461-1519)
 - @brief Coerce one raw CLI token into a strict schema-typed value.
 - @details s Maps `boolean` tokens to JSON booleans, `integer` tokens to JSON numbers, `float` tokens to finite JSON numbers, `selection` and `string` tokens to non-empty strings, and JSON-parses `list`, `map`, and `object` tokens before payload validation. Time complexity O(n) over token length.
 - @param raw {str} Raw value token from the CLI.
@@ -2615,7 +2617,7 @@ REQ-117, REQ-133
 - @return {tuple[bool, Any, str|None]} `(ok, value, error)` triple.
 - @satisfies REQ-101, REQ-102
 
-### fn `def _coerce_value(raw: str, spec: OptionSpec) -> "tuple[bool, Any, str | None]"` `priv` (L1518-1531)
+### fn `def _coerce_value(raw: str, spec: OptionSpec) -> "tuple[bool, Any, str | None]"` `priv` (L1520-1533)
 - @brief Coerce one raw CLI token by the option schema kind.
 - @details Thin adapter delegating to `_coerce_token` with the option's own kind. Time complexity O(n) over token length.
 - @param raw {str} Raw value token from the CLI.
@@ -2623,7 +2625,7 @@ REQ-117, REQ-133
 - @return {tuple[bool, Any, str|None]} `(ok, value, error)` triple.
 - @satisfies REQ-101, REQ-102
 
-### fn `def _ensure_choice_allowed(path: str, spec: OptionSpec, value: Any) -> str | None` `priv` (L1532-1556)
+### fn `def _ensure_choice_allowed(path: str, spec: OptionSpec, value: Any) -> str | None` `priv` (L1534-1558)
 - @brief Validate one value against declared selection choices.
 - @details Returns an explanatory error listing every allowed choice when the value is not declared and choices exist. Time complexity O(n) over choice count.
 - @param path {str} Raw CLI path used in the error message.
@@ -2632,9 +2634,9 @@ REQ-117, REQ-133
 - @return {str|None} `None` when allowed; the error explanation otherwise.
 - @satisfies REQ-102
 
-### fn `def _index_out_of_bounds_message(` `priv` (L1557-1558)
+### fn `def _index_out_of_bounds_message(` `priv` (L1559-1560)
 
-### fn `def _find_item_field(node: OptionSpec, name: str) -> "FieldSpec | None"` `priv` (L1584-1600)
+### fn `def _find_item_field(node: OptionSpec, name: str) -> "FieldSpec | None"` `priv` (L1586-1602)
 - @brief Build one explicit out-of-bounds index error message.
 - @brief Locate one declared item field by name.
 - @details States the valid index range and the `:append` alternative for
@@ -2652,9 +2654,9 @@ row operations; insert operations state the valid insert-position range
 - @satisfies REQ-122, REQ-126, REQ-131
 - @satisfies REQ-127, REQ-130
 
-### fn `def _coerce_array_item(` `priv` (L1601-1602)
+### fn `def _coerce_array_item(` `priv` (L1603-1604)
 
-### fn `def _overwrite_message_array(leaf_name: str, items: Any) -> str` `priv` (L1629-1648)
+### fn `def _overwrite_message_array(leaf_name: str, items: Any) -> str` `priv` (L1631-1650)
 - @brief Coerce one raw CLI token as one array item.
 - @brief Build the whole-array overwrite confirmation message.
 - @details For object arrays JSON-parses the token and validates the row
@@ -2670,7 +2672,7 @@ against the declared item kind. Time complexity O(n) over token length.
 - @satisfies REQ-124, REQ-125, REQ-126
 - @satisfies REQ-128
 
-### fn `def _append_message(leaf_name: str, item: Any, index: int) -> str` `priv` (L1649-1665)
+### fn `def _append_message(leaf_name: str, item: Any, index: int) -> str` `priv` (L1651-1667)
 - @brief Build the append confirmation message with the assigned index.
 - @details Object rows use the object wording; primitive items embed the JSON-encoded value. Time complexity O(n) over item size.
 - @param leaf_name {str} Schema leaf name used in the message.
@@ -2679,16 +2681,16 @@ against the declared item kind. Time complexity O(n) over token length.
 - @return {str} Complete confirmation message.
 - @satisfies REQ-124
 
-### fn `def print_config_cli_help(command: str) -> None` (L1666-1737)
+### fn `def print_config_cli_help(command: str) -> None` (L1668-1739)
 - @brief Print command-specific inline usage help.
 - @details Documents the `:` hierarchical path syntax, the array and map path tokens, accepted value formats, environment acquisition, and per-command examples for one of `--get`, `--set`, or `--unset`. Time complexity O(1).
 - @param command {str} Command token requesting inline help.
 - @return {None} Writes help text to stdout.
 - @satisfies REQ-109, DES-038
 
-### fn `def _resolve_subtree_node(` `priv` (L1738-1739)
+### fn `def _resolve_subtree_node(` `priv` (L1740-1741)
 
-### fn `def do_print_raw() -> int` (L1762-1789)
+### fn `def do_print_raw() -> int` (L1764-1791)
 - @brief Resolve one `--print`/`--info` sub-path into a render unit.
 - @brief Print the on-disk configuration file verbatim.
 - @details Walks the schema by the full path and wraps the reached node as
@@ -2703,28 +2705,28 @@ one-entry render tuple, or `(None, error_message)` on failure.
 - @satisfies REQ-095, REQ-107
 - @satisfies DES-032, DES-034, REQ-094, REQ-098, REQ-114, REQ-116, REQ-132
 
-### fn `def do_print(path: str | None = None) -> int` (L1790-1841)
+### fn `def do_print(path: str | None = None) -> int` (L1792-1843)
 - @brief Render the effective configuration as an options tree.
 - @details Bootstraps the missing configuration file, deep-merges on-disk overrides onto hardcoded defaults, then renders the schema-ordered tree with branch connectors, `[Path: ...]` badges, `= <JSON>` scalar leaves carrying default or custom indicators, selection tables with action hints, and collection summary tables; an optional `:`-separated sub-path restricts rendering to that subtree or leaf. The root annotation reports `ACTIVE` when the config file exists and `DEFAULT` otherwise. Time complexity O(n) over configuration size.
 - @param path {str|None} Optional sub-path restricting the rendered subtree, for example `dispatch:diff`.
 - @return {int} `0` on success; `1` on schema divergence or unknown paths.
 - @satisfies DES-034, REQ-095, REQ-096, REQ-097, REQ-098, REQ-115, REQ-116, REQ-117, REQ-118, REQ-119, REQ-120, REQ-121, REQ-132, REQ-133
 
-### fn `def do_info(path: str | None = None) -> int` (L1842-1878)
+### fn `def do_info(path: str | None = None) -> int` (L1844-1880)
 - @brief Render the configurable parameter hierarchy with descriptions.
 - @details Emits the schema-ordered tree with per-group descriptions and `[Path: ...]` badges, per-option type labels and short descriptions, `Default` and full-path `Set cmd` lines for scalars, `Value`/`Default`/`Meaning` allowed-value tables with `Set cmd` and `Reset cmd` lines for selections, add/insert/update/delete/overwrite clear command lines for arrays, set/remove/overwrite/clear command lines for maps, and full-overwrite/reset lines for objects; an optional `:`-separated sub-path restricts rendering to that subtree or leaf. Time complexity O(n) over schema node count.
 - @param path {str|None} Optional sub-path restricting the rendered documentation subtree, for example `management`.
 - @return {int} `0` on success; `1` on schema divergence or unknown paths.
 - @satisfies DES-034, DES-036, REQ-107, REQ-108, REQ-110, REQ-111, REQ-112, REQ-113, REQ-116, REQ-117, REQ-132, REQ-133
 
-### fn `def do_get(path: str | None) -> int` (L1879-1972)
+### fn `def do_get(path: str | None) -> int` (L1881-1974)
 - @brief Read one configuration value by hierarchical path.
 - @details Bootstraps the missing configuration file, resolves the `:`-separated path against the schema registry and the effective configuration, supports array rows by 0-based index, object-row cells by field name, and dynamic map keys by key token, prints scalars as clean single-line JSON and object or array subtrees as indented JSON, and fails with explicit stderr errors for unknown paths, out-of-bounds indexes, and missing keys or fields. Time complexity O(n) over subtree size.
 - @param path {str|None} Hierarchical path token, for example `management:upgrade` or `dispatch:diff:fallback:0`.
 - @return {int} `0` on success; `1` for missing arguments, unknown paths, out-of-bounds indexes, or absent values, keys, or fields.
 - @satisfies DES-034, DES-038, REQ-098, REQ-099, REQ-100, REQ-109, REQ-116, REQ-122, REQ-123, REQ-131, REQ-132
 
-### fn `def do_set(path: str | None, value: str | None) -> int` (L1973-2169)
+### fn `def do_set(path: str | None, value: str | None) -> int` (L1975-2171)
 - @brief Set one configuration value by hierarchical path.
 - @details Bootstraps the missing configuration file, resolves the target operation from the path tokens, resolves `$NAME` tokens from the environment, coerces the value to the strict schema type, validates schema constraints, applies the mutation to the effective configuration (defaults merged with overrides), persists the resulting collection or scalar as one override value through the atomic write, and prints an operation-specific confirmation. Time complexity O(n) over configuration size.
 - @param path {str|None} Hierarchical path token optionally ending with array or map operation tokens.
@@ -2732,7 +2734,7 @@ one-entry render tuple, or `(None, error_message)` on failure.
 - @return {int} `0` on success; `1` for missing arguments, unknown paths, invalid values, disallowed choices, out-of-bounds indexes, undefined environment variables, or unreadable config files.
 - @satisfies DES-034, DES-037, DES-038, DES-039, REQ-101, REQ-102, REQ-103, REQ-104, REQ-109, REQ-116, REQ-124, REQ-125, REQ-126, REQ-127, REQ-128, REQ-131, REQ-132
 
-### fn `def do_unset(path: str | None) -> int` (L2170-2298)
+### fn `def do_unset(path: str | None) -> int` (L2172-2300)
 - @brief Remove one configuration override by hierarchical path.
 - @details Bootstraps the missing configuration file, resolves the target operation from the path tokens, removes the override key (leaf or subtree), deletes one array row with immediate contiguous re-indexing, resets one object-row field to its declared default or removes the undeclared key, removes one dynamic map key, persists atomically, and prints the operation-specific confirmation. Time complexity O(n) over configuration size.
 - @param path {str|None} Hierarchical path token optionally ending with array or map removal tokens.
@@ -2769,44 +2771,44 @@ one-entry render tuple, or `(None, error_message)` on failure.
 |`find_schema_mismatches`|fn|pub|605-635|def find_schema_mismatches() -> list[str]|
 |`_fail_on_schema_mismatch`|fn|priv|641-659|def _fail_on_schema_mismatch() -> bool|
 |`_render_box_table`|fn|priv|660-661|def _render_box_table(|
-|`_row`|fn|priv|681-692|def _row(cells: list[str]) -> str|
-|`_render_json`|fn|priv|702-714|def _render_json(value: Any) -> str|
-|`_render_default_value`|fn|priv|715-729|def _render_default_value(parts: tuple[str, ...]) -> Any|
-|`_render_indicator`|fn|priv|730-748|def _render_indicator(parts: tuple[str, ...], value: Any)...|
-|`_render_print_leaf`|fn|priv|749-757|def _render_print_leaf(|
-|`_render_print_children`|fn|priv|857-862|def _render_print_children(|
-|`_plain_kind_label`|fn|priv|908-927|def _plain_kind_label(kind: str) -> str|
-|`_render_kind_label`|fn|priv|928-963|def _render_kind_label(node: OptionSpec) -> str|
-|`_first_default_collection_sample`|fn|priv|964-987|def _first_default_collection_sample(node: OptionSpec, pa...|
-|`_render_info_leaf`|fn|priv|988-995|def _render_info_leaf(|
-|`_render_object_row_template`|fn|priv|1128-1150|def _render_object_row_template(node: OptionSpec) -> str|
-|`_render_info_children`|fn|priv|1151-1155|def _render_info_children(|
-|`_atomic_write_text`|fn|priv|1190-1227|def _atomic_write_text(target: Path, content: str) -> None|
-|`_render_default_config_text`|fn|priv|1228-1245|def _render_default_config_text() -> str|
-|`_ensure_bootstrap`|fn|priv|1246-1269|def _ensure_bootstrap() -> bool|
-|`_load_overrides`|fn|priv|1270-1295|def _load_overrides() -> "tuple[dict[str, Any] | None, st...|
-|`_write_overrides`|fn|priv|1296-1314|def _write_overrides(payload: dict[str, Any]) -> None|
-|`_validate_scalar_kind`|fn|priv|1315-1358|def _validate_scalar_kind(value: Any, kind: str, spec: Op...|
-|`_validate_array_payload`|fn|priv|1359-1383|def _validate_array_payload(payload: Any, spec: OptionSpe...|
-|`_validate_object_row`|fn|priv|1384-1413|def _validate_object_row(item: Any, index: int, spec: Opt...|
-|`_validate_map_payload`|fn|priv|1414-1440|def _validate_map_payload(payload: Any, spec: OptionSpec)...|
-|`_validate_string_vector`|fn|priv|1441-1458|def _validate_string_vector(value: Any) -> str | None|
-|`_coerce_token`|fn|priv|1459-1517|def _coerce_token(raw: str, kind: str, spec: OptionSpec) ...|
-|`_coerce_value`|fn|priv|1518-1531|def _coerce_value(raw: str, spec: OptionSpec) -> "tuple[b...|
-|`_ensure_choice_allowed`|fn|priv|1532-1556|def _ensure_choice_allowed(path: str, spec: OptionSpec, v...|
-|`_index_out_of_bounds_message`|fn|priv|1557-1558|def _index_out_of_bounds_message(|
-|`_find_item_field`|fn|priv|1584-1600|def _find_item_field(node: OptionSpec, name: str) -> "Fie...|
-|`_coerce_array_item`|fn|priv|1601-1602|def _coerce_array_item(|
-|`_overwrite_message_array`|fn|priv|1629-1648|def _overwrite_message_array(leaf_name: str, items: Any) ...|
-|`_append_message`|fn|priv|1649-1665|def _append_message(leaf_name: str, item: Any, index: int...|
-|`print_config_cli_help`|fn|pub|1666-1737|def print_config_cli_help(command: str) -> None|
-|`_resolve_subtree_node`|fn|priv|1738-1739|def _resolve_subtree_node(|
-|`do_print_raw`|fn|pub|1762-1789|def do_print_raw() -> int|
-|`do_print`|fn|pub|1790-1841|def do_print(path: str | None = None) -> int|
-|`do_info`|fn|pub|1842-1878|def do_info(path: str | None = None) -> int|
-|`do_get`|fn|pub|1879-1972|def do_get(path: str | None) -> int|
-|`do_set`|fn|pub|1973-2169|def do_set(path: str | None, value: str | None) -> int|
-|`do_unset`|fn|pub|2170-2298|def do_unset(path: str | None) -> int|
+|`_row`|fn|priv|683-694|def _row(cells: list[str]) -> str|
+|`_render_json`|fn|priv|704-716|def _render_json(value: Any) -> str|
+|`_render_default_value`|fn|priv|717-731|def _render_default_value(parts: tuple[str, ...]) -> Any|
+|`_render_indicator`|fn|priv|732-750|def _render_indicator(parts: tuple[str, ...], value: Any)...|
+|`_render_print_leaf`|fn|priv|751-759|def _render_print_leaf(|
+|`_render_print_children`|fn|priv|859-864|def _render_print_children(|
+|`_plain_kind_label`|fn|priv|910-929|def _plain_kind_label(kind: str) -> str|
+|`_render_kind_label`|fn|priv|930-965|def _render_kind_label(node: OptionSpec) -> str|
+|`_first_default_collection_sample`|fn|priv|966-989|def _first_default_collection_sample(node: OptionSpec, pa...|
+|`_render_info_leaf`|fn|priv|990-997|def _render_info_leaf(|
+|`_render_object_row_template`|fn|priv|1130-1152|def _render_object_row_template(node: OptionSpec) -> str|
+|`_render_info_children`|fn|priv|1153-1157|def _render_info_children(|
+|`_atomic_write_text`|fn|priv|1192-1229|def _atomic_write_text(target: Path, content: str) -> None|
+|`_render_default_config_text`|fn|priv|1230-1247|def _render_default_config_text() -> str|
+|`_ensure_bootstrap`|fn|priv|1248-1271|def _ensure_bootstrap() -> bool|
+|`_load_overrides`|fn|priv|1272-1297|def _load_overrides() -> "tuple[dict[str, Any] | None, st...|
+|`_write_overrides`|fn|priv|1298-1316|def _write_overrides(payload: dict[str, Any]) -> None|
+|`_validate_scalar_kind`|fn|priv|1317-1360|def _validate_scalar_kind(value: Any, kind: str, spec: Op...|
+|`_validate_array_payload`|fn|priv|1361-1385|def _validate_array_payload(payload: Any, spec: OptionSpe...|
+|`_validate_object_row`|fn|priv|1386-1415|def _validate_object_row(item: Any, index: int, spec: Opt...|
+|`_validate_map_payload`|fn|priv|1416-1442|def _validate_map_payload(payload: Any, spec: OptionSpec)...|
+|`_validate_string_vector`|fn|priv|1443-1460|def _validate_string_vector(value: Any) -> str | None|
+|`_coerce_token`|fn|priv|1461-1519|def _coerce_token(raw: str, kind: str, spec: OptionSpec) ...|
+|`_coerce_value`|fn|priv|1520-1533|def _coerce_value(raw: str, spec: OptionSpec) -> "tuple[b...|
+|`_ensure_choice_allowed`|fn|priv|1534-1558|def _ensure_choice_allowed(path: str, spec: OptionSpec, v...|
+|`_index_out_of_bounds_message`|fn|priv|1559-1560|def _index_out_of_bounds_message(|
+|`_find_item_field`|fn|priv|1586-1602|def _find_item_field(node: OptionSpec, name: str) -> "Fie...|
+|`_coerce_array_item`|fn|priv|1603-1604|def _coerce_array_item(|
+|`_overwrite_message_array`|fn|priv|1631-1650|def _overwrite_message_array(leaf_name: str, items: Any) ...|
+|`_append_message`|fn|priv|1651-1667|def _append_message(leaf_name: str, item: Any, index: int...|
+|`print_config_cli_help`|fn|pub|1668-1739|def print_config_cli_help(command: str) -> None|
+|`_resolve_subtree_node`|fn|priv|1740-1741|def _resolve_subtree_node(|
+|`do_print_raw`|fn|pub|1764-1791|def do_print_raw() -> int|
+|`do_print`|fn|pub|1792-1843|def do_print(path: str | None = None) -> int|
+|`do_info`|fn|pub|1844-1880|def do_info(path: str | None = None) -> int|
+|`do_get`|fn|pub|1881-1974|def do_get(path: str | None) -> int|
+|`do_set`|fn|pub|1975-2171|def do_set(path: str | None, value: str | None) -> int|
+|`do_unset`|fn|pub|2172-2300|def do_unset(path: str | None) -> int|
 
 
 ---
