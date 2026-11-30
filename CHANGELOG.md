@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.26.10](https://github.com/Ogekuri/shellScripts/compare/v0.26.0..v0.26.10) - 2026-11-27
+## [0.27.0](https://github.com/Ogekuri/shellScripts/compare/v0.26.0..v0.27.0) - 2026-11-30
 ### ⛰️  Features
 - add cargo-bootstrap-trust command with crates.io trusted publishing [useReq] *(cargo-bootstrap-trust)*
   Adds PRJ-009, DES-070, and REQ-182 through REQ-192 to the SRS and implements
@@ -33,6 +33,8 @@
 - Remove files in dist/ dir.
 
 ### 🚜  Changes
+- render rounded ASCII tables with double-line header [useReq] *(config_cli)*
+  Add DES-071..DES-073 to REQUIREMENTS.md v0.30.0 requiring rounded corner glyphs, single-line frame glyphs, and double-line header separators on every generated ASCII table (TST-026). Update _render_box_table in config_cli.py to emit rounded corners and the double-line header separator. Add tests/test_tst_026_ascii_table_style.py covering the glyph contracts. Sync WORKFLOW.md call-trace node descriptions and regenerate REFERENCES.md.
 - render bootstrap-trust commands in dedicated help section [useReq] *(help)*
   Move cargo-bootstrap-trust and npm-bootstrap-trust out of Develop Commands into the new Trusted-Publisher Bootstrap Commands help section placed between the Develop and Image sections (REQ-066, REQ-196).
   Render each global help section with command tokens left-justified to the larger of the fixed minimum column width and the section's longest token, aligning the two bootstrap commands (REQ-197).
@@ -874,7 +876,7 @@
 - \[0.24.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.24.0
 - \[0.25.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.25.0
 - \[0.26.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.26.0
-- \[0.26.10\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.26.10
+- \[0.27.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.27.0
 
 [0.1.0]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/shellScripts/compare/v0.1.0..v0.2.0
@@ -902,4 +904,4 @@
 [0.24.0]: https://github.com/Ogekuri/shellScripts/compare/v0.23.0..v0.24.0
 [0.25.0]: https://github.com/Ogekuri/shellScripts/compare/v0.24.0..v0.25.0
 [0.26.0]: https://github.com/Ogekuri/shellScripts/compare/v0.25.0..v0.26.0
-[0.26.10]: https://github.com/Ogekuri/shellScripts/compare/v0.26.0..v0.26.10
+[0.27.0]: https://github.com/Ogekuri/shellScripts/compare/v0.26.0..v0.27.0
