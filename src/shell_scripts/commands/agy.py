@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Antigravity CLI launcher in YOLO mode via the shared registry launcher.
 
 @details Thin YOLO command module binding the `agy` registry record and

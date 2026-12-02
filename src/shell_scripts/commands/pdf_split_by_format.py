@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import errno
 import os
 import re
@@ -6,7 +5,7 @@ import shutil
 import subprocess
 import tempfile
 
-from shell_scripts.utils import require_commands, print_error
+from shell_scripts.utils import print_error, require_commands
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Split PDF into parts by page format changes."
@@ -25,6 +24,7 @@ def print_help(version):
 def _get_page_formats(pdf, total_pages):
     r = subprocess.run(
         ["pdfinfo", "-f", "1", "-l", str(total_pages), pdf],
+        check=False,
         capture_output=True,
         text=True,
         stderr=subprocess.DEVNULL,
@@ -40,6 +40,7 @@ def _get_page_formats(pdf, total_pages):
 def _get_total_pages(pdf):
     r = subprocess.run(
         ["pdfinfo", pdf],
+        check=False,
         capture_output=True,
         text=True,
         stderr=subprocess.DEVNULL,
@@ -56,16 +57,18 @@ def _has_toc(pdf):
             tmp_path = tmp.name
         subprocess.run(
             ["qpdf", "--object-streams=disable", pdf, tmp_path],
+            check=False,
             capture_output=True,
         )
         r = subprocess.run(
             ["pdftk", tmp_path, "dump_data"],
+            check=False,
             capture_output=True,
             text=True,
         )
         os.unlink(tmp_path)
         return "BookmarkBegin" in r.stdout
-    except Exception:
+    except Exception:  # noqa: BLE001 - TOC probe degrades to False
         return False
 
 
@@ -159,11 +162,13 @@ def _apply_toc(output_file, toc_content):
 
         r1 = subprocess.run(
             ["qpdf", "--empty", "--pages", output_file, "1-z", "--", stripped],
+            check=False,
             capture_output=True,
         )
         if r1.returncode == 0:
             r2 = subprocess.run(
                 ["pdftk", stripped, "update_info", info_file, "output", with_toc],
+                check=False,
                 capture_output=True,
             )
             if r2.returncode == 0:
@@ -172,7 +177,7 @@ def _apply_toc(output_file, toc_content):
                 os.unlink(with_toc)
                 print(f"   [!] Warning: unable to update TOC for '{output_file}'.")
         os.unlink(stripped)
-    except Exception:
+    except Exception:  # noqa: S110, BLE001 - tool-chain failure contained without aborting the split loop
         pass
     finally:
         os.unlink(info_file)
@@ -219,11 +224,13 @@ def run(args):
                 tmp_pdf = tmp.name
             subprocess.run(
                 ["qpdf", "--object-streams=disable", input_pdf, tmp_pdf],
+                check=False,
                 capture_output=True,
             )
             data_file = tempfile.mktemp()
             subprocess.run(
                 ["pdftk", tmp_pdf, "dump_data", "output", data_file],
+                check=False,
                 capture_output=True,
             )
             os.unlink(tmp_pdf)
@@ -249,7 +256,7 @@ def run(args):
                         f"{start_page}-{end_page}",
                         "--",
                         out_name,
-                    ],
+                    ], check=False,
                 )
                 if has_toc and data_file:
                     toc = _extract_toc_for_range(data_file, start_page, end_page)
@@ -272,7 +279,7 @@ def run(args):
                 f"{start_page}-{total_pages}",
                 "--",
                 out_name,
-            ],
+            ], check=False,
         )
         if has_toc and data_file:
             toc = _extract_toc_for_range(data_file, start_page, total_pages)

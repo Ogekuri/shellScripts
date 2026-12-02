@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Shared MIME-based dispatcher primitives for diff/edit/view commands.
 
 @details Provides extension and MIME classification plus external executable
@@ -49,7 +48,7 @@ def detect_mime(filepath):
                 result = subprocess.run(
                     [cmd if cmd == "mimetype" else "file", "-b", "--mime-type", filepath]
                     if cmd == "file" else ["mimetype", "-b", filepath],
-                    capture_output=True, text=True, timeout=5
+                    check=False, capture_output=True, text=True, timeout=5
                 )
                 if result.returncode == 0:
                     return result.stdout.strip()
@@ -134,5 +133,5 @@ def dispatch(category_cmds, fallback_cmd, filepath, extra_args):
         return 1
 
     full_cmd = cmd + [filepath] + extra_args
-    result = subprocess.run(full_cmd)
+    result = subprocess.run(full_cmd, check=False)
     return result.returncode

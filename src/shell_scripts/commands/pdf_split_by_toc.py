@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import errno
 import os
 import re
@@ -6,7 +5,7 @@ import shutil
 import subprocess
 import tempfile
 
-from shell_scripts.utils import require_commands, print_error
+from shell_scripts.utils import print_error, require_commands
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Split PDF into chapters by TOC level-1 entries."
@@ -130,11 +129,13 @@ def _apply_toc_to_file(output_file, toc_content):
         with_toc = tempfile.mktemp(suffix=".pdf")
         r1 = subprocess.run(
             ["qpdf", "--empty", "--pages", output_file, "1-z", "--", stripped],
+            check=False,
             capture_output=True,
         )
         if r1.returncode == 0:
             r2 = subprocess.run(
                 ["pdftk", stripped, "update_info", info_file, "output", with_toc],
+                check=False,
                 capture_output=True,
             )
             if r2.returncode == 0:
@@ -171,6 +172,7 @@ def run(args):
         print("Preparing document (disabling Object Streams for TOC reading)...")
         r = subprocess.run(
             ["qpdf", "--object-streams=disable", input_file, tmp_pdf],
+            check=False,
             capture_output=True,
         )
         if r.returncode != 0:
@@ -180,6 +182,7 @@ def run(args):
         print("Extracting TOC data...")
         subprocess.run(
             ["pdftk", tmp_pdf, "dump_data", "output", data_file],
+            check=False,
             capture_output=True,
         )
 
@@ -226,7 +229,7 @@ def run(args):
 
             r = subprocess.run(
                 ["qpdf", input_file, "--pages", input_file,
-                 f"{start_page}-{end_page}", "--", output_name],
+                 f"{start_page}-{end_page}", "--", output_name], check=False,
             )
             if r.returncode != 0:
                 print(f"   [!] Error extracting section '{title}'")

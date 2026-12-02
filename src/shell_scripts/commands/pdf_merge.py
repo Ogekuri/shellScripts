@@ -1,9 +1,8 @@
-#!/usr/bin/env python3
 import os
 import subprocess
 import tempfile
 
-from shell_scripts.utils import require_commands, print_error
+from shell_scripts.utils import print_error, require_commands
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Merge multiple PDF files preserving table of contents."
@@ -82,14 +81,14 @@ def run(args):
         for idx, f in enumerate(input_files):
             safe_name = f"{idx:04d}_part.pdf"
             tmp_file = os.path.join(tmp_dir, safe_name)
-            r = subprocess.run(["qpdf", "--object-streams=disable", f, tmp_file])
+            r = subprocess.run(["qpdf", "--object-streams=disable", f, tmp_file], check=False)
             if r.returncode != 0:
                 print_error(f"Error preparing file: {f}")
                 return 1
             decompressed.append(tmp_file)
 
         merged_raw = os.path.join(tmp_dir, "merged_unoptimized.pdf")
-        r = subprocess.run(["pdftk"] + decompressed + ["cat", "output", merged_raw])
+        r = subprocess.run(["pdftk"] + decompressed + ["cat", "output", merged_raw], check=False)
         if r.returncode != 0:
             print_error("Error during merge with pdftk.")
             return 1
@@ -106,11 +105,13 @@ def run(args):
             )
             r = subprocess.run(
                 ["pdftk", f, "dump_data_utf8", "output", dump_file],
+                check=False,
                 capture_output=True,
             )
             if r.returncode != 0:
                 subprocess.run(
                     ["pdftk", f, "dump_data", "output", dump_file],
+                    check=False,
                     capture_output=True,
                 )
 
@@ -147,6 +148,7 @@ def run(args):
                     "output",
                     merged_bm,
                 ],
+                check=False,
                 capture_output=True,
             )
             if r.returncode == 0:
@@ -161,6 +163,7 @@ def run(args):
                         "output",
                         merged_bm,
                     ],
+                    check=False,
                     capture_output=True,
                 )
                 if r.returncode == 0:
@@ -170,7 +173,7 @@ def run(args):
                     return 1
 
         print("Optimizing and compressing final file...")
-        r = subprocess.run(["qpdf", "--linearize", merge_input, output_file])
+        r = subprocess.run(["qpdf", "--linearize", merge_input, output_file], check=False)
         if r.returncode != 0:
             print_error("Error during final optimization.")
             return 1

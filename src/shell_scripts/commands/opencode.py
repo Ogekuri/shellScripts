@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief OpenCode CLI launcher in auto-approval mode via the shared launcher.
 
 @details Thin YOLO command module binding the `opencode` registry record and

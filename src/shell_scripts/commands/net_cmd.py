@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Network status and VLAN management command.
 
 @details Python port of the legacy `bin/network.sh` script. The `status`
@@ -126,24 +125,24 @@ def cmd_status():
     """
     print_box("Network Device Status", GREEN)
     require_commands("nmcli")
-    subprocess.run(["nmcli", "device", "status"])
+    subprocess.run(["nmcli", "device", "status"], check=False)
 
     print_box("Network Connections (Autoconnect)", GREEN)
-    subprocess.run(["nmcli", "-f", "NAME,TYPE,AUTOCONNECT,DEVICE", "connection", "show"])
+    subprocess.run(["nmcli", "-f", "NAME,TYPE,AUTOCONNECT,DEVICE", "connection", "show"], check=False)
 
     print_box("DNS Resolution Status (resolvectl)", BLUE)
     require_commands("resolvectl")
-    subprocess.run(["resolvectl", "status"])
+    subprocess.run(["resolvectl", "status"], check=False)
 
     print_box("Routing Table (ip route)", MAGENTA)
     require_commands("ip")
-    subprocess.run(["ip", "route"])
+    subprocess.run(["ip", "route"], check=False)
 
     print_box("Network Service Log (journalctl)", LIGHT_GRAY)
     require_commands("journalctl")
     result = subprocess.run(
         ["journalctl", "-b", "-u", "networking.service", "--no-pager"],
-        capture_output=True, text=True,
+        check=False, capture_output=True, text=True,
     )
     lines = result.stdout.splitlines()
     for line in lines[-JOURNAL_TAIL_LINES:]:
@@ -152,7 +151,7 @@ def cmd_status():
 
 
 def _print_vlan_addresses(vlan_id):
-    """@brief Print current addresses of one VLAN, mirroring `grep -A 2`.
+    r"""@brief Print current addresses of one VLAN, mirroring `grep -A 2`.
 
     @details Runs `ip addr show` with captured stdout, selects every line
     matching `vlan<vlan_id>` or `enp.*\.<vlan_id>`, and prints each match
@@ -162,7 +161,7 @@ def _print_vlan_addresses(vlan_id):
     @return {None} Writes matching address blocks to stdout.
     @satisfies REQ-172
     """
-    result = subprocess.run(["ip", "addr", "show"], capture_output=True, text=True)
+    result = subprocess.run(["ip", "addr", "show"], check=False, capture_output=True, text=True)
     lines = result.stdout.splitlines()
     pattern = re.compile(rf"vlan{vlan_id}|enp.*\.{vlan_id}")
     printed_until = -1
@@ -198,7 +197,7 @@ def cmd_vlan(vlan_id, action):
     if action == "up":
         print()
         print(f"{GREEN}Activating connection {vlan_name}...{RESET}")
-        result = subprocess.run(["sudo", "nmcli", "connection", "up", vlan_name])
+        result = subprocess.run(["sudo", "nmcli", "connection", "up", vlan_name], check=False)
         if result.returncode == 0:
             print()
             print(f"{BLUE}Current IP addresses for VLAN {vlan_id}:{RESET}")
@@ -208,7 +207,7 @@ def cmd_vlan(vlan_id, action):
     if action == "down":
         print()
         print(f"{YELLOW}Deactivating connection {vlan_name}...{RESET}")
-        result = subprocess.run(["sudo", "nmcli", "connection", "down", vlan_name])
+        result = subprocess.run(["sudo", "nmcli", "connection", "down", vlan_name], check=False)
         return result.returncode
 
     print(f"{RED}Error: invalid action '{action}'.{RESET} Use 'up' or 'down'.")

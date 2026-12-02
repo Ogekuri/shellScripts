@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Shared CLI utility helpers for platform, subprocess, and output handling.
 
 @details Provides reusable terminal formatting utilities, project-root
@@ -8,10 +7,10 @@ checks, and terminal-state restoration primitives used by CLI command wrappers.
 """
 
 import os
-import sys
-import subprocess
-import shutil
 import shlex
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 from typing import overload
 
@@ -95,7 +94,7 @@ def get_project_root():
     try:
         result = subprocess.run(
             ["git", "rev-parse", "--show-toplevel"],
-            capture_output=True, text=True, timeout=5
+            check=False, capture_output=True, text=True, timeout=5
         )
         if result.returncode == 0:
             return Path(result.stdout.strip())
@@ -452,4 +451,4 @@ def reset_terminal_state(saved_tty=None):
 
 
 def run_cmd(cmd, **kwargs):
-    return subprocess.run(cmd, **kwargs)
+    return subprocess.run(cmd, check=False, **kwargs)

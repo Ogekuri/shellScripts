@@ -10,8 +10,7 @@
 import subprocess
 import sys
 
-import shell_scripts.commands.tests_cmd as tests_cmd
-import shell_scripts.commands.venv_cmd as venv_cmd
+from shell_scripts.commands import tests_cmd, venv_cmd
 
 
 def test_tests_cmd_creates_venv_and_installs_requirements_when_present(

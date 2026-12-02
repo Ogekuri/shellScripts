@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief GNOME/Qt dark-theme configurator.
 
 @details Conditionally executes available theme helper executables and validates
@@ -7,7 +6,12 @@ each executable immediately before invocation.
 """
 import subprocess
 
-from shell_scripts.utils import print_info, command_exists, print_error, require_commands
+from shell_scripts.utils import (
+    command_exists,
+    print_error,
+    print_info,
+    require_commands,
+)
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Apply GNOME and Qt dark theme settings."
@@ -40,25 +44,25 @@ def run(args):
         subprocess.run([
             "gsettings", "set", "org.gnome.desktop.interface",
             "gtk-theme", "Adwaita-dark",
-        ])
+        ], check=False)
     else:
         print_error("gsettings not found.")
 
     if command_exists("gtk-chtheme"):
         require_commands("gtk-chtheme")
-        subprocess.run(["gtk-chtheme"])
+        subprocess.run(["gtk-chtheme"], check=False)
 
     import os
     env5 = os.environ.copy()
     env5["QT_QPA_PLATFORMTHEME"] = "qt5ct"
     if command_exists("qt5ct"):
         require_commands("qt5ct")
-        subprocess.run(["qt5ct"], env=env5)
+        subprocess.run(["qt5ct"], check=False, env=env5)
 
     env6 = os.environ.copy()
     env6["QT_QPA_PLATFORMTHEME"] = "qt6ct"
     if command_exists("qt6ct"):
         require_commands("qt6ct")
-        subprocess.run(["qt6ct"], env=env6)
+        subprocess.run(["qt6ct"], check=False, env=env6)
 
     return 0

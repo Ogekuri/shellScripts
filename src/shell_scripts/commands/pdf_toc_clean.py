@@ -1,9 +1,8 @@
-#!/usr/bin/env python3
 import os
 import subprocess
 import tempfile
 
-from shell_scripts.utils import require_commands, print_error
+from shell_scripts.utils import print_error, require_commands
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Remove out-of-range TOC entries from PDF files."
@@ -89,17 +88,18 @@ def _clean_one(input_pdf):
 
         subprocess.run(
             ["qpdf", "--object-streams=disable", input_pdf, tmp_pdf],
+            check=False,
             capture_output=True,
         )
 
         r = subprocess.run(
             ["pdftk", tmp_pdf, "dump_data_utf8"],
-            capture_output=True, text=True,
+            check=False, capture_output=True, text=True,
         )
         if r.returncode != 0:
             r = subprocess.run(
                 ["pdftk", tmp_pdf, "dump_data"],
-                capture_output=True, text=True,
+                check=False, capture_output=True, text=True,
             )
         dump_content = r.stdout
 
@@ -113,6 +113,7 @@ def _clean_one(input_pdf):
 
         subprocess.run(
             ["qpdf", "--empty", "--pages", tmp_pdf, "1-z", "--", stripped_pdf],
+            check=False,
             capture_output=True,
         )
 
@@ -122,6 +123,7 @@ def _clean_one(input_pdf):
 
         r = subprocess.run(
             ["pdftk", stripped_pdf, "update_info_utf8", bookmarks_file, "output", cleaned_pdf],
+            check=False,
             capture_output=True,
         )
         utf8_ok = r.returncode == 0
@@ -129,16 +131,17 @@ def _clean_one(input_pdf):
         if utf8_ok:
             verify_r = subprocess.run(
                 ["pdftk", cleaned_pdf, "dump_data_utf8"],
-                capture_output=True, text=True,
+                check=False, capture_output=True, text=True,
             )
             if verify_r.returncode != 0:
                 verify_r = subprocess.run(
                     ["pdftk", cleaned_pdf, "dump_data"],
-                    capture_output=True, text=True,
+                    check=False, capture_output=True, text=True,
                 )
             if _has_out_of_range(verify_r.stdout, total_pages):
                 r = subprocess.run(
                     ["pdftk", stripped_pdf, "update_info", bookmarks_file, "output", cleaned_pdf],
+                    check=False,
                     capture_output=True,
                 )
                 if r.returncode != 0:
@@ -147,13 +150,14 @@ def _clean_one(input_pdf):
         elif not utf8_ok:
             r = subprocess.run(
                 ["pdftk", stripped_pdf, "update_info", bookmarks_file, "output", cleaned_pdf],
+                check=False,
                 capture_output=True,
             )
             if r.returncode != 0:
                 print_error(f"Unable to apply cleaned TOC for '{input_pdf}'.")
                 return 1
 
-        subprocess.run(["qpdf", "--linearize", cleaned_pdf, output_pdf])
+        subprocess.run(["qpdf", "--linearize", cleaned_pdf, output_pdf], check=False)
         print(f"Cleaned TOC: {input_pdf} -> {output_pdf}")
 
     return 0

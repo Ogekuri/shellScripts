@@ -19,9 +19,8 @@ import types
 import urllib.error
 from email.message import Message
 
-import shell_scripts.core as core
+from shell_scripts import core, version_check
 from shell_scripts.config import get_default_runtime_config
-import shell_scripts.version_check as version_check
 
 
 class _FakeResponse:
@@ -327,7 +326,7 @@ def test_do_upgrade_default_resolves_pypi_command(monkeypatch):
     """
     observed = {}
 
-    def _fake_run(command, shell=False):
+    def _fake_run(command, shell=False, **_kwargs):
         """
         @brief Mock subprocess.run for the upgrade path.
         @param command {str} Shell command string.
@@ -369,7 +368,7 @@ def test_do_upgrade_develop_upgrades_from_latest_github_tag(monkeypatch):
     """
     observed = {}
 
-    def _fake_run(command, shell=False):
+    def _fake_run(command, shell=False, **_kwargs):
         """
         @brief Mock subprocess.run for the develop upgrade path.
         @param command {str} Shell command string.
@@ -417,7 +416,7 @@ def test_do_upgrade_force_appends_reinstall_options(monkeypatch):
     """
     observed = {}
 
-    def _fake_run(command, shell=False):
+    def _fake_run(command, shell=False, **_kwargs):
         """
         @brief Mock subprocess.run for the upgrade path.
         @param command {str} Shell command string.
@@ -459,7 +458,7 @@ def test_do_upgrade_develop_force_appends_reinstall_options(monkeypatch):
     """
     observed = {}
 
-    def _fake_run(command, shell=False):
+    def _fake_run(command, shell=False, **_kwargs):
         """
         @brief Mock subprocess.run for the upgrade path.
         @param command {str} Shell command string.

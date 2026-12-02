@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Google Chrome remote-debugging launcher.
 
 @details Python port of the legacy `bin/chrome-debug.sh` script. Spawns
@@ -8,8 +7,8 @@ output streams suppressed, so debugging clients can attach to
 `http://127.0.0.1:9222`.
 @satisfies PRJ-008, DES-069, REQ-169, REQ-170
 """
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 from shell_scripts.utils import print_info, require_commands
 

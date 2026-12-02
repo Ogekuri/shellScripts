@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Centralized runtime configuration loader and accessor surface.
 
 @details Stores hardcoded defaults for configurable CLI behaviors and provides

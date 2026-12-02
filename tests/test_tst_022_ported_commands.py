@@ -23,10 +23,8 @@ from pathlib import Path
 
 import pytest
 
-import shell_scripts.commands.chrome_debug as chrome_debug
-import shell_scripts.commands.net_cmd as net_cmd
 import shell_scripts.commands.npm_bootstrap_trust as npm_trust
-from shell_scripts.commands import get_command
+from shell_scripts.commands import chrome_debug, get_command, net_cmd
 
 
 class _RunRecorder:
@@ -171,8 +169,8 @@ def test_print_box_renders_centered_seventy_glyph_frame(capsys):
     expected = "\n".join([
         "",
         f"{net_cmd.GREEN}┌{line}┐{net_cmd.RESET}",
-        f"{net_cmd.GREEN}│{net_cmd.RESET}{' ' * padding}{net_cmd.WHITE} {title} "
-        f"{net_cmd.RESET}{' ' * right_padding}{net_cmd.GREEN}│{net_cmd.RESET}",
+        (f"{net_cmd.GREEN}│{net_cmd.RESET}{' ' * padding}{net_cmd.WHITE} {title} "
+        f"{net_cmd.RESET}{' ' * right_padding}{net_cmd.GREEN}│{net_cmd.RESET}"),
         f"{net_cmd.GREEN}└{line}┘{net_cmd.RESET}",
     ])
 
@@ -244,14 +242,14 @@ def test_vlan_up_activates_connection_and_prints_addresses(monkeypatch, capsys):
     @expected_output Activation report plus address context blocks.
     @satisfies TST-022, REQ-172
     """
-    ip_output = "\n".join([
-        "1: lo: <LOOPBACK> mtu 65536",
-        "2: enp3s0.50@enp3s0: <BROADCAST,MULTICAST,UP>",
-        "    link/ether 00:11:22:33:44:55",
-        "    inet 10.0.50.10/24 metric 100",
-        "    valid_lft forever",
-        "3: wlan0: <BROADCAST,MULTICAST,UP>",
-    ])
+    ip_output = (
+        "1: lo: <LOOPBACK> mtu 65536\n"
+        "2: enp3s0.50@enp3s0: <BROADCAST,MULTICAST,UP>\n"
+        "    link/ether 00:11:22:33:44:55\n"
+        "    inet 10.0.50.10/24 metric 100\n"
+        "    valid_lft forever\n"
+        "3: wlan0: <BROADCAST,MULTICAST,UP>"
+    )
     recorder = _RunRecorder({
         ("ip", "addr", "show"): {"returncode": 0, "stdout": ip_output + "\n"},
         ("sudo", "nmcli"): {"returncode": 0, "stdout": "", "stderr": ""},

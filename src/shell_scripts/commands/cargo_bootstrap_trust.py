@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Cargo (crates.io) bootstrap and Trusted Publishing registration command.
 
 @details Executes the five-phase pipeline mirroring the `npm-bootstrap-trust`
@@ -18,7 +17,6 @@ import argparse
 import http.client
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -27,6 +25,7 @@ import tempfile
 import tomllib
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import NoReturn
 
 from shell_scripts.utils import print_error, require_commands

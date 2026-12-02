@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Shared registry-based launcher for YOLO-mode external AI CLIs.
 
 @details Defines the declarative `YoloCliSpec` registry plus the shared inline
@@ -180,5 +179,5 @@ def run_yolo_cli(command: str, args: list[str]) -> int:
     spec = get_yolo_spec(command)
     cmd = [spec.executable, spec.option] + args
     cmd[0] = require_commands(cmd[0])
-    result = subprocess.run(cmd)
+    result = subprocess.run(cmd, check=False)
     return result.returncode

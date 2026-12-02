@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief GitHub Copilot CLI launcher in YOLO mode via the shared launcher.
 
 @details Thin YOLO command module binding the `copilot` registry record and

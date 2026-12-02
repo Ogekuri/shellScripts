@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Schema-driven command-line configuration manager.
 
 @details Implements the management flags `--print-raw`, `--print`,
@@ -156,7 +155,7 @@ class GroupSpec:
     """
 
     description: str
-    children: tuple[tuple[str, "OptionSpec | GroupSpec"], ...] = ()
+    children: tuple[tuple[str, OptionSpec | GroupSpec], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -174,7 +173,7 @@ class TargetSpec:
 
     path: str
     base_parts: tuple[str, ...]
-    node: "OptionSpec | GroupSpec | None"
+    node: OptionSpec | GroupSpec | None
     op: str
     index: int | None = None
     token: str | None = None
@@ -188,7 +187,7 @@ class TargetSpec:
 #  (DES-033). Parity with defaults is verified at import time by
 #  `find_schema_mismatches` and enforced per command (DES-034).
 #  @satisfies DES-032, DES-033, DES-034
-CONFIG_SCHEMA: tuple[tuple[str, "OptionSpec | GroupSpec"], ...] = (
+CONFIG_SCHEMA: tuple[tuple[str, OptionSpec | GroupSpec], ...] = (
     (
         "management",
         GroupSpec(
@@ -341,7 +340,7 @@ def _split_path(path: str) -> list[str] | None:
     return parts
 
 
-def _walk_schema(parts: list[str]) -> "tuple[OptionSpec | GroupSpec | None, int]":
+def _walk_schema(parts: list[str]) -> tuple[OptionSpec | GroupSpec | None, int]:
     """@brief Walk the schema registry along a path prefix.
 
     @details Consumes the longest prefix of `parts` that matches schema node
@@ -355,10 +354,10 @@ def _walk_schema(parts: list[str]) -> "tuple[OptionSpec | GroupSpec | None, int]
     """
 
     children = CONFIG_SCHEMA
-    node: "OptionSpec | GroupSpec | None" = None
+    node: OptionSpec | GroupSpec | None = None
     depth = 0
     for part in parts:
-        found: "OptionSpec | GroupSpec | None" = None
+        found: OptionSpec | GroupSpec | None = None
         for key, child in children:
             if key == part:
                 found = child
@@ -371,7 +370,7 @@ def _walk_schema(parts: list[str]) -> "tuple[OptionSpec | GroupSpec | None, int]
     return node, depth
 
 
-def _find_schema_node(parts: list[str]) -> "OptionSpec | GroupSpec | None":
+def _find_schema_node(parts: list[str]) -> OptionSpec | GroupSpec | None:
     """@brief Resolve one full path against the schema registry.
 
     @details Returns the schema record only when every segment matches the
@@ -402,7 +401,7 @@ def _is_index_token(token: str) -> bool:
     return INDEX_TOKEN_RE.match(token) is not None
 
 
-def _resolve_target(path: str) -> "tuple[TargetSpec | None, str | None]":
+def _resolve_target(path: str) -> tuple[TargetSpec | None, str | None]:
     """@brief Resolve one CLI path into a typed operation target.
 
     @details Splits the path, walks the schema for the static prefix, and
@@ -558,7 +557,7 @@ def _pop_nested(container: dict[str, Any], parts: list[str]) -> Any:
 
 
 def _iter_schema_leaf_paths(
-    children: "tuple[tuple[str, OptionSpec | GroupSpec], ...]" = CONFIG_SCHEMA,
+    children: tuple[tuple[str, OptionSpec | GroupSpec], ...] = CONFIG_SCHEMA,
     prefix: tuple[str, ...] = (),
 ):
     """@brief Enumerate every schema leaf path.
@@ -858,7 +857,7 @@ def _render_print_leaf(
 
 def _render_print_children(
     prefix: str,
-    children: "tuple[tuple[str, OptionSpec | GroupSpec], ...]",
+    children: tuple[tuple[str, OptionSpec | GroupSpec], ...],
     values: Any,
     lines: list[str],
     base_parts: tuple[str, ...] = (),
@@ -982,7 +981,7 @@ def _first_default_collection_sample(node: OptionSpec, parts: tuple[str, ...]) -
             return _render_json(default[0]), _render_json(default[0])
         return '"value"', '"value"'
     if node.kind == "map" and isinstance(default, dict) and default:
-        first_key = sorted(default.keys())[0]
+        first_key = min(default.keys())
         return first_key, _render_json(default[first_key])
     return "<KEY>", "<value>"
 
@@ -1152,7 +1151,7 @@ def _render_object_row_template(node: OptionSpec) -> str:
 
 def _render_info_children(
     prefix: str,
-    children: "tuple[tuple[str, OptionSpec | GroupSpec], ...]",
+    children: tuple[tuple[str, OptionSpec | GroupSpec], ...],
     lines: list[str],
     base_parts: tuple[str, ...] = (),
 ) -> None:
@@ -1207,23 +1206,25 @@ def _atomic_write_text(target: Path, content: str) -> None:
 
     directory = target.parent
     directory.mkdir(parents=True, exist_ok=True)
-    handle = tempfile.NamedTemporaryFile(
-        mode="w",
-        encoding="utf-8",
-        dir=directory,
-        prefix=f".{target.name}.",
-        suffix=".tmp",
-        delete=False,
-    )
-    temporary_path = Path(handle.name)
+    temporary_path: Path | None = None
     try:
-        with handle:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=directory,
+            prefix=f".{target.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temporary_path = Path(handle.name)
             handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary_path, target)
+        if temporary_path is not None:
+            os.replace(temporary_path, target)
     except OSError:
-        temporary_path.unlink(missing_ok=True)
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
         raise
 
 
@@ -1269,7 +1270,7 @@ def _ensure_bootstrap() -> bool:
     return True
 
 
-def _load_overrides() -> "tuple[dict[str, Any] | None, str | None]":
+def _load_overrides() -> tuple[dict[str, Any] | None, str | None]:
     """@brief Load on-disk configuration overrides.
 
     @details Reads the canonical config file and returns its object payload;
@@ -1458,7 +1459,7 @@ def _validate_string_vector(value: Any) -> str | None:
     return "expected a JSON array of non-empty strings"
 
 
-def _coerce_token(raw: str, kind: str, spec: OptionSpec) -> "tuple[bool, Any, str | None]":
+def _coerce_token(raw: str, kind: str, spec: OptionSpec) -> tuple[bool, Any, str | None]:
     """@brief Coerce one raw CLI token into a strict schema-typed value.
 
     @detailss Maps `boolean` tokens to JSON booleans, `integer` tokens to
@@ -1517,7 +1518,7 @@ def _coerce_token(raw: str, kind: str, spec: OptionSpec) -> "tuple[bool, Any, st
     return True, raw, None
 
 
-def _coerce_value(raw: str, spec: OptionSpec) -> "tuple[bool, Any, str | None]":
+def _coerce_value(raw: str, spec: OptionSpec) -> tuple[bool, Any, str | None]:
     """@brief Coerce one raw CLI token by the option schema kind.
 
     @details Thin adapter delegating to `_coerce_token` with the option's
@@ -1583,7 +1584,7 @@ def _index_out_of_bounds_message(
     )
 
 
-def _find_item_field(node: OptionSpec, name: str) -> "FieldSpec | None":
+def _find_item_field(node: OptionSpec, name: str) -> FieldSpec | None:
     """@brief Locate one declared item field by name.
 
     @details Performs a linear scan over the declared `item_fields` of an
@@ -1602,7 +1603,7 @@ def _find_item_field(node: OptionSpec, name: str) -> "FieldSpec | None":
 
 def _coerce_array_item(
     raw: str, node: OptionSpec
-) -> "tuple[bool, Any, str | None]":
+) -> tuple[bool, Any, str | None]:
     """@brief Coerce one raw CLI token as one array item.
 
     @details For object arrays JSON-parses the token and validates the row
@@ -1739,7 +1740,7 @@ def print_config_cli_help(command: str) -> None:
 
 def _resolve_subtree_node(
     path: str,
-) -> "tuple[tuple[tuple[str, OptionSpec | GroupSpec], ...] | None, str | None]":
+) -> tuple[tuple[tuple[str, OptionSpec | GroupSpec], ...] | None, str | None]:
     """@brief Resolve one `--print`/`--info` sub-path into a render unit.
 
     @details Walks the schema by the full path and wraps the reached node as

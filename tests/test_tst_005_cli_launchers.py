@@ -9,18 +9,20 @@
 """
 
 import os
-from pathlib import Path
 import types
+from pathlib import Path
 
 import pytest
 
 import shell_scripts.commands._yolo_common as yolo_common
-import shell_scripts.commands.claude as claude
-import shell_scripts.commands.codex as codex
-import shell_scripts.commands.copilot as copilot
-import shell_scripts.commands.opencode as opencode
-import shell_scripts.commands.vscode_cmd as vscode_cmd
-import shell_scripts.commands.vsinsider_cmd as vsinsider_cmd
+from shell_scripts.commands import (
+    claude,
+    codex,
+    copilot,
+    opencode,
+    vscode_cmd,
+    vsinsider_cmd,
+)
 
 
 def test_codex_executes_expected_command_without_auth_synchronization(
@@ -63,7 +65,7 @@ def test_codex_executes_expected_command_without_auth_synchronization(
 
     assert result == 7
     assert observed["command"] == ["codex", "--yolo", "--x"]
-    assert observed["kwargs"] == {}
+    assert observed["kwargs"] == {"check": False}
     assert home_auth.read_text(encoding="utf-8") == "home-auth-payload"
     assert not (project_root / ".codex" / "auth.json").exists()
     assert dict(os.environ) == environment_before
@@ -115,7 +117,7 @@ def test_yolo_launchers_use_resolved_executable_path(
 
     assert result == 27
     assert observed["command"] == [resolved_exec] + expected_tail
-    assert observed["kwargs"] == {}
+    assert observed["kwargs"] == {"check": False}
 
 
 def test_vscode_appends_project_path(monkeypatch):
@@ -148,7 +150,7 @@ def test_vscode_appends_project_path(monkeypatch):
         "--reuse-window",
         str(project_root),
     ]
-    assert observed["kwargs"] == {"cwd": project_root}
+    assert observed["kwargs"] == {"cwd": project_root, "check": False}
 
 
 def test_vsinsider_appends_project_path(monkeypatch):
@@ -181,4 +183,4 @@ def test_vsinsider_appends_project_path(monkeypatch):
         "--new-window",
         str(project_root),
     ]
-    assert observed["kwargs"] == {"cwd": project_root}
+    assert observed["kwargs"] == {"cwd": project_root, "check": False}

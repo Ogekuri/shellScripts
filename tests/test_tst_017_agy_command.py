@@ -21,13 +21,8 @@ import types
 import pytest
 
 import shell_scripts.commands._yolo_common as yolo_common
-import shell_scripts.commands.agy as agy
-import shell_scripts.commands.claude as claude
-import shell_scripts.commands.codex as codex
-import shell_scripts.commands.copilot as copilot
-import shell_scripts.commands.opencode as opencode
-import shell_scripts.core as core
-from shell_scripts.commands import get_command
+from shell_scripts import core
+from shell_scripts.commands import agy, claude, codex, copilot, get_command, opencode
 
 _HELP_LISTING_HEADER = "Registered YOLO CLIs (alphabetical order):"
 _YOLO_MODULES = (agy, claude, codex, copilot, opencode)
@@ -144,7 +139,7 @@ def test_yolo_modules_delegate_expected_yolo_argv(
 
     assert result == 11
     assert observed["command"] == [resolved_exec] + expected_command_tail
-    assert observed["kwargs"] == {}
+    assert observed["kwargs"] == {"check": False}
 
 
 def test_yolo_runner_with_empty_args_executes_fixed_yolo_vector_only(

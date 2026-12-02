@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Meld/GtkSourceView "Highlight" color-scheme generator.
 
 @details Python port of the legacy `bin/Meld_Create_TextHighlight.sh` script.
@@ -12,15 +11,15 @@ REQ-161, REQ-162, REQ-163, REQ-164, REQ-165, REQ-166, REQ-167, REQ-168
 """
 import argparse
 import copy
-from datetime import datetime
 import importlib
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+from datetime import datetime
+from pathlib import Path
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Create Meld Highlight color schemes for Meld and GtkSourceView."
@@ -211,7 +210,7 @@ def using_dark_theme():
                 exists, rgba = view.get_style_context().lookup_color("theme_bg_color")
                 if exists:
                     return rgba.red + rgba.green + rgba.blue < 1.0
-    except Exception:
+    except Exception:  # noqa: S110, BLE001 - dark-theme probe degrades to the fallback detection path (REQ-163)
         pass
     colour_scheme = setting("org.gnome.desktop.interface", "color-scheme") or ""
     gtk_theme = setting("org.gnome.desktop.interface", "gtk-theme") or ""

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Update-check orchestration for shellscripts startup.
 
 @details Performs cooldown-gated PyPI registry checks for the startup update
@@ -15,7 +14,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -72,12 +71,12 @@ def _write_idle_config(last_check_ts: float, idle_delay_seconds: int) -> None:
     data = {
         "last_check_timestamp": last_check_ts,
         "last_check_human": datetime.fromtimestamp(
-            last_check_ts, tz=timezone.utc
+            last_check_ts, tz=UTC
         ).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "idle_delay_seconds": idle_delay_seconds,
         "idle_until_timestamp": idle_until_ts,
         "idle_until_human": datetime.fromtimestamp(
-            idle_until_ts, tz=timezone.utc
+            idle_until_ts, tz=UTC
         ).strftime("%Y-%m-%d %H:%M:%S UTC"),
     }
     with open(IDLE_TIME_FILE, "w") as f:
@@ -306,7 +305,7 @@ def print_remote_latest_versions(current_version: str) -> None:
     ):
         try:
             latest_version = fetch_version(current_version).lstrip("v")
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - DES-020/DES-006 require per-source failure isolation
             failure_line = format_version_report_line(
                 source_label, f"unknown ({_format_request_error(error)})"
             )
@@ -349,5 +348,5 @@ def check_for_updates(current_version: str) -> None:
 
     except urllib.error.HTTPError as error:
         _handle_request_error(now, error)
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - DES-006 requires suppressing non-HTTP request exceptions
         _handle_request_error(now, error)

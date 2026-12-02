@@ -9,8 +9,7 @@
 
 import types
 
-import shell_scripts.commands.video2h264 as video2h264
-import shell_scripts.commands.video2h265 as video2h265
+from shell_scripts.commands import video2h264, video2h265
 
 
 def test_video2h264_run_execs_ffmpeg_with_required_options(monkeypatch, tmp_path):
@@ -47,7 +46,7 @@ def test_video2h264_run_execs_ffmpeg_with_required_options(monkeypatch, tmp_path
     expected_output = str(tmp_path / "input.mov.mp4")
     assert result == 30
     assert observed["checked"] == "ffmpeg"
-    assert observed["kwargs"] == {}
+    assert observed["kwargs"] == {"check": False}
     assert observed["command"] == [
         "ffmpeg",
         "-i",
@@ -104,7 +103,7 @@ def test_video2h265_run_execs_ffmpeg_with_required_options(monkeypatch, tmp_path
     expected_output = str(tmp_path / "input.mov.mp4")
     assert result == 31
     assert observed["checked"] == "ffmpeg"
-    assert observed["kwargs"] == {}
+    assert observed["kwargs"] == {"check": False}
     assert observed["command"] == [
         "ffmpeg",
         "-i",
@@ -181,7 +180,7 @@ def test_main_help_lists_new_video_commands(monkeypatch, capsys):
     @satisfies TST-011, REQ-057, REQ-058
     """
 
-    import shell_scripts.core as core
+    from shell_scripts import core
 
     monkeypatch.setattr(core, "check_for_updates", lambda _version: None)
     monkeypatch.setattr(core.sys, "argv", ["shellscripts"])

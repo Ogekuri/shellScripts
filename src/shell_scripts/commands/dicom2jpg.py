@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief PixelMed DICOM-to-JPEG converter launcher.
 
 @details Resolves Java runtime and classpath prerequisites and validates Java
@@ -7,8 +6,8 @@ executable availability before subprocess invocation.
 """
 
 import os
-import subprocess
 import shutil
+import subprocess
 
 from shell_scripts.utils import print_error, require_commands
 
@@ -94,5 +93,5 @@ def run(args):
     ]
 
     require_commands(cmd[0])
-    result = subprocess.run(cmd)
+    result = subprocess.run(cmd, check=False)
     return result.returncode

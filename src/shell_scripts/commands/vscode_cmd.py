@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief VS Code launcher in project context.
 
 @details Resolves project root, validates VS Code executable availability,
@@ -8,7 +7,7 @@ and performs blocking subprocess invocation.
 
 import subprocess
 
-from shell_scripts.utils import require_project_root, require_commands
+from shell_scripts.utils import require_commands, require_project_root
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Open VS Code in the project root."
@@ -35,5 +34,5 @@ def run(args):
     project_root = require_project_root()
     cmd = ["/usr/share/code/bin/code"] + args + [str(project_root)]
     require_commands(cmd[0])
-    result = subprocess.run(cmd, cwd=project_root)
+    result = subprocess.run(cmd, check=False, cwd=project_root)
     return result.returncode

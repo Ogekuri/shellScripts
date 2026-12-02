@@ -8,10 +8,10 @@
 @return {None} Pytest module scope.
 """
 
-from pathlib import Path
 import types
+from pathlib import Path
 
-import shell_scripts.core as core
+from shell_scripts import core
 
 
 def test_main_without_args_returns_zero_and_prints_help(
@@ -140,7 +140,7 @@ def test_do_upgrade_linux_runs_expected_uv_command(monkeypatch):
 
     observed = {}
 
-    def _fake_run(command, shell=False):
+    def _fake_run(command, shell=False, **_kwargs):
         """
         @brief Mock subprocess.run for upgrade path.
         @details Captures command and shell flag, returns deterministic code.
@@ -187,7 +187,7 @@ def test_do_uninstall_linux_runs_expected_uv_command(monkeypatch):
 
     observed = {}
 
-    def _fake_run(command, shell=False):
+    def _fake_run(command, shell=False, **_kwargs):
         """
         @brief Mock subprocess.run for uninstall path.
         @details Captures command and shell flag, returns deterministic code.
@@ -271,7 +271,7 @@ def test_main_write_config_returns_zero_and_calls_writer(monkeypatch, capsys):
         return Path("/tmp/config.json")
 
     monkeypatch.setattr(core, "check_for_updates", lambda _version: None)
-    monkeypatch.setattr(core, "load_runtime_config", lambda: {})
+    monkeypatch.setattr(core, "load_runtime_config", dict)
     monkeypatch.setattr(
         core, "write_default_runtime_config", _fake_write_default_runtime_config
     )

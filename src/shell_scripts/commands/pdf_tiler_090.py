@@ -1,8 +1,7 @@
-#!/usr/bin/env python3
 import subprocess
 from pathlib import Path
 
-from shell_scripts.utils import require_commands, print_error
+from shell_scripts.utils import print_error, require_commands
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Tile PDF to A4 pages at 90% scale using plakativ."
@@ -57,5 +56,5 @@ def run(args):
         str(input_file),
     ]
     require_commands(cmd[0])
-    result = subprocess.run(cmd)
+    result = subprocess.run(cmd, check=False)
     return result.returncode

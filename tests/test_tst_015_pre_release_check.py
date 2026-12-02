@@ -70,6 +70,7 @@ def test_release_scripts_pass_bash_syntax_check():
     for script_path in (PRECHECK_PATH, BUILD_PATH):
         result = subprocess.run(
             ["bash", "-n", str(script_path)],
+            check=False,
             capture_output=True,
             text=True,
         )
@@ -315,7 +316,7 @@ def _check_ignore(relative_path: str) -> subprocess.CompletedProcess:
 
     return subprocess.run(
         ["git", "check-ignore", "--no-index", "-v", relative_path],
-        cwd=PROJECT_ROOT,
+        check=False, cwd=PROJECT_ROOT,
         capture_output=True,
         text=True,
     )

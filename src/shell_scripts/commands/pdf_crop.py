@@ -1,23 +1,22 @@
-#!/usr/bin/env python3
 import os
-import sys
 import re
 import subprocess
+import sys
 import time
 from typing import NoReturn
 
 from shell_scripts.utils import (
-    require_commands,
-    color_enabled,
-    RESET,
     BOLD,
-    BRIGHT_RED,
-    BRIGHT_GREEN,
-    BRIGHT_YELLOW,
     BRIGHT_CYAN,
+    BRIGHT_GREEN,
+    BRIGHT_RED,
     BRIGHT_WHITE,
+    BRIGHT_YELLOW,
+    RESET,
     WHITE,
     c,
+    color_enabled,
+    require_commands,
 )
 
 PROGRAM = "shellscripts"
@@ -164,7 +163,7 @@ def _parse_page_range(spec, max_pages, opt_name):
 
 
 def _get_page_count(pdf):
-    r = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True)
+    r = subprocess.run(["pdfinfo", pdf], check=False, capture_output=True, text=True)
     for line in r.stdout.splitlines():
         if line.startswith("Pages:"):
             return int(line.split(":")[1].strip())
@@ -174,6 +173,7 @@ def _get_page_count(pdf):
 def _get_mediabox(pdf, page=1):
     r = subprocess.run(
         ["pdfinfo", "-f", str(page), "-l", str(page), "-box", pdf],
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -197,6 +197,7 @@ def _compute_auto_bbox(pdf, first_page, last_page):
             "-f",
             pdf,
         ],
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -292,7 +293,7 @@ def _convert_pdf_with_progress(input_f, output_f, first, last, cw, ch, cl, cb, t
             "-f",
             input_f,
         ],
-        stdout=subprocess.PIPE,
+        check=False, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
     )
@@ -486,6 +487,7 @@ def run(args):
 
     r = subprocess.run(
         ["pdfinfo", "-f", "1", "-l", "1", "-box", out_file],
+        check=False,
         capture_output=True,
         text=True,
     )

@@ -8,10 +8,8 @@
 """
 
 import shell_scripts.commands._dc_common as dc_common
-import shell_scripts.commands.diff_cmd as diff_cmd
-import shell_scripts.commands.edit_cmd as edit_cmd
-import shell_scripts.commands.view_cmd as view_cmd
-import shell_scripts.utils as utils
+from shell_scripts import utils
+from shell_scripts.commands import diff_cmd, edit_cmd, view_cmd
 
 
 def test_diff_edit_view_wrappers_return_two_when_missing_file_argument():
@@ -92,7 +90,7 @@ def test_dispatch_selects_category_specific_command(monkeypatch):
 
     assert result == 5
     assert observed["command"] == ["typora", "/tmp/readme.md", "--line", "3"]
-    assert observed["kwargs"] == {}
+    assert observed["kwargs"] == {"check": False}
 
 
 def test_wrappers_use_runtime_dispatch_profiles(monkeypatch):

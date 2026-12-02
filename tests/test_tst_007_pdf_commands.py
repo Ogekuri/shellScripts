@@ -13,13 +13,15 @@ import subprocess
 
 import pytest
 
-import shell_scripts.commands.pdf_crop as pdf_crop
-import shell_scripts.commands.pdf_merge as pdf_merge
-import shell_scripts.commands.pdf_split_by_format as pdf_split_by_format
-import shell_scripts.commands.pdf_split_by_toc as pdf_split_by_toc
-import shell_scripts.commands.pdf_tiler_090 as pdf_tiler_090
-import shell_scripts.commands.pdf_tiler_100 as pdf_tiler_100
-import shell_scripts.commands.pdf_toc_clean as pdf_toc_clean
+from shell_scripts.commands import (
+    pdf_crop,
+    pdf_merge,
+    pdf_split_by_format,
+    pdf_split_by_toc,
+    pdf_tiler_090,
+    pdf_tiler_100,
+    pdf_toc_clean,
+)
 
 
 def test_pdf_tiler_090_uses_a4_output_and_expected_filename(monkeypatch, tmp_path):
@@ -57,7 +59,7 @@ def test_pdf_tiler_090_uses_a4_output_and_expected_filename(monkeypatch, tmp_pat
     result = pdf_tiler_090.run([str(input_pdf)])
 
     assert result == 2
-    assert observed["kwargs"] == {}
+    assert observed["kwargs"] == {"check": False}
     assert observed["command"][0] == "plakativ"
     assert "--pagesize" in observed["command"]
     assert "A4" in observed["command"]
@@ -99,7 +101,7 @@ def test_pdf_tiler_100_uses_a4_output_and_expected_filename(monkeypatch, tmp_pat
     result = pdf_tiler_100.run([str(input_pdf)])
 
     assert result == 3
-    assert observed["kwargs"] == {}
+    assert observed["kwargs"] == {"check": False}
     assert observed["command"][0] == "plakativ"
     assert "--pagesize" in observed["command"]
     assert "A4" in observed["command"]

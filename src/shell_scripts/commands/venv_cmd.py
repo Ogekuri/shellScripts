@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Virtual-environment recreation workflow with optional dependency install.
 
 @details Ensures required Python executables are available for the active flow
@@ -7,15 +6,15 @@ before creating `.venv` and optionally running `pip install -r requirements.txt`
 """
 
 import os
-import sys
 import shutil
 import subprocess
+import sys
 
 from shell_scripts.utils import (
-    require_project_root,
     print_info,
     print_success,
     require_commands,
+    require_project_root,
 )
 
 PROGRAM = "shellscripts"

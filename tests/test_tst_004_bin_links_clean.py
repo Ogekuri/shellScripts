@@ -5,7 +5,7 @@
 @return {None} Pytest module scope.
 """
 
-import shell_scripts.commands.clean as clean
+from shell_scripts.commands import clean
 
 
 def test_clean_requires_confirmation_without_yes(monkeypatch, tmp_path):

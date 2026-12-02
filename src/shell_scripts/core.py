@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Main shellscripts CLI dispatcher and management operation handler.
 
 @details Provides global help rendering, management command execution
@@ -11,30 +10,30 @@ modules.
 @satisfies PRJ-001, PRJ-002, PRJ-003, REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-045, REQ-046, REQ-056, REQ-064, REQ-065, REQ-066, REQ-068, REQ-069, REQ-075, REQ-076, REQ-077, REQ-078, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-099, REQ-100, REQ-101, REQ-102, REQ-103, REQ-104, REQ-105, REQ-106, REQ-107, REQ-108, REQ-109, DES-032, DES-033, DES-034, DES-035
 """
 
-import sys
 import subprocess
+import sys
 
 from shell_scripts import __version__
+from shell_scripts.commands import get_command
 from shell_scripts.config import (
     get_management_command,
     load_runtime_config,
     write_default_runtime_config,
 )
-from shell_scripts.version_check import (
-    check_for_updates,
-    fetch_github_latest_release,
-    format_version_report_line,
-    print_remote_latest_versions,
-)
-from shell_scripts.commands import get_command
 from shell_scripts.utils import (
     capture_terminal_state,
     detect_runtime_os,
     is_linux,
     print_error,
     print_info,
-    reset_terminal_state,
     require_shell_command_executables,
+    reset_terminal_state,
+)
+from shell_scripts.version_check import (
+    check_for_updates,
+    fetch_github_latest_release,
+    format_version_report_line,
+    print_remote_latest_versions,
 )
 
 PROGRAM = "shellscripts"
@@ -201,10 +200,10 @@ def print_help(command_name=None):
             [HELP_COMMAND_COLUMN_WIDTH]
             + [len(token) for token in command_names]
         )
-        for command_name in command_names:
-            command_module = get_command(command_name)
+        for command_token in command_names:
+            command_module = get_command(command_token)
             description = getattr(command_module, "DESCRIPTION", "")
-            print(f"  {command_name:<{section_width}} - {description}")
+            print(f"  {command_token:<{section_width}} - {description}")
 
 
 def _build_develop_upgrade_command(latest_tag: str) -> str:
@@ -243,7 +242,7 @@ def do_upgrade(develop: bool = False, force: bool = False) -> int:
     if develop:
         try:
             latest_tag = fetch_github_latest_release(__version__)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - REQ-078 requires a failure exit for every tag-resolution failure
             print_error(f"GitHub latest release resolution failed: {error}.")
             return 1
         install_cmd = _build_develop_upgrade_command(latest_tag)
@@ -254,7 +253,7 @@ def do_upgrade(develop: bool = False, force: bool = False) -> int:
     if is_linux():
         require_shell_command_executables(install_cmd)
         print(f"Upgrading {PROGRAM}...")
-        result = subprocess.run(install_cmd, shell=True)
+        result = subprocess.run(install_cmd, check=False, shell=True)  # nosec B602 - command resolved from runtime config and validated by require_shell_command_executables
         return result.returncode
     else:
         print(f"{PROGRAM} automatic upgrade is only supported on Linux.")
@@ -277,7 +276,7 @@ def do_uninstall():
     if is_linux():
         require_shell_command_executables(uninstall_cmd)
         print(f"Uninstalling {PROGRAM}...")
-        result = subprocess.run(uninstall_cmd, shell=True)
+        result = subprocess.run(uninstall_cmd, check=False, shell=True)  # nosec B602 - command resolved from runtime config and validated by require_shell_command_executables
         return result.returncode
     else:
         print(f"{PROGRAM} automatic uninstall is only supported on Linux.")

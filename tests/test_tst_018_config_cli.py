@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """HDT unit tests for the shell_scripts configuration CLI.
 
 Static Analysis (HDT Refactorer mode; suite exists, contracts updated):

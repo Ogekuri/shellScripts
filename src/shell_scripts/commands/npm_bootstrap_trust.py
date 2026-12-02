@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief NPM bootstrap and Trusted Publishing registration command.
 
 @details Python port of the legacy `bin/npm-bootstrap-trust.sh` script.
@@ -11,12 +10,12 @@ directory is removed on every exit path.
 REQ-179, REQ-180, REQ-181
 """
 import argparse
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 from shell_scripts.utils import print_error, require_commands
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import os
 import shutil
 import subprocess
@@ -6,7 +5,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from shell_scripts.utils import require_project_root, require_commands, print_error
+from shell_scripts.utils import print_error, require_commands, require_project_root
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Generate Doxygen documentation (HTML, PDF, Markdown)."
@@ -27,12 +26,13 @@ def _supports_generate_markdown():
     try:
         result = subprocess.run(
             ["doxygen", "-x"],
+            check=False,
             capture_output=True,
             text=True,
             timeout=10,
         )
         return "GENERATE_MARKDOWN" in result.stdout
-    except Exception:
+    except Exception:  # noqa: BLE001 - capability probe degrades to False
         return False
 
 
@@ -126,7 +126,7 @@ def run(args):
         doxyfile = f.name
     try:
         _write_doxyfile(doxyfile, project_root, src_dir, doxygen_dir, has_md)
-        result = subprocess.run(["doxygen", doxyfile])
+        result = subprocess.run(["doxygen", doxyfile], check=False)
         if result.returncode != 0:
             print_error("Doxygen generation failed.")
             return 1
@@ -142,7 +142,7 @@ def run(args):
 
         if command_exists("make") and command_exists("pdflatex"):
             require_commands("make", "pdflatex")
-            subprocess.run(["make", "-C", str(latex_dir)], stdout=subprocess.DEVNULL)
+            subprocess.run(["make", "-C", str(latex_dir)], check=False, stdout=subprocess.DEVNULL)
             refman = latex_dir / "refman.pdf"
             if refman.exists():
                 shutil.copy2(str(refman), str(pdf_dir / "refman.pdf"))

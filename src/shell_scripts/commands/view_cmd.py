@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief MIME-based view command wrapper.
 
 @details Exposes the `view` CLI command and delegates category-based executable
@@ -8,8 +7,8 @@ selection to shared `_dc_common.dispatch` logic.
 
 import sys
 
-from shell_scripts.config import get_dispatch_profile
 from shell_scripts.commands._dc_common import dispatch
+from shell_scripts.config import get_dispatch_profile
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "File viewer dispatcher by MIME type."

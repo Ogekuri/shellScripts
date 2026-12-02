@@ -1,9 +1,8 @@
-#!/usr/bin/env python3
 import os
 import shutil
 from pathlib import Path
 
-from shell_scripts.utils import require_project_root, print_error
+from shell_scripts.utils import print_error, require_project_root
 
 PROGRAM = "shellscripts"
 DESCRIPTION = "Find and delete cache directories under the project root."

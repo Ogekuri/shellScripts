@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief Pytest runner with managed project virtual environment.
 
 @details Ensures required Python executables are available for the active flow
@@ -7,14 +6,14 @@ before creating/reusing `.venv`, optionally installing requirements, and running
 """
 
 import os
-import sys
 import subprocess
+import sys
 
 from shell_scripts.utils import (
-    require_project_root,
     print_info,
     print_success,
     require_commands,
+    require_project_root,
 )
 
 PROGRAM = "shellscripts"
@@ -68,7 +67,7 @@ def run(args):
         if os.path.exists(playwright):
             require_commands(playwright)
             print_info("Installing Playwright Chromium...")
-            subprocess.run([playwright, "install", "chromium"])
+            subprocess.run([playwright, "install", "chromium"], check=False)
 
     python = str(venv_dir / "bin" / "python3")
     require_commands(python)
@@ -77,7 +76,7 @@ def run(args):
 
     result = subprocess.run(
         [python, "-m", "pytest"] + args,
-        env=env,
+        check=False, env=env,
     )
 
     if result.returncode != 0:

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """@brief FFmpeg-based H.265 MP4 transcoder command.
 
 @details Converts one input video to H.265/AAC MP4 using fixed FFmpeg
@@ -83,5 +82,5 @@ def run(args):
     ]
 
     require_commands(cmd[0])
-    result = subprocess.run(cmd)
+    result = subprocess.run(cmd, check=False)
     return result.returncode

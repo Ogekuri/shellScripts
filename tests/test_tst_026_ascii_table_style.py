@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """HDT unit tests for the program-wide ASCII table style contracts.
 
 Static Analysis (HDT Generator mode; new coverage for new style contracts):
