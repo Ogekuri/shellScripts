@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.27.1](https://github.com/Ogekuri/shellScripts/compare/v0.27.0..v0.27.1) - 2026-12-02
+### 🐛  Bug Fixes
+- resolve static-analysis findings across CLI modules [useReq] *(core)*
+  Suppress bandit B602 on the two intentional shell=True management commands
+  (config-resolved, validated via require_shell_command_executables) and make
+  subprocess.run check=False explicit across the codebase. Fix the invalid
+  escape sequence in the net_cmd docstring (pyright/ruff W605), sort imports,
+  drop unused noqa, unquote annotations, adopt datetime.UTC, remove library
+  shebangs, use min() for the map sample key, rewrite the atomic config write
+  with a context manager, and silence requirement-mandated broad exception
+  catches with justified noqa directives. Adapt test doubles and exact-match
+  kwargs assertions to the explicit check=False. req-static-check: all OK;
+  pytest: 232 passed, 0 failed.
+
 ## [0.27.0](https://github.com/Ogekuri/shellScripts/compare/v0.26.0..v0.27.0) - 2026-11-30
 ### ⛰️  Features
 - add cargo-bootstrap-trust command with crates.io trusted publishing [useReq] *(cargo-bootstrap-trust)*
@@ -877,6 +891,7 @@
 - \[0.25.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.25.0
 - \[0.26.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.26.0
 - \[0.27.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.27.0
+- \[0.27.1\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.27.1
 
 [0.1.0]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/shellScripts/compare/v0.1.0..v0.2.0
@@ -905,3 +920,4 @@
 [0.25.0]: https://github.com/Ogekuri/shellScripts/compare/v0.24.0..v0.25.0
 [0.26.0]: https://github.com/Ogekuri/shellScripts/compare/v0.25.0..v0.26.0
 [0.27.0]: https://github.com/Ogekuri/shellScripts/compare/v0.26.0..v0.27.0
+[0.27.1]: https://github.com/Ogekuri/shellScripts/compare/v0.27.0..v0.27.1
