@@ -9,8 +9,9 @@
 #   distribution build output inside a `mktemp -d` temporary directory outside
 #   the working tree, captures the pre-run tracked and non-managed untracked
 #   repository state, validates cleanup safety, project structure, executable
-#   bits, toolchain, Bash and Python syntax, optional configured static-quality
-#   tools, the pytest suite, the distribution build delegated to
+#   bits, toolchain, Bash and Python syntax, the `cli-usereq` source
+#   static-check, optional configured static-quality tools, the pytest suite,
+#   the distribution build delegated to
 #   `scripts/build.sh` with `BUILD_DIST_DIR` bound to that temporary directory,
 #   and the generated release archives located inside it. Generated artifacts
 #   and the temporary build directory are removed through an EXIT/INT/TERM trap
@@ -23,6 +24,7 @@
 #   drift is detected.
 # @satisfies DES-021, DES-022, DES-023, DES-024, DES-025, DES-026, DES-027,
 #   DES-043, DES-044, DES-045, DES-047, DES-065, DES-066, DES-067, DES-068,
+#   DES-074, DES-075,
 #   REQ-079, REQ-080, REQ-081, REQ-082, REQ-136, REQ-137, REQ-138, REQ-139,
 #   REQ-142, REQ-143, REQ-144, REQ-152, REQ-153, REQ-154
 
@@ -360,6 +362,26 @@ check_python_syntax() {
     "${PYTHON_BIN}" -m compileall -q src tests
 }
 
+# @brief Run the source static-check through the system `cli-usereq` command.
+# @details Requires the `cli-usereq` executable to be resolvable in `PATH` and
+#   fails with an explicit diagnostic when it is absent, then executes
+#   `cli-usereq static-check --prj-base <project-root>` with stdout redirected
+#   to `/dev/null` so prolonged checker output cannot pollute the pipeline log;
+#   stderr stays attached so failures remain diagnosable. The child exit
+#   status decides the check result. Time complexity O(1) excluding checker
+#   latency.
+# @pre `resolve_project_root` already populated the global `PROJECT_ROOT`.
+# @return {int} 0 when the static-check passes; 1 when `cli-usereq` is not
+#   available in `PATH` or the static-check reports a failure.
+# @satisfies DES-074, DES-075, REQ-136
+check_static_code() {
+    if ! command -v cli-usereq >/dev/null 2>&1; then
+        log_error "cli-usereq is not available in PATH; source static-check cannot run."
+        return 1
+    fi
+    cli-usereq static-check --prj-base "${PROJECT_ROOT}" >/dev/null
+}
+
 # @brief Run the formatter in check mode when the project configures one.
 # @details Uses Ruff when `[tool.ruff]` is declared, Black when `[tool.black]`
 #   is declared, and reports the check as skipped when no formatter is
@@ -674,6 +696,7 @@ run_check "bash-syntax" check_bash_syntax || fail_fast
 run_check "python-syntax" check_python_syntax || fail_fast
 
 log_phase "Phase 3: Static quality checks"
+run_check "static-check" check_static_code || fail_fast
 check_formatter || fail_fast
 check_linter || fail_fast
 check_type_checker || fail_fast

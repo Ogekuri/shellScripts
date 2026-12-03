@@ -93,7 +93,7 @@ Removing an entry removes command discoverability and dispatch reachability.
 - @satisfies PRJ-003, DES-001
 - @satisfies PRJ-001, DES-001, DES-008, DES-069, REQ-057, REQ-058
 
-### fn `def get_all_commands() -> dict[str, str]` (L69-84)
+### fn `def get_all_commands() -> dict[str, str]` (L69-83)
 - @brief Build command-description index for help rendering.
 - @details Iterates sorted command keys for stable output ordering; imports each module via `get_command`; extracts `DESCRIPTION` or empty string. Time complexity O(N log N) for N commands due to key sorting.
 - @return {dict[str, str]} Mapping `command_name -> description`.
@@ -104,7 +104,7 @@ Removing an entry removes command discoverability and dispatch reachability.
 |Symbol|Kind|Vis|Lines|Sig|
 |---|---|---|---|---|
 |`get_command`|fn|pub|53-68|def get_command(name: str) -> ModuleType | None|
-|`get_all_commands`|fn|pub|69-84|def get_all_commands() -> dict[str, str]|
+|`get_all_commands`|fn|pub|69-83|def get_all_commands() -> dict[str, str]|
 
 
 ---
@@ -144,7 +144,7 @@ from shell_scripts.utils import is_executable_command, print_error
 - @return {list[str]} Selected executable command vector.
 - @satisfies REQ-024, REQ-055
 
-### fn `def dispatch(category_cmds, fallback_cmd, filepath, extra_args)` (L114-138)
+### fn `def dispatch(category_cmds, fallback_cmd, filepath, extra_args)` (L114-137)
 - @brief Dispatch diff/edit/view command by detected file category.
 - @details Resolves category-specific command vector, validates executable availability, and executes selected command via blocking subprocess run.
 - @param category_cmds {dict[str, list[str]]} Category-to-command mapping.
@@ -165,7 +165,7 @@ from shell_scripts.utils import is_executable_command, print_error
 |`detect_mime`|fn|pub|33-59|def detect_mime(filepath)|
 |`categorize`|fn|pub|60-97|def categorize(filepath)|
 |`pick_cmd`|fn|pub|98-113|def pick_cmd(primary, fallback)|
-|`dispatch`|fn|pub|114-138|def dispatch(category_cmds, fallback_cmd, filepath, extra...|
+|`dispatch`|fn|pub|114-137|def dispatch(category_cmds, fallback_cmd, filepath, extra...|
 
 
 ---
@@ -210,7 +210,7 @@ from shell_scripts.utils import require_commands
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008, REQ-086, REQ-092, REQ-093
 
-### fn `def run_yolo_cli(command: str, args: list[str]) -> int` (L163-184)
+### fn `def run_yolo_cli(command: str, args: list[str]) -> int` (L163-183)
 - @brief Launch one registered YOLO CLI after executable validation.
 - @details Resolves the registry record, validates executable availability for the record executable, builds the command vector `[resolved_executable, option] + args`, then executes it through blocking `subprocess.run` with inherited stdio. Performs no Git repository root validation and emits no project-root error output. Time complexity O(n) over forwarded argument count.
 - @param command {str} Registered dispatcher command token.
@@ -226,7 +226,7 @@ from shell_scripts.utils import require_commands
 |`YoloCliSpec`|class|pub|24-51|class YoloCliSpec|
 |`get_yolo_spec`|fn|pub|111-123|def get_yolo_spec(command: str) -> YoloCliSpec|
 |`print_yolo_help`|fn|pub|124-162|def print_yolo_help(command: str, version: str, descripti...|
-|`run_yolo_cli`|fn|pub|163-184|def run_yolo_cli(command: str, args: list[str]) -> int|
+|`run_yolo_cli`|fn|pub|163-183|def run_yolo_cli(command: str, args: list[str]) -> int|
 
 
 ---
@@ -254,7 +254,7 @@ from shell_scripts.commands._yolo_common import (
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008, REQ-086, REQ-092
 
-### fn `def run(args: list[str]) -> int` (L38-50)
+### fn `def run(args: list[str]) -> int` (L38-49)
 - @brief Launch Antigravity CLI in YOLO mode after executable validation.
 - @details Delegates to the shared YOLO runner executing `agy --dangerously-skip-permissions` plus pass-through args through blocking subprocess run with inherited stdio. Time complexity O(n) over forwarded argument count.
 - @param args {list[str]} Additional CLI args forwarded to Antigravity.
@@ -267,7 +267,7 @@ from shell_scripts.commands._yolo_common import (
 |`DESCRIPTION`|var|pub|18||
 |`SPEC`|var|pub|22||
 |`print_help`|fn|pub|25-37|def print_help(version: str) -> None|
-|`run`|fn|pub|38-50|def run(args: list[str]) -> int|
+|`run`|fn|pub|38-49|def run(args: list[str]) -> int|
 
 
 ---
@@ -534,7 +534,7 @@ default `2`.
 - @return {None} Writes to stdout.
 - @satisfies PRJ-002, REQ-182
 
-### fn `def run(args)` (L624-702)
+### fn `def run(args)` (L624-701)
 - @brief Execute the five-phase crates.io bootstrap and trust pipeline.
 - @details Phase order: `[1/5]` crates.io authentication via the `/me` endpoint using the token resolved by `_resolve_registry_token`; `[2/5]` crate availability via the crates.io crate endpoint, aborting on existing versions or a failure without an HTTP 404 marker; `[3/5]` placeholder crate creation in a fresh temporary directory; `[4/5]` publication via `cargo publish`; `[5/5]` GitHub trusted-publisher creation via `POST {CRATES_API}/trusted_publishing/github_configs` plus trust configuration printing from `GET {CRATES_API}/trusted_publishing/github_configs?crate=<package>`. The temporary directory is removed on every exit path; every failure aborts with exit code `1`.
 - @param args {list[str]} Command arguments (without the command token).
@@ -583,7 +583,7 @@ default `2`.
 |`_write_placeholder_crate`|fn|priv|516-554|def _write_placeholder_crate(temp_dir, package_name, gith...|
 |`_register_trusted_publisher`|fn|priv|555-602|def _register_trusted_publisher(token, package_name, gith...|
 |`print_help`|fn|pub|603-623|def print_help(version)|
-|`run`|fn|pub|624-702|def run(args)|
+|`run`|fn|pub|624-701|def run(args)|
 
 
 ---
@@ -619,7 +619,7 @@ legacy script `$HOME/.config/google-chrome` value.
 - @return {None} Writes to stdout.
 - @satisfies PRJ-002, REQ-169
 
-### fn `def run(args)` (L52-87)
+### fn `def run(args)` (L52-86)
 - @brief Spawn the detached Chrome remote-debugging instance.
 - @details Validates the `google-chrome` executable, resolves the user-data directory from `Path.home()`, prints English progress messages, spawns `google-chrome --remote-debugging-port=<port> --user-data-dir=<dir>` via `subprocess.Popen` with all stdio streams set to `DEVNULL` and `start_new_session=True` (equivalent to `nohup ... &`), and returns without waiting so the browser outlives the CLI process.
 - @param args {list[str]} Unused command arguments.
@@ -635,7 +635,7 @@ legacy script `$HOME/.config/google-chrome` value.
 |`DEBUG_PORT`|var|pub|23||
 |`USER_DATA_SUBDIR`|var|pub|30||
 |`print_help`|fn|pub|33-51|def print_help(version)|
-|`run`|fn|pub|52-87|def run(args)|
+|`run`|fn|pub|52-86|def run(args)|
 
 
 ---
@@ -663,7 +663,7 @@ from shell_scripts.commands._yolo_common import (
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008, REQ-086, REQ-092
 
-### fn `def run(args: list[str]) -> int` (L38-50)
+### fn `def run(args: list[str]) -> int` (L38-49)
 - @brief Launch Claude CLI in YOLO mode after executable validation.
 - @details Delegates to the shared YOLO runner executing the PATH-resolved `claude --dangerously-skip-permissions` plus pass-through args through blocking subprocess run with inherited stdio. Time complexity O(n) over forwarded argument count.
 - @param args {list[str]} Additional CLI args forwarded to Claude.
@@ -676,7 +676,7 @@ from shell_scripts.commands._yolo_common import (
 |`DESCRIPTION`|var|pub|18||
 |`SPEC`|var|pub|22||
 |`print_help`|fn|pub|25-37|def print_help(version: str) -> None|
-|`run`|fn|pub|38-50|def run(args: list[str]) -> int|
+|`run`|fn|pub|38-49|def run(args: list[str]) -> int|
 
 
 ---
@@ -699,7 +699,7 @@ from shell_scripts.utils import print_error, require_project_root
 - var `CACHE_DIRS = [` (L10)
 ### fn `def print_help(version)` (L24-32)
 
-### fn `def run(args)` (L33-98)
+### fn `def run(args)` (L33-97)
 
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
@@ -708,7 +708,7 @@ from shell_scripts.utils import print_error, require_project_root
 |`DESCRIPTION`|var|pub|8||
 |`CACHE_DIRS`|var|pub|10||
 |`print_help`|fn|pub|24-32|def print_help(version)|
-|`run`|fn|pub|33-98|def run(args)|
+|`run`|fn|pub|33-97|def run(args)|
 
 
 ---
@@ -736,7 +736,7 @@ from shell_scripts.commands._yolo_common import (
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008, REQ-086, REQ-092
 
-### fn `def run(args: list[str]) -> int` (L39-50)
+### fn `def run(args: list[str]) -> int` (L39-49)
 - @brief Launch Codex CLI in YOLO mode after executable validation.
 - @details Delegates to the shared YOLO runner executing `codex --yolo` plus pass-through args through blocking subprocess run with inherited stdio. Time complexity O(n) over forwarded argument count.
 - @param args {list[str]} Additional CLI args forwarded to Codex.
@@ -749,7 +749,7 @@ from shell_scripts.commands._yolo_common import (
 |`DESCRIPTION`|var|pub|19||
 |`SPEC`|var|pub|23||
 |`print_help`|fn|pub|26-38|def print_help(version: str) -> None|
-|`run`|fn|pub|39-50|def run(args: list[str]) -> int|
+|`run`|fn|pub|39-49|def run(args: list[str]) -> int|
 
 
 ---
@@ -777,7 +777,7 @@ from shell_scripts.commands._yolo_common import (
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008, REQ-086, REQ-092, REQ-093
 
-### fn `def run(args: list[str]) -> int` (L40-51)
+### fn `def run(args: list[str]) -> int` (L40-50)
 - @brief Launch Copilot CLI in YOLO mode after executable validation.
 - @details Delegates to the shared YOLO runner executing `copilot --yolo` plus pass-through args through blocking subprocess run with inherited stdio. Time complexity O(n) over forwarded argument count.
 - @param args {list[str]} Additional CLI args forwarded to Copilot.
@@ -790,7 +790,7 @@ from shell_scripts.commands._yolo_common import (
 |`DESCRIPTION`|var|pub|19||
 |`SPEC`|var|pub|23||
 |`print_help`|fn|pub|26-39|def print_help(version: str) -> None|
-|`run`|fn|pub|40-51|def run(args: list[str]) -> int|
+|`run`|fn|pub|40-50|def run(args: list[str]) -> int|
 
 
 ---
@@ -817,7 +817,7 @@ from shell_scripts.utils import print_error, require_commands
 
 ### fn `def _find_jars(*jar_names)` `priv` (L36-47)
 
-### fn `def run(args)` (L48-98)
+### fn `def run(args)` (L48-97)
 - @brief Run PixelMed converter after executable validation.
 - @details Validates Java runtime availability and command executability for the selected Java binary before invoking conversion class.
 - @param args {list[str]} Expected `[input_dicom, output_jpeg]` arguments.
@@ -833,7 +833,7 @@ from shell_scripts.utils import print_error, require_commands
 |`print_help`|fn|pub|20-28|def print_help(version)|
 |`_find_java`|fn|priv|29-35|def _find_java()|
 |`_find_jars`|fn|priv|36-47|def _find_jars(*jar_names)|
-|`run`|fn|pub|48-98|def run(args)|
+|`run`|fn|pub|48-97|def run(args)|
 
 
 ---
@@ -860,7 +860,7 @@ from shell_scripts.utils import print_error, require_commands
 
 ### fn `def _find_jars(*jar_names)` `priv` (L35-46)
 
-### fn `def run(args)` (L47-83)
+### fn `def run(args)` (L47-82)
 - @brief Run PixelMed DICOM viewer after executable validation.
 - @details Validates Java runtime availability and command executability for the selected Java binary before invoking the viewer class.
 - @param args {list[str]} DICOM file arguments forwarded to PixelMed viewer.
@@ -876,7 +876,7 @@ from shell_scripts.utils import print_error, require_commands
 |`print_help`|fn|pub|20-27|def print_help(version)|
 |`_find_java`|fn|priv|28-34|def _find_java()|
 |`_find_jars`|fn|priv|35-46|def _find_jars(*jar_names)|
-|`run`|fn|pub|47-83|def run(args)|
+|`run`|fn|pub|47-82|def run(args)|
 
 
 ---
@@ -902,7 +902,7 @@ from shell_scripts.config import get_dispatch_profile
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008
 
-### fn `def run(args)` (L34-50)
+### fn `def run(args)` (L34-49)
 - @brief Execute MIME-routed diff dispatch.
 - @details Validates that a file argument exists; on missing argument prints error plus help and returns status code `2`; otherwise resolves runtime dispatch profile and delegates by file category through shared `_dc_common`.
 - @param args {list[str]} CLI args where `args[0]` is file path.
@@ -915,7 +915,7 @@ from shell_scripts.config import get_dispatch_profile
 |`PROGRAM`|var|pub|13||
 |`DESCRIPTION`|var|pub|14||
 |`print_help`|fn|pub|17-33|def print_help(version)|
-|`run`|fn|pub|34-50|def run(args)|
+|`run`|fn|pub|34-49|def run(args)|
 
 
 ---
@@ -947,7 +947,7 @@ from shell_scripts.utils import command_exists
 
 ### fn `def _generate_markdown_fallback(xml_dir, markdown_dir)` `priv` (L76-98)
 
-### fn `def run(args)` (L99-160)
+### fn `def run(args)` (L99-159)
 
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
@@ -958,7 +958,7 @@ from shell_scripts.utils import command_exists
 |`_supports_generate_markdown`|fn|priv|24-38|def _supports_generate_markdown()|
 |`_write_doxyfile`|fn|priv|39-40|def _write_doxyfile(path, project_root, src_dir, doxygen_...|
 |`_generate_markdown_fallback`|fn|priv|76-98|def _generate_markdown_fallback(xml_dir, markdown_dir)|
-|`run`|fn|pub|99-160|def run(args)|
+|`run`|fn|pub|99-159|def run(args)|
 
 
 ---
@@ -984,7 +984,7 @@ from shell_scripts.config import get_dispatch_profile
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008
 
-### fn `def run(args)` (L34-50)
+### fn `def run(args)` (L34-49)
 - @brief Execute MIME-routed edit dispatch.
 - @details Validates that a file argument exists; on missing argument prints error plus help and returns status code `2`; otherwise resolves runtime dispatch profile and delegates by file category through shared `_dc_common`.
 - @param args {list[str]} CLI args where `args[0]` is file path.
@@ -997,7 +997,7 @@ from shell_scripts.config import get_dispatch_profile
 |`PROGRAM`|var|pub|13||
 |`DESCRIPTION`|var|pub|14||
 |`print_help`|fn|pub|17-33|def print_help(version)|
-|`run`|fn|pub|34-50|def run(args)|
+|`run`|fn|pub|34-49|def run(args)|
 
 
 ---
@@ -1101,7 +1101,7 @@ separators, or non-ASCII characters.
 - @return {None} Writes to stdout.
 - @satisfies PRJ-002, REQ-156
 
-### fn `def run(args)` (L309-389)
+### fn `def run(args)` (L309-388)
 - @brief Execute the highlight-theme generation pipeline.
 - @details Parses palette arguments, discovers schemes, resolves the dark flag from explicit selectors or desktop auto-detection, validates the `meld-base`/`meld-dark` preconditions, builds and plans one payload per selected scheme, prints the English report block, then writes every planned destination with timestamped backup and same-directory atomic replace before printing the English summary. Exit code `2` is raised via `parser.error` on invalid arguments or missing precondition schemes.
 - @param args {list[str]} Command arguments (without the command token).
@@ -1127,7 +1127,7 @@ separators, or non-ASCII characters.
 |`using_dark_theme`|fn|pub|183-221|def using_dark_theme()|
 |`build_xml`|fn|pub|222-285|def build_xml(sid, name, dark_palette=None)|
 |`print_help`|fn|pub|286-308|def print_help(version)|
-|`run`|fn|pub|309-389|def run(args)|
+|`run`|fn|pub|309-388|def run(args)|
 
 
 ---
@@ -1234,7 +1234,7 @@ computed against this value.
 - @return {None} Writes to stdout.
 - @satisfies PRJ-002, REQ-171
 
-### fn `def run(args)` (L252-278)
+### fn `def run(args)` (L252-277)
 - @brief Route `net` subcommands.
 - @details Dispatches `status` to `cmd_status` and `vlan` with two positional arguments to `cmd_vlan`; any missing, unknown, or malformed subcommand prints the English usage block and returns exit code `1`.
 - @param args {list[str]} Command arguments (without the command token).
@@ -1263,7 +1263,7 @@ computed against this value.
 |`cmd_vlan`|fn|pub|175-216|def cmd_vlan(vlan_id, action)|
 |`print_usage`|fn|pub|217-231|def print_usage()|
 |`print_help`|fn|pub|232-251|def print_help(version)|
-|`run`|fn|pub|252-278|def run(args)|
+|`run`|fn|pub|252-277|def run(args)|
 
 
 ---
@@ -1393,7 +1393,7 @@ script `usage(1)`/`die` semantics instead of the argparse default `2`.
 - @return {None} Writes to stdout.
 - @satisfies PRJ-002, REQ-174
 
-### fn `def run(args)` (L276-378)
+### fn `def run(args)` (L276-377)
 - @brief Execute the five-phase npm bootstrap and trust pipeline.
 - @details Phase order: `[1/5]` npmjs authentication via `npm whoami`; `[2/5]` package availability via `npm view <package>@* versions --json`, aborting on existing versions or a failure without an `E404` marker; `[3/5]` placeholder package creation in a fresh temporary directory; `[4/5]` publication with dist-tag `bootstrap` and public access; `[5/5]` GitHub trusted-publisher creation via `npm trust github` plus trust-list verification. The temporary directory is removed on every exit path; every failure aborts with exit code `1` and the exact legacy diagnostic semantics.
 - @param args {list[str]} Command arguments (without the command token).
@@ -1422,7 +1422,7 @@ script `usage(1)`/`die` semantics instead of the argparse default `2`.
 |`_require_toolchain`|fn|priv|188-219|def _require_toolchain()|
 |`_write_placeholder_package`|fn|priv|220-254|def _write_placeholder_package(temp_dir, package_name, gi...|
 |`print_help`|fn|pub|255-275|def print_help(version)|
-|`run`|fn|pub|276-378|def run(args)|
+|`run`|fn|pub|276-377|def run(args)|
 
 
 ---
@@ -1450,7 +1450,7 @@ from shell_scripts.commands._yolo_common import (
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008, REQ-086, REQ-092
 
-### fn `def run(args: list[str]) -> int` (L38-49)
+### fn `def run(args: list[str]) -> int` (L38-48)
 - @brief Launch OpenCode CLI in auto-approval mode after validation.
 - @details Delegates to the shared YOLO runner executing `opencode --auto` plus pass-through args through blocking subprocess run with inherited stdio. Time complexity O(n) over forwarded argument count.
 - @param args {list[str]} Additional CLI args forwarded to OpenCode.
@@ -1463,7 +1463,7 @@ from shell_scripts.commands._yolo_common import (
 |`DESCRIPTION`|var|pub|18||
 |`SPEC`|var|pub|22||
 |`print_help`|fn|pub|25-37|def print_help(version: str) -> None|
-|`run`|fn|pub|38-49|def run(args: list[str]) -> int|
+|`run`|fn|pub|38-48|def run(args: list[str]) -> int|
 
 
 ---
@@ -1586,7 +1586,7 @@ from shell_scripts.utils import print_error, require_commands
 
 ### fn `def _get_num_pages(dump_file)` `priv` (L43-50)
 
-### fn `def run(args)` (L51-184)
+### fn `def run(args)` (L51-183)
 
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
@@ -1596,7 +1596,7 @@ from shell_scripts.utils import print_error, require_commands
 |`print_help`|fn|pub|11-21|def print_help(version)|
 |`_parse_bookmarks`|fn|priv|22-42|def _parse_bookmarks(dump_file)|
 |`_get_num_pages`|fn|priv|43-50|def _get_num_pages(dump_file)|
-|`run`|fn|pub|51-184|def run(args)|
+|`run`|fn|pub|51-183|def run(args)|
 
 
 ---
@@ -1647,7 +1647,7 @@ from shell_scripts.utils import print_error, require_commands
 - @throws {OSError} Propagated when temporary payload creation, unlink, or non-EXDEV promotion fails.
 - @satisfies REQ-032
 
-### fn `def run(args)` (L186-294)
+### fn `def run(args)` (L186-293)
 
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
@@ -1661,7 +1661,7 @@ from shell_scripts.utils import print_error, require_commands
 |`_extract_toc_for_range`|fn|priv|75-109|def _extract_toc_for_range(data_file, start, end)|
 |`_promote_temp_output`|fn|priv|110-133|def _promote_temp_output(temp_output, output_file)|
 |`_apply_toc`|fn|priv|134-185|def _apply_toc(output_file, toc_content)|
-|`run`|fn|pub|186-294|def run(args)|
+|`run`|fn|pub|186-293|def run(args)|
 
 
 ---
@@ -1710,7 +1710,7 @@ from shell_scripts.utils import print_error, require_commands
 - @throws {OSError} Propagated when temporary payload creation, unlink, or non-EXDEV promotion fails.
 - @satisfies REQ-031
 
-### fn `def run(args)` (L153-244)
+### fn `def run(args)` (L153-243)
 
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
@@ -1723,7 +1723,7 @@ from shell_scripts.utils import print_error, require_commands
 |`_sanitize_title`|fn|priv|74-79|def _sanitize_title(title)|
 |`_promote_temp_output`|fn|priv|80-103|def _promote_temp_output(temp_output, output_file)|
 |`_apply_toc_to_file`|fn|priv|104-152|def _apply_toc_to_file(output_file, toc_content)|
-|`run`|fn|pub|153-244|def run(args)|
+|`run`|fn|pub|153-243|def run(args)|
 
 
 ---
@@ -1744,7 +1744,7 @@ from shell_scripts.utils import print_error, require_commands
 - var `DESCRIPTION = "Tile PDF to A4 pages at 90% scale using plakativ."` (L7)
 ### fn `def print_help(version)` (L10-19)
 
-### fn `def run(args)` (L20-61)
+### fn `def run(args)` (L20-60)
 - @brief Execute `pdf-tiler-090` command with blocking subprocess launch.
 - @details Validates input argument and file presence, builds `plakativ` command vector with fixed A4/0.90 parameters, then executes it via `subprocess.run` while inheriting stdio streams.
 - @param args {list[str]} Command arguments excluding command token.
@@ -1757,7 +1757,7 @@ from shell_scripts.utils import print_error, require_commands
 |`PROGRAM`|var|pub|6||
 |`DESCRIPTION`|var|pub|7||
 |`print_help`|fn|pub|10-19|def print_help(version)|
-|`run`|fn|pub|20-61|def run(args)|
+|`run`|fn|pub|20-60|def run(args)|
 
 
 ---
@@ -1778,7 +1778,7 @@ from shell_scripts.utils import print_error, require_commands
 - var `DESCRIPTION = "Tile PDF to A4 pages at original A1 size using plakativ."` (L7)
 ### fn `def print_help(version)` (L10-19)
 
-### fn `def run(args)` (L20-61)
+### fn `def run(args)` (L20-60)
 - @brief Execute `pdf-tiler-100` command with blocking subprocess launch.
 - @details Validates input argument and file presence, builds `plakativ` command vector with fixed A1 source size and A4 tiling parameters, then executes it via `subprocess.run` while inheriting stdio streams.
 - @param args {list[str]} Command arguments excluding command token.
@@ -1791,7 +1791,7 @@ from shell_scripts.utils import print_error, require_commands
 |`PROGRAM`|var|pub|6||
 |`DESCRIPTION`|var|pub|7||
 |`print_help`|fn|pub|10-19|def print_help(version)|
-|`run`|fn|pub|20-61|def run(args)|
+|`run`|fn|pub|20-60|def run(args)|
 
 
 ---
@@ -1821,7 +1821,7 @@ from shell_scripts.utils import print_error, require_commands
 
 ### fn `def _clean_one(input_pdf)` `priv` (L73-165)
 
-### fn `def run(args)` (L166-180)
+### fn `def run(args)` (L166-179)
 
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
@@ -1833,7 +1833,7 @@ from shell_scripts.utils import print_error, require_commands
 |`_get_num_pages`|fn|priv|48-54|def _get_num_pages(dump_content)|
 |`_has_out_of_range`|fn|priv|55-72|def _has_out_of_range(dump_content, max_pages)|
 |`_clean_one`|fn|priv|73-165|def _clean_one(input_pdf)|
-|`run`|fn|pub|166-180|def run(args)|
+|`run`|fn|pub|166-179|def run(args)|
 
 
 ---
@@ -1855,7 +1855,7 @@ from shell_scripts.utils import (
 - var `DESCRIPTION = "Run pytest test suite in a Python virtual environment."` (L20)
 ### fn `def print_help(version)` (L23-30)
 
-### fn `def run(args)` (L31-87)
+### fn `def run(args)` (L31-86)
 - @brief Execute managed pytest workflow with executable pre-checks.
 - @details Validates `sys.executable` and flow-conditional executables (`pip`, `playwright`, `.venv/bin/python3`) before each subprocess invocation.
 - @param args {list[str]} Additional arguments forwarded to pytest.
@@ -1868,7 +1868,7 @@ from shell_scripts.utils import (
 |`PROGRAM`|var|pub|19||
 |`DESCRIPTION`|var|pub|20||
 |`print_help`|fn|pub|23-30|def print_help(version)|
-|`run`|fn|pub|31-87|def run(args)|
+|`run`|fn|pub|31-86|def run(args)|
 
 
 ---
@@ -1889,7 +1889,7 @@ import os
 - var `DESCRIPTION = "Apply GNOME and Qt dark theme settings."` (L17)
 ### fn `def print_help(version)` (L20-29)
 
-### fn `def run(args)` (L30-69)
+### fn `def run(args)` (L30-68)
 - @brief Apply dark-theme settings with conditional executable checks.
 - @details For each available theme tool (`gsettings`, `gtk-chtheme`, `qt5ct`, `qt6ct`), validates command executability before subprocess invocation.
 - @param args {list[str]} Unused command arguments.
@@ -1902,7 +1902,7 @@ import os
 |`PROGRAM`|var|pub|16||
 |`DESCRIPTION`|var|pub|17||
 |`print_help`|fn|pub|20-29|def print_help(version)|
-|`run`|fn|pub|30-69|def run(args)|
+|`run`|fn|pub|30-68|def run(args)|
 
 
 ---
@@ -1925,7 +1925,7 @@ from shell_scripts.utils import (
 - var `DESCRIPTION = "Create or recreate Python virtual environment with requirements."` (L21)
 ### fn `def print_help(version)` (L24-31)
 
-### fn `def run(args)` (L32-82)
+### fn `def run(args)` (L32-81)
 - @brief Recreate virtual environment with executable pre-checks.
 - @details Validates `sys.executable` and flow-conditional `pip` executable before corresponding subprocess invocations.
 - @param args {list[str]} Command arguments (`--force` accepted).
@@ -1938,7 +1938,7 @@ from shell_scripts.utils import (
 |`PROGRAM`|var|pub|20||
 |`DESCRIPTION`|var|pub|21||
 |`print_help`|fn|pub|24-31|def print_help(version)|
-|`run`|fn|pub|32-82|def run(args)|
+|`run`|fn|pub|32-81|def run(args)|
 
 
 ---
@@ -1968,7 +1968,7 @@ from shell_scripts.utils import print_error, require_commands
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008, REQ-057
 
-### fn `def run(args)` (L43-89)
+### fn `def run(args)` (L43-88)
 - @brief Execute H.264 transcode command with fixed FFmpeg parameters.
 - @details Validates input argument presence and file existence, then executes `ffmpeg` using required libx264 profile, level, CRF, pixel format, and AAC audio bitrate options through blocking subprocess invocation.
 - @param args {list[str]} Expected single positional input-video path.
@@ -1981,7 +1981,7 @@ from shell_scripts.utils import print_error, require_commands
 |`PROGRAM`|var|pub|17||
 |`DESCRIPTION`|var|pub|21||
 |`print_help`|fn|pub|24-42|def print_help(version)|
-|`run`|fn|pub|43-89|def run(args)|
+|`run`|fn|pub|43-88|def run(args)|
 
 
 ---
@@ -2011,7 +2011,7 @@ from shell_scripts.utils import print_error, require_commands
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008, REQ-058
 
-### fn `def run(args)` (L43-87)
+### fn `def run(args)` (L43-86)
 - @brief Execute H.265 transcode command with fixed FFmpeg parameters.
 - @details Validates input argument presence and file existence, then executes `ffmpeg` using required libx265 CRF, codec tag, pixel format, and AAC audio bitrate options through blocking subprocess invocation.
 - @param args {list[str]} Expected single positional input-video path.
@@ -2024,7 +2024,7 @@ from shell_scripts.utils import print_error, require_commands
 |`PROGRAM`|var|pub|17||
 |`DESCRIPTION`|var|pub|21||
 |`print_help`|fn|pub|24-42|def print_help(version)|
-|`run`|fn|pub|43-87|def run(args)|
+|`run`|fn|pub|43-86|def run(args)|
 
 
 ---
@@ -2050,7 +2050,7 @@ from shell_scripts.config import get_dispatch_profile
 - @return {None} Writes help text to stdout.
 - @satisfies DES-008
 
-### fn `def run(args)` (L34-50)
+### fn `def run(args)` (L34-49)
 - @brief Execute MIME-routed view dispatch.
 - @details Validates that a file argument exists; on missing argument prints error plus help and returns status code `2`; otherwise resolves runtime dispatch profile and delegates by file category through shared `_dc_common`.
 - @param args {list[str]} CLI args where `args[0]` is file path.
@@ -2063,7 +2063,7 @@ from shell_scripts.config import get_dispatch_profile
 |`PROGRAM`|var|pub|13||
 |`DESCRIPTION`|var|pub|14||
 |`print_help`|fn|pub|17-33|def print_help(version)|
-|`run`|fn|pub|34-50|def run(args)|
+|`run`|fn|pub|34-49|def run(args)|
 
 
 ---
@@ -2083,7 +2083,7 @@ from shell_scripts.utils import require_commands, require_project_root
 - var `DESCRIPTION = "Open VS Code in the project root."` (L13)
 ### fn `def print_help(version)` (L16-23)
 
-### fn `def run(args)` (L24-39)
+### fn `def run(args)` (L24-38)
 - @brief Launch VS Code after executable validation.
 - @details Validates executable availability for VS Code binary and executes the command with project-root working directory.
 - @param args {list[str]} Additional CLI args forwarded to VS Code.
@@ -2096,7 +2096,7 @@ from shell_scripts.utils import require_commands, require_project_root
 |`PROGRAM`|var|pub|12||
 |`DESCRIPTION`|var|pub|13||
 |`print_help`|fn|pub|16-23|def print_help(version)|
-|`run`|fn|pub|24-39|def run(args)|
+|`run`|fn|pub|24-38|def run(args)|
 
 
 ---
@@ -2116,7 +2116,7 @@ from shell_scripts.utils import require_commands, require_project_root
 - var `DESCRIPTION = "Open VS Code Insiders in the project root."` (L13)
 ### fn `def print_help(version)` (L16-23)
 
-### fn `def run(args)` (L24-39)
+### fn `def run(args)` (L24-38)
 - @brief Launch VS Code Insiders after executable validation.
 - @details Validates executable availability for VS Code Insiders binary and executes the command with project-root working directory.
 - @param args {list[str]} Additional CLI args forwarded to VS Code Insiders.
@@ -2129,7 +2129,7 @@ from shell_scripts.utils import require_commands, require_project_root
 |`PROGRAM`|var|pub|12||
 |`DESCRIPTION`|var|pub|13||
 |`print_help`|fn|pub|16-23|def print_help(version)|
-|`run`|fn|pub|24-39|def run(args)|
+|`run`|fn|pub|24-38|def run(args)|
 
 
 ---
@@ -2209,7 +2209,7 @@ from shell_scripts.utils import print_warn
 - @return {tuple[dict[str, list[str]], list[str]]} `(categories, fallback)`.
 - @satisfies DES-007, REQ-024, REQ-045
 
-### fn `def write_default_runtime_config(path: Path | None = None) -> Path` (L245-263)
+### fn `def write_default_runtime_config(path: Path | None = None) -> Path` (L245-262)
 - @brief Write default runtime configuration file to disk.
 - @details Creates parent directories when missing and writes canonical JSON payload using sorted keys and indentation for deterministic content.
 - @param path {Path|None} Optional override path; default is canonical path.
@@ -2228,7 +2228,7 @@ from shell_scripts.utils import print_warn
 |`load_runtime_config`|fn|pub|162-201|def load_runtime_config(path: Path | None = None) -> dict...|
 |`get_management_command`|fn|pub|202-218|def get_management_command(name: str) -> str|
 |`get_dispatch_profile`|fn|pub|219-244|def get_dispatch_profile(name: str) -> tuple[dict[str, li...|
-|`write_default_runtime_config`|fn|pub|245-263|def write_default_runtime_config(path: Path | None = None...|
+|`write_default_runtime_config`|fn|pub|245-262|def write_default_runtime_config(path: Path | None = None...|
 
 
 ---
@@ -2886,7 +2886,7 @@ maps directly to REQ-066 output expectations. The
 - @throws {OSError} Propagated on filesystem write failure.
 - @satisfies REQ-046
 
-### fn `def main()` (L304-406)
+### fn `def main()` (L304-405)
 - @brief Entrypoint for shellscripts argument dispatch.
 - @details Performs runtime OS detection, update check, runtime configuration load, and argument dispatch through management flags (`--version` prints the aligned three-line report with installed plus PyPI/GitHub latest versions; `--upgrade` upgrades from PyPI or, with `--develop`/`--dev`, from the latest GitHub release tag; `--force` appends forced-reinstall options to the selected upgrade command; bare `--develop`/`--dev`/`--force` selectors are rejected; `--print` and `--info` accept an optional ':'-separated sub-path restricting the rendered subtree) and subcommands, then restores terminal raw/cbreak and disables legacy+xterm mouse-tracking modes (`?9l`, `?1000l`, `?1001l`, `?1002l`, `?1003l`, `?1004l`, `?1005l`, `?1006l`, `?1007l`, `?1015l`, `?1016l`) before exit.
 - @return {int} Process-compatible return code for caller (`sys.exit`).
@@ -2904,7 +2904,7 @@ maps directly to REQ-066 output expectations. The
 |`do_upgrade`|fn|pub|225-264|def do_upgrade(develop: bool = False, force: bool = False...|
 |`do_uninstall`|fn|pub|265-287|def do_uninstall()|
 |`do_write_config`|fn|pub|288-303|def do_write_config()|
-|`main`|fn|pub|304-406|def main()|
+|`main`|fn|pub|304-405|def main()|
 
 
 ---
@@ -3062,7 +3062,7 @@ common xterm mouse tracking modes (`?1000l`..`?1016l`).
 - @return {None} Performs best-effort terminal-state restoration.
 - @satisfies REQ-064, REQ-065
 
-### fn `def run_cmd(cmd, **kwargs)` (L453-455)
+### fn `def run_cmd(cmd, **kwargs)` (L453-454)
 
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
@@ -3108,7 +3108,7 @@ common xterm mouse tracking modes (`?1000l`..`?1016l`).
 |`_is_tty_stream`|fn|priv|358-377|def _is_tty_stream(stream)|
 |`capture_terminal_state`|fn|pub|378-402|def capture_terminal_state()|
 |`reset_terminal_state`|fn|pub|403-452|def reset_terminal_state(saved_tty=None)|
-|`run_cmd`|fn|pub|453-455|def run_cmd(cmd, **kwargs)|
+|`run_cmd`|fn|pub|453-454|def run_cmd(cmd, **kwargs)|
 
 
 ---
@@ -3263,7 +3263,7 @@ version tokens start at the same output column.
 - @return {None} Writes two report or error lines to stdout.
 - @satisfies REQ-003, REQ-075, REQ-084, REQ-091, DES-020
 
-### fn `def check_for_updates(current_version: str) -> None` (L317-353)
+### fn `def check_for_updates(current_version: str) -> None` (L317-352)
 - @brief Execute the startup PyPI registry version check.
 - @details Applies cooldown gating unless the current CLI invocation requests `--version` or `--ver`, performs the PyPI latest-version HTTP request, prints a bright-green update line for newer releases, persists a 3600-second success cooldown or an 86400-second request-error cooldown for every request outcome, prints bright-red request errors, and suppresses propagation of non-HTTP request exceptions. Complexity O(1) excluding network latency and JSON parsing.
 - @param current_version {str} Installed package version string.
@@ -3304,5 +3304,5 @@ version tokens start at the same output column.
 |`REPORT_LABEL_WIDTH`|var|pub|269||
 |`format_version_report_line`|fn|pub|272-286|def format_version_report_line(label: str, value: str) ->...|
 |`print_remote_latest_versions`|fn|pub|287-316|def print_remote_latest_versions(current_version: str) ->...|
-|`check_for_updates`|fn|pub|317-353|def check_for_updates(current_version: str) -> None|
+|`check_for_updates`|fn|pub|317-352|def check_for_updates(current_version: str) -> None|
 

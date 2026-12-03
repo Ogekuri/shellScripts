@@ -21,7 +21,7 @@
 - ID: `PROC:pre-release-check`
   - type: `process`
   - parent_process: `null`
-  - role: `Local shell pipeline that executes mandatory pre-release verification checks (structure, toolchain, syntax, optional quality, tests, temporary-directory build, artifacts, cleanup, repository integrity) and never reads, verifies, or modifies dist/ entries`
+  - role: `Local shell pipeline that executes mandatory pre-release verification checks (structure, toolchain, syntax, cli-usereq source static-check, optional quality, tests, temporary-directory build, artifacts, cleanup, repository integrity) and never reads, verifies, or modifies dist/ entries`
   - entrypoint_symbols:
     - `scripts/pre-release-check.sh (top-level script entrypoint)`
   - defining_files:
@@ -120,7 +120,7 @@
   - Trigger: developer invokes the standalone script before an official release.
   - Startup: resolves canonical script and base directories, resolves the Git repository root via `git rev-parse --show-toplevel`, and changes the working directory to the repository root.
   - Safety preflight: validates that managed artifact paths contain no tracked files, then captures the pre-run non-managed tracked and untracked baseline over the complete repository state before enabling cleanup.
-  - Runtime mode: sequential fail-fast pipeline with phase headers; structure, permissions, toolchain, Bash/Python syntax, optional configured quality tools, pytest, temporary build-directory creation, delegated `scripts/build.sh` bound to `BUILD_DIST_DIR`, artifact validation inside that directory, cleanup, and repository-integrity checks run in order; no check reads, verifies, or modifies `dist/` entries.
+  - Runtime mode: sequential fail-fast pipeline with phase headers; structure, permissions, toolchain, Bash/Python syntax, `cli-usereq` source static-check, optional configured quality tools, pytest, temporary build-directory creation, delegated `scripts/build.sh` bound to `BUILD_DIST_DIR`, artifact validation inside that directory, cleanup, and repository-integrity checks run in order; no check reads, verifies, or modifies `dist/` entries.
   - Shutdown: `EXIT`, `INT`, and `TERM` traps remove generated artifacts plus the temporary build directory on every termination path without overriding a failed check; a cleanup failure after passing checks forces exit `1`; the final summary names the failed check or confirms success.
   - Thread model: `no explicit threads detected`.
 - Internal Call-Trace Tree:
@@ -140,6 +140,7 @@
   - `check_toolchain(...)`: Validate Python 3.11 or newer, pytest, and one build tool [`scripts/pre-release-check.sh`]
   - `check_bash_syntax(...)`: Run `bash -n` over every `scripts/*.sh` file [`scripts/pre-release-check.sh`]
   - `check_python_syntax(...)`: Run `compileall` over `src` and `tests` [`scripts/pre-release-check.sh`]
+  - `check_static_code(...)`: Run the source static-check through the system `cli-usereq` command, failing when `cli-usereq` is not resolvable in `PATH` and executing `cli-usereq static-check --prj-base <project-root> >/dev/null` [`scripts/pre-release-check.sh`]
   - `check_formatter(...)`: Run the configured formatter check or `SKIP` when none is configured [`scripts/pre-release-check.sh`]
   - `check_linter(...)`: Run the configured linter or `SKIP` when none is configured [`scripts/pre-release-check.sh`]
   - `check_type_checker(...)`: Run the configured type checker or `SKIP` when none is configured [`scripts/pre-release-check.sh`]
@@ -156,7 +157,7 @@
     - `cleanup_artifacts(...)`: Remove managed artifact paths when preflight allowed cleanup [`scripts/pre-release-check.sh`]
   - `handle_signal(...)`: Convert `INT`/`TERM` into a cleanup-eligible failure exit status [`scripts/pre-release-check.sh`]
 - External Boundaries:
-  - OS/process boundary: shell built-ins and external commands (`git`, `cd`, `pwd`, `mktemp`, `env`, `python3`/`.venv/bin/python3` running pytest/compileall/tarfile/zipfile, `bash -n`, `bash scripts/build.sh`, `rm`, `find`).
+  - OS/process boundary: shell built-ins and external commands (`git`, `cd`, `pwd`, `mktemp`, `env`, `python3`/`.venv/bin/python3` running pytest/compileall/tarfile/zipfile, `bash -n`, `cli-usereq`, `bash scripts/build.sh`, `rm`, `find`).
   - File-system boundary: reads and writes only managed generated-artifact paths, removes `build`, `.pytest_cache`, `src/shellscripts.egg-info`, and `__pycache__` trees plus the temporary build directory, never deletes tracked files, and never reads, verifies, or modifies `dist/` entries.
   - Terminal boundary: phase headers, parser-stable `PASS:`/`FAIL:`/`SKIP:`/`clean` evidence lines, and final `Pre-release check PASSED`/`FAILED` summary lines on stdout/stderr.
 

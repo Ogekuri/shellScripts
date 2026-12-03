@@ -1,8 +1,8 @@
 ---
 title: "shellScripts Requirements"
 description: Software requirements specification
-version: "0.30.0"
-date: "2026-11-30T07:52:33Z"
+version: "0.31.0"
+date: "2026-12-03T06:31:47Z"
 author: "Auto-generated from repository evidence"
 scope:
   paths:
@@ -179,6 +179,8 @@ Repository structure (evidence-oriented view, depth-limited):
 - **DES-071**: MUST render every generated ASCII table with rounded corner glyphs `╭` top-left, `╮` top-right, `╰` bottom-left, and `╯` bottom-right.
 - **DES-072**: MUST render every generated ASCII table border with single-line glyphs `─` horizontal, `│` vertical, `┬` top junction, `┴` bottom junction, `├` left junction, `┼` crossing, and `┤` right junction.
 - **DES-073**: MUST separate every generated ASCII table header row from its body rows with double-line glyphs `╞`, `═`, `╪`, and `╡`, using `╤` and `╧` where double lines meet single-line segments.
+- **DES-074**: MUST run the source static-check in the pre-release pipeline initial checks before every build check, executing `cli-usereq static-check --prj-base <project-base> >/dev/null` with `<project-base>` set to the resolved project root.
+- **DES-075**: MUST fail the pre-release source static-check when the `cli-usereq` executable is not resolvable in the system `PATH`.
 
 No explicit performance optimizations identified.
 
@@ -284,7 +286,7 @@ No explicit performance optimizations identified.
 - **REQ-133**: MUST render every `--print` and `--info` node name identical to its CLI path token and use complete canonical paths in all hints and examples.
 - **REQ-134**: MUST make `scripts/build.sh` resolve the repository root, validate Python 3.11 or newer plus one available build tool, and build sdist and wheel packages into the resolved output directory defaulting to `dist/`.
 - **REQ-135**: MUST make `scripts/build.sh` verify that generated sdist and wheel archives are non-empty, readable, and compliant with REQ-145 and REQ-146, and print a summary of every deliverable in the resolved output directory.
-- **REQ-136**: MUST make `scripts/pre-release-check.sh` execute project-structure, toolchain, script-executable, Bash-syntax, Python-compilation, unit-test, `scripts/build.sh`, and artifact-validation checks.
+- **REQ-136**: MUST make `scripts/pre-release-check.sh` execute project-structure, toolchain, script-executable, Bash-syntax, Python-compilation, source static-check, unit-test, `scripts/build.sh`, and artifact-validation checks.
 - **REQ-137**: MUST make `scripts/pre-release-check.sh` remove all generated artifacts on every termination path and exit non-zero when cleanup fails after all checks passed.
 - **REQ-138**: MUST make `scripts/pre-release-check.sh` compare post-cleanup tracked modifications and non-managed untracked files with the pre-run baseline and fail on divergence.
 - **REQ-139**: MUST make `scripts/pre-release-check.sh` abort before destructive operations when `build`, `.pytest_cache`, or `src/shellscripts.egg-info` contain tracked files.
@@ -357,6 +359,7 @@ The ASCII table style introduced by DES-071 through DES-073 is covered by `tests
 The release workflow consumes only the `dist/` archives produced by `scripts/build.sh`, runs no distribution build and no build-preparatory verification job, and gates PyPI publication on `master` tag membership; static parsing tests cover these contracts.
 The `scripts/build.sh` pipeline consolidates previous-build cleanup and packaging: its first data-mutating phase removes every `dist/` archive of any version plus the `build/` and `src/shellscripts.egg-info/` intermediate trees while preserving non-generated entries and printing one `clean` evidence line with the removed archive count, and its post-build hygiene phase removes generated metadata, temporary files, and `src` bytecode caches; the archive timestamp epoch `.build-epoch` is read from the tracked repository file, so tracked `dist/` archives are byte-identical to a rebuild of the commit that contains them; structure, epoch rules, tracked-guard behavior, Bash syntax, executable bit, and `.gitignore` re-inclusion are covered by static parsing tests.
 The pre-release pipeline builds into a `mktemp -d` temporary directory outside the repository working tree, delegates that directory to `scripts/build.sh` through `BUILD_DIST_DIR`, validates the generated archives there, and remains independent from the `dist/` content: it never reads, verifies, cleans, or modifies `dist/` entries, so tracked and untracked `dist/` content cannot influence its result.
+The pre-release pipeline additionally executes an early source static-check through the system `cli-usereq` command (`cli-usereq static-check --prj-base <project-base> >/dev/null`) before the build checks and fails that check when `cli-usereq` is not resolvable in `PATH`.
 The four ported commands introduced by PRJ-008 are covered by `tests/test_tst_021_meld_highlight_theme.py`, which executes the `meld-highlight-theme` pipeline against fixture style directories and compares generated XML byte-for-byte with reference fixtures generated by `bin/Meld_Create_TextHighlight.sh`, and by `tests/test_tst_022_ported_commands.py`, which verifies `chrome-debug`, `net`, and `npm-bootstrap-trust` through monkeypatched subprocess and filesystem boundaries.
 The `cargo-bootstrap-trust` pipeline introduced by PRJ-009 and DES-070 (REQ-182 through REQ-195) is covered by `tests/test_tst_023_cargo_bootstrap_trust.py`, which verifies the REQ-186 crates.io token-source resolution order (environment variable, TOML `credentials.toml`, legacy JSON `credentials`) on isolated `CARGO_HOME` fixture directories, the REQ-187 `/me` response classification (the upstream website-only 403 detail authenticates, HTTP 401 and other failures abort) through monkeypatched HTTP boundaries, and the REQ-191/REQ-194/REQ-195 trusted-publishing contract (create `POST` URL, method, and wrapped `github_config` payload, list-endpoint printing, HTTP 404 and 422 aborts) through monkeypatched `urllib` boundaries; its `cargo` subprocess boundaries remain untested.
 
