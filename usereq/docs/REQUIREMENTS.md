@@ -1,8 +1,8 @@
 ---
 title: "shellScripts Requirements"
 description: Software requirements specification
-version: "0.31.0"
-date: "2026-12-03T06:31:47Z"
+version: "0.32.0"
+date: "2026-12-08T16:33:31Z"
 author: "Auto-generated from repository evidence"
 scope:
   paths:
@@ -93,13 +93,14 @@ Repository structure (evidence-oriented view, depth-limited):
 ### 2.1 Project Functions
 - **PRJ-001**: MUST parse CLI arguments and route execution to management flags (`--version`, `--ver`, `--upgrade`, `--uninstall`, `--write-config`, `--print-raw`, `--print`, `--info`, `--get`, `--set`, `--unset`) or registered subcommands with explicit process return codes.
 - **PRJ-002**: MUST provide global help and command-specific help outputs through text-based terminal UI.
-- **PRJ-003**: MUST expose subcommands for AI CLI launch, PDF utilities, DICOM utilities, generic file diff/edit/view dispatching, environment/test management, editor launchers, theme application, and cache cleanup.
+- **PRJ-003**: MUST expose subcommands for AI CLI launch, PDF utilities, DICOM utilities, generic file diff/edit/view dispatching, environment/test management, editor launchers, theme application, cache cleanup, and remote shell dotfile setup.
 - **PRJ-004**: MUST perform startup version-update checks against the PyPI registry with cooldown caching.
 - **PRJ-005**: MUST include a GitHub automation workflow script at `.github/workflows/release-pypi.yml`.
 - **PRJ-007**: MUST publish built distributions to PyPI via OIDC Trusted Publishing when a tagged version is committed on branch `master`.
 - **PRJ-006**: MUST expose video conversion subcommands that transcode one input video into H.264 or H.265 MP4 outputs using FFmpeg.
 - **PRJ-008**: MUST expose subcommands `meld-highlight-theme`, `chrome-debug`, `net`, and `npm-bootstrap-trust` as Python ports of the legacy bash scripts with equivalent generations and behavior.
 - **PRJ-009**: MUST expose subcommand `cargo-bootstrap-trust` that bootstraps a placeholder crates.io crate and registers its GitHub trusted publisher through the same five-phase fail-fast pipeline philosophy as `npm-bootstrap-trust`.
+- **PRJ-010**: MUST expose subcommand `shellsetup` that transfers the declared local shell dotfiles to one remote destination, overwriting the remote files via scp.
 
 ### 2.2 Project Constraints
 - **CTN-001**: MUST target Python runtime version 3.11 or newer.
@@ -181,6 +182,8 @@ Repository structure (evidence-oriented view, depth-limited):
 - **DES-073**: MUST separate every generated ASCII table header row from its body rows with double-line glyphs `╞`, `═`, `╪`, and `╡`, using `╤` and `╧` where double lines meet single-line segments.
 - **DES-074**: MUST run the source static-check in the pre-release pipeline initial checks before every build check, executing `cli-usereq static-check --prj-base <project-base> >/dev/null` with `<project-base>` set to the resolved project root.
 - **DES-075**: MUST fail the pre-release source static-check when the `cli-usereq` executable is not resolvable in the system `PATH`.
+- **DES-076**: MUST register command token `shellsetup` in the static command registry mapping to module `shellsetup` with lazy import.
+- **DES-077**: MUST declare every transferred dotfile as one immutable record binding the dotfile name to its English function description, single source for transfer order and evidence output.
 
 No explicit performance optimizations identified.
 
@@ -347,6 +350,13 @@ No explicit performance optimizations identified.
 - **REQ-195**: MUST report publication-without-trust as a distinct failure with an English diagnostic when the trusted-publisher create request fails.
 - **REQ-196**: MUST render command tokens `cargo-bootstrap-trust` and `npm-bootstrap-trust` only in the dedicated global help section `Trusted-Publisher Bootstrap Commands` placed between the Develop and Image sections.
 - **REQ-197**: MUST left-justify each global help section's command tokens to the larger of the fixed minimum column width and the section's longest command token.
+- **REQ-198**: MUST accept exactly one destination argument in form `<username>@<hostname>`, `<hostname>`, `<username>@<ip address>`, or `<ip address>`.
+- **REQ-199**: MUST print an error line plus command help and return code `1` when the `shellsetup` destination argument is missing, duplicated, or invalid.
+- **REQ-200**: MUST resolve each local `shellsetup` dotfile to its real filesystem path before transfer so local symlinks are dereferenced and the remote receives regular file content.
+- **REQ-201**: MUST transfer each declared `shellsetup` dotfile via scp to `<destination>:<filename>` overwriting any existing remote file, with inherited stdin and captured stdout/stderr.
+- **REQ-202**: MUST print one `shellsetup` evidence line per declared dotfile containing the dotfile name, an outcome token (`OK`, `FAILED`, or `MISSING`), and its declared English function description.
+- **REQ-203**: MUST return code `0` only when every declared `shellsetup` dotfile transfer succeeds and code `1` when any dotfile is missing locally or its transfer fails.
+- **REQ-204**: MUST print `shellsetup` command-specific help and return code `0` when the command is invoked with `-h` or `--help`.
 
 ## 4. Test Requirements
 
@@ -362,6 +372,7 @@ The pre-release pipeline builds into a `mktemp -d` temporary directory outside t
 The pre-release pipeline additionally executes an early source static-check through the system `cli-usereq` command (`cli-usereq static-check --prj-base <project-base> >/dev/null`) before the build checks and fails that check when `cli-usereq` is not resolvable in `PATH`.
 The four ported commands introduced by PRJ-008 are covered by `tests/test_tst_021_meld_highlight_theme.py`, which executes the `meld-highlight-theme` pipeline against fixture style directories and compares generated XML byte-for-byte with reference fixtures generated by `bin/Meld_Create_TextHighlight.sh`, and by `tests/test_tst_022_ported_commands.py`, which verifies `chrome-debug`, `net`, and `npm-bootstrap-trust` through monkeypatched subprocess and filesystem boundaries.
 The `cargo-bootstrap-trust` pipeline introduced by PRJ-009 and DES-070 (REQ-182 through REQ-195) is covered by `tests/test_tst_023_cargo_bootstrap_trust.py`, which verifies the REQ-186 crates.io token-source resolution order (environment variable, TOML `credentials.toml`, legacy JSON `credentials`) on isolated `CARGO_HOME` fixture directories, the REQ-187 `/me` response classification (the upstream website-only 403 detail authenticates, HTTP 401 and other failures abort) through monkeypatched HTTP boundaries, and the REQ-191/REQ-194/REQ-195 trusted-publishing contract (create `POST` URL, method, and wrapped `github_config` payload, list-endpoint printing, HTTP 404 and 422 aborts) through monkeypatched `urllib` boundaries; its `cargo` subprocess boundaries remain untested.
+The `shellsetup` pipeline introduced by PRJ-010 (REQ-198 through REQ-204) has no dedicated unit-test coverage yet: its scp subprocess boundary and home-directory filesystem dependencies currently require manual verification against a reachable remote host.
 
 ### 4.2 Verification Requirements
 - **TST-001**: MUST verify REQ-001, REQ-002, REQ-047, REQ-066, REQ-196, and REQ-197 by invoking `shell_scripts.core.main`, passing only if return codes, grouped help/error outputs, dedicated Trusted-Publisher Bootstrap section rendering, and startup OS-detection invocation match specified behavior.
@@ -428,3 +439,4 @@ The `cargo-bootstrap-trust` pipeline introduced by PRJ-009 and DES-070 (REQ-182 
 | REQ-094 through REQ-133, DES-032 through DES-039 | `src/shell_scripts/config_cli.py`; `src/shell_scripts/core.py` | `CONFIG_SCHEMA`, `find_schema_mismatches`, `_ensure_bootstrap`, `_resolve_target`, `_write_overrides`, `do_print_raw`, `do_print`, `do_info`, `do_get`, `do_set`, `do_unset`, `main` | Declarative schema registry mirrors `DEFAULT_RUNTIME_CONFIG` leaves with parity enforcement that fails configuration commands on divergence; management flags bootstrap the missing config file, print the raw file verbatim, render trees with `[Path: ...]` badges, default/custom indicators, `Sel`/`Value` and collection tables with box-drawing characters, resolve `:`-separated paths including `:append`/`:+`/`:insert:<Idx>`/`:<Idx>`/`:<Idx>:<Field>`/`:<Key>` tokens, coerce strict JSON types, validate, and persist atomically via same-directory temporary-file rename with environment acquisition. |
 | PRJ-009, DES-070, REQ-182 through REQ-195 | `src/shell_scripts/commands/cargo_bootstrap_trust.py`; `src/shell_scripts/commands/__init__.py`; `src/shell_scripts/core.py` | `_COMMAND_MODULES`, `HELP_SECTION_COMMANDS`, `run`, `_validate_inputs`, `_require_toolchain`, `_resolve_registry_token`, `_read_toml_credentials_token`, `_read_legacy_json_token`, `_is_website_only_auth_probe`, `_verify_crates_io_auth`, `_check_crate_availability`, `_write_placeholder_crate`, `_http_request`, `_register_trusted_publisher`, `print_help` | Static registry maps `cargo-bootstrap-trust` to `cargo_bootstrap_trust` with lazy import and lists it in the Trusted-Publisher Bootstrap help section; the five-phase pipeline validates inputs and the rustc/cargo 1.89.0 toolchain, resolves the crates.io token from the environment variable, the TOML `credentials.toml`, or the legacy JSON `credentials` file, verifies authentication via `GET /api/v1/me` classifying the upstream website-only 403 detail as authenticated, aborts on taken names or non-404 lookup failures, creates and publishes the `0.0.0` placeholder crate from a temporary directory removed on every exit path, registers the GitHub trusted publishing config via `POST /api/v1/trusted_publishing/github_configs` carrying the wrapped `github_config` payload, prints the trust configuration from `GET /api/v1/trusted_publishing/github_configs?crate=<package>`, and warns about the two-day validation window. |
 | DES-071 through DES-073, TST-026 | `src/shell_scripts/config_cli.py`; `tests/test_tst_026_ascii_table_style.py` | `_render_box_table` | Shared box-table renderer emits rounded corner glyphs `╭ ╮ ╰ ╯`, single-line frame glyphs, and the double-line `╞ ═ ╪ ╡` header separator; the dedicated suite asserts the glyph sets on renderer output and `--print` collection tables. |
+| PRJ-010, DES-076, DES-077, REQ-198 through REQ-204 | `src/shell_scripts/commands/shellsetup.py`; `src/shell_scripts/commands/__init__.py`; `src/shell_scripts/core.py` | `_COMMAND_MODULES`, `HELP_SECTION_COMMANDS`, `DOTFILES`, `DESTINATION_PATTERN`, `print_help`, `run`, `_transfer_dotfile`, `_print_result` | Static registry maps `shellsetup` to `shellsetup` with lazy import and lists it in the OS help section; the declarative dotfile registry binds every filename to its English function description; the runner validates the destination against `[username@]hostname|[username@]ip-address`, dereferences local symlinks via `os.path.realpath`, transfers each dotfile via scp to `<destination>:<filename>` with captured output, prints one aligned outcome-plus-description evidence line per dotfile, and returns `0` only on full success. |

@@ -32,6 +32,7 @@
         │   ├── pdf_tiler_090.py
         │   ├── pdf_tiler_100.py
         │   ├── pdf_toc_clean.py
+        │   ├── shellsetup.py
         │   ├── tests_cmd.py
         │   ├── ubuntu_dark_theme.py
         │   ├── venv_cmd.py
@@ -70,7 +71,7 @@ from .core import main
 
 ---
 
-# __init__.py | Python | 83L | 2 symbols | 2 imports | 8 comments
+# __init__.py | Python | 84L | 2 symbols | 2 imports | 8 comments
 > Path: `src/shell_scripts/commands/__init__.py`
 
 ## Imports
@@ -81,7 +82,7 @@ from types import ModuleType
 
 ## Definitions
 
-### fn `def get_command(name: str) -> ModuleType | None` (L53-68)
+### fn `def get_command(name: str) -> ModuleType | None` (L54-69)
 - @brief Static map from CLI command names to importable module paths.
 - @brief Resolve one CLI command token to its command module.
 - @details Enables lazy command loading and deterministic command exposure.
@@ -90,10 +91,10 @@ Removing an entry removes command discoverability and dispatch reachability.
 - @param name {str} CLI command token.
 - @return {ModuleType|None} Imported command module for known token; `None` otherwise.
 - @throws {ImportError} If module path exists in map but import fails.
-- @satisfies PRJ-003, DES-001
+- @satisfies PRJ-003, PRJ-010, DES-001, DES-076
 - @satisfies PRJ-001, DES-001, DES-008, DES-069, REQ-057, REQ-058
 
-### fn `def get_all_commands() -> dict[str, str]` (L69-83)
+### fn `def get_all_commands() -> dict[str, str]` (L70-84)
 - @brief Build command-description index for help rendering.
 - @details Iterates sorted command keys for stable output ordering; imports each module via `get_command`; extracts `DESCRIPTION` or empty string. Time complexity O(N log N) for N commands due to key sorting.
 - @return {dict[str, str]} Mapping `command_name -> description`.
@@ -103,8 +104,8 @@ Removing an entry removes command discoverability and dispatch reachability.
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
 |---|---|---|---|---|
-|`get_command`|fn|pub|53-68|def get_command(name: str) -> ModuleType | None|
-|`get_all_commands`|fn|pub|69-83|def get_all_commands() -> dict[str, str]|
+|`get_command`|fn|pub|54-69|def get_command(name: str) -> ModuleType | None|
+|`get_all_commands`|fn|pub|70-84|def get_all_commands() -> dict[str, str]|
 
 
 ---
@@ -1838,6 +1839,102 @@ from shell_scripts.utils import print_error, require_commands
 
 ---
 
+# shellsetup.py | Python | 219L | 12 symbols | 6 imports | 37 comments
+> Path: `src/shell_scripts/commands/shellsetup.py`
+
+## Imports
+```
+import os
+import re
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+from shell_scripts.utils import (
+```
+
+## Definitions
+
+- var `PROGRAM = "shellscripts"` (L30)
+- @brief CLI program identifier used in usage text.
+- @satisfies DES-008
+- var `DESCRIPTION = "Copy local shell dotfiles to a remote host via scp."` (L34)
+- @brief Command description exposed in global help index.
+- @satisfies PRJ-002, DES-008, PRJ-010
+### class `class DotfileSpec` `@dataclass(frozen=True)` (L38-50)
+- @brief Declarative definition of one dotfile transferred by `shellsetup`.
+- @details Immutable registry record binding the home-relative dotfile name to its English function description; the record drives both the transfer pipeline order and the evidence output rendering.
+- @satisfies DES-077
+
+- var `DESTINATION_PATTERN = re.compile(` (L75)
+- @brief Anchored remote-destination validation regex.
+- @details Accepts `[username@]hostname` and `[username@]ip-address` forms;
+rejects colons, slashes, whitespace, and any remote path component so the
+scp target is always exactly `<destination>:<filename>`.
+- @satisfies REQ-198
+- var `NAME_COLUMN_WIDTH = 18` (L85)
+- @brief Fixed filename column width for evidence-line alignment.
+- @details Covers the longest declared dotfile name (`.selected_editor`).
+- @satisfies REQ-202
+- var `OUTCOME_COPIED = "OK"` (L90)
+- @brief Outcome token printed after a successful scp transfer.
+- @satisfies REQ-202
+- var `OUTCOME_FAILED = "FAILED"` (L95)
+- @brief Outcome token printed after a failed scp transfer.
+- @satisfies REQ-202
+- var `OUTCOME_MISSING = "MISSING"` (L100)
+- @brief Outcome token printed when a declared dotfile is absent locally.
+- @satisfies REQ-202
+### fn `def _print_result(spec: DotfileSpec, outcome: str) -> None` `priv` (L103-118)
+- @brief Print one aligned per-dotfile evidence line.
+- @details Renders the dotfile name left-justified to `NAME_COLUMN_WIDTH`, the color-coded outcome token padded to a fixed column, and the declared English function description. Time complexity O(1).
+- @param spec {DotfileSpec} Processed dotfile record.
+- @param outcome {str} Outcome token (`OK`, `FAILED`, or `MISSING`).
+- @return {None} Writes to stdout.
+- @satisfies REQ-202
+
+### fn `def _transfer_dotfile(destination: str, spec: DotfileSpec, source: Path) -> bool` `priv` (L119-147)
+- @brief Transfer one dotfile to the remote destination via scp.
+- @details Builds the argv vector `[scp, <source>, <destination>:<filename>]` using the symlink-dereferenced source path, executes it through blocking `subprocess.run` with inherited stdin and captured stdout/stderr so the per-file evidence output stays readable, and surfaces captured stderr as one error line on failure. Time complexity O(1) plus transfer latency.
+- @param destination {str} Validated remote destination token.
+- @param spec {DotfileSpec} Dotfile record being transferred.
+- @param source {Path} Real local path with symlinks resolved.
+- @return {bool} `True` when scp exits with code 0; `False` otherwise.
+- @satisfies REQ-200, REQ-201, REQ-203
+
+### fn `def print_help(version)` (L148-174)
+- @brief Print command usage for `shellsetup`.
+- @details Emits deterministic help text describing the accepted destination forms, the overwrite and symlink-dereference semantics, and the declared dotfile set with function descriptions.
+- @param version {str} CLI version string for usage suffix.
+- @return {None} Writes help text to stdout.
+- @satisfies PRJ-002, DES-008, REQ-198, REQ-204
+
+### fn `def run(args)` (L175-219)
+- @brief Execute the remote shell dotfile deployment pipeline.
+- @details Validates the single destination argument against `DESTINATION_PATTERN`, validates the `scp` executable, then transfers every declared dotfile in registry order, resolving each local path through `os.path.realpath` so symlinks are dereferenced before transfer. Prints one evidence line per dotfile and returns `0` only when every declared dotfile transfer succeeds.
+- @param args {list[str]} Expected single destination token, or `-h`/`--help`.
+- @return {int} `0` for help or full success; `1` on missing or invalid destination, locally missing dotfile, or failed transfer.
+- @throws {SystemExit} Terminates via `require_commands` when `scp` is not executable.
+- @satisfies REQ-198, REQ-199, REQ-200, REQ-201, REQ-203, REQ-204, REQ-055, REQ-056
+
+## Symbol Index
+|Symbol|Kind|Vis|Lines|Sig|
+|---|---|---|---|---|
+|`PROGRAM`|var|pub|30||
+|`DESCRIPTION`|var|pub|34||
+|`DotfileSpec`|class|pub|38-50|class DotfileSpec|
+|`DESTINATION_PATTERN`|var|pub|75||
+|`NAME_COLUMN_WIDTH`|var|pub|85||
+|`OUTCOME_COPIED`|var|pub|90||
+|`OUTCOME_FAILED`|var|pub|95||
+|`OUTCOME_MISSING`|var|pub|100||
+|`_print_result`|fn|priv|103-118|def _print_result(spec: DotfileSpec, outcome: str) -> None|
+|`_transfer_dotfile`|fn|priv|119-147|def _transfer_dotfile(destination: str, spec: DotfileSpec...|
+|`print_help`|fn|pub|148-174|def print_help(version)|
+|`run`|fn|pub|175-219|def run(args)|
+
+
+---
+
 # tests_cmd.py | Python | 86L | 4 symbols | 4 imports | 2 comments
 > Path: `src/shell_scripts/commands/tests_cmd.py`
 
@@ -2813,7 +2910,7 @@ one-entry render tuple, or `(None, error_message)` on failure.
 
 ---
 
-# core.py | Python | 405L | 10 symbols | 8 imports | 26 comments
+# core.py | Python | 406L | 10 symbols | 8 imports | 26 comments
 > Path: `src/shell_scripts/core.py`
 
 ## Imports
@@ -2850,7 +2947,7 @@ maps directly to REQ-066 output expectations. The
 `Trusted-Publisher Bootstrap Commands` section exclusively holds the
 `cargo-bootstrap-trust` and `npm-bootstrap-trust` command tokens.
 - @satisfies DES-014, REQ-066, REQ-196, REQ-197
-### fn `def print_help(command_name=None)` (L138-208)
+### fn `def print_help(command_name=None)` (L139-209)
 - @brief Print global or command-specific help text.
 - @details Renders command module help for known command names; otherwise exits with explicit unknown-command error. Global help includes management options and grouped command sections using deterministic section and command order, with descriptions sourced from each command module `DESCRIPTION` constant. Each section renders command tokens left-justified to the larger of `HELP_COMMAND_COLUMN_WIDTH` and the section's longest command token.
 - @param command_name {str|None} Optional command token for scoped help.
@@ -2858,14 +2955,14 @@ maps directly to REQ-066 output expectations. The
 - @throws {SystemExit} Raised when unknown command name is requested.
 - @satisfies PRJ-002, DES-014, REQ-001, REQ-002, REQ-066, REQ-068, REQ-069, REQ-196, REQ-197
 
-### fn `def _build_develop_upgrade_command(latest_tag: str) -> str` `priv` (L209-224)
+### fn `def _build_develop_upgrade_command(latest_tag: str) -> str` `priv` (L210-225)
 - @brief Compose the develop upgrade command for one GitHub release tag.
 - @details Resolves the `management.upgrade_develop` runtime-config template, substitutes the `{tag}` placeholder with the supplied tag, and returns the shell command that installs the package from the GitHub tag archive. Complexity O(n) over template length.
 - @param latest_tag {str} GitHub release tag token preserving its `v` prefix.
 - @return {str} Fully substituted shell upgrade command.
 - @satisfies REQ-076, DES-019
 
-### fn `def do_upgrade(develop: bool = False, force: bool = False) -> int` (L225-264)
+### fn `def do_upgrade(develop: bool = False, force: bool = False) -> int` (L226-265)
 - @brief Execute Linux-only upgrade command resolved from runtime config.
 - @details Reads management command string from runtime config key `management.upgrade` (PyPI default) or, when `develop` is set, resolves the latest GitHub release tag and composes the tag-pinned upgrade command; appends ` --force --reinstall --refresh` to the resolved command when `force` is set; executes the composed command on Linux via shell invocation and prints the manual fallback command on non-Linux systems. Complexity O(n) over the composed command string length.
 - @param develop {bool} Select upgrade from the latest GitHub release tag.
@@ -2873,20 +2970,20 @@ maps directly to REQ-066 output expectations. The
 - @return {int} `1` when develop tag resolution fails; subprocess return code on Linux; `0` on non-Linux fallback.
 - @satisfies REQ-004, REQ-076, REQ-078, REQ-087, REQ-088, REQ-089, REQ-045, REQ-056
 
-### fn `def do_uninstall()` (L265-287)
+### fn `def do_uninstall()` (L266-288)
 - @brief Execute Linux-only uninstall command resolved from runtime config.
 - @details Reads management command string from runtime config key `management.uninstall`, executes it on Linux via shell invocation, and prints manual fallback command on non-Linux systems.
 - @return {int} Subprocess return code on Linux; `0` on non-Linux fallback.
 - @satisfies REQ-005, REQ-045, REQ-056
 
-### fn `def do_write_config()` (L288-303)
+### fn `def do_write_config()` (L289-304)
 - @brief Persist default runtime configuration file to disk.
 - @details Writes canonical config JSON to `$HOME/.config/shellScripts/config.json` and logs destination path.
 - @return {int} `0` on successful write.
 - @throws {OSError} Propagated on filesystem write failure.
 - @satisfies REQ-046
 
-### fn `def main()` (L304-405)
+### fn `def main()` (L305-406)
 - @brief Entrypoint for shellscripts argument dispatch.
 - @details Performs runtime OS detection, update check, runtime configuration load, and argument dispatch through management flags (`--version` prints the aligned three-line report with installed plus PyPI/GitHub latest versions; `--upgrade` upgrades from PyPI or, with `--develop`/`--dev`, from the latest GitHub release tag; `--force` appends forced-reinstall options to the selected upgrade command; bare `--develop`/`--dev`/`--force` selectors are rejected; `--print` and `--info` accept an optional ':'-separated sub-path restricting the rendered subtree) and subcommands, then restores terminal raw/cbreak and disables legacy+xterm mouse-tracking modes (`?9l`, `?1000l`, `?1001l`, `?1002l`, `?1003l`, `?1004l`, `?1005l`, `?1006l`, `?1007l`, `?1015l`, `?1016l`) before exit.
 - @return {int} Process-compatible return code for caller (`sys.exit`).
@@ -2899,12 +2996,12 @@ maps directly to REQ-066 output expectations. The
 |`HELP_COMMAND_COLUMN_WIDTH`|var|pub|45||
 |`FORCED_REINSTALL_OPTIONS`|var|pub|53||
 |`HELP_SECTION_COMMANDS`|var|pub|63||
-|`print_help`|fn|pub|138-208|def print_help(command_name=None)|
-|`_build_develop_upgrade_command`|fn|priv|209-224|def _build_develop_upgrade_command(latest_tag: str) -> str|
-|`do_upgrade`|fn|pub|225-264|def do_upgrade(develop: bool = False, force: bool = False...|
-|`do_uninstall`|fn|pub|265-287|def do_uninstall()|
-|`do_write_config`|fn|pub|288-303|def do_write_config()|
-|`main`|fn|pub|304-405|def main()|
+|`print_help`|fn|pub|139-209|def print_help(command_name=None)|
+|`_build_develop_upgrade_command`|fn|priv|210-225|def _build_develop_upgrade_command(latest_tag: str) -> str|
+|`do_upgrade`|fn|pub|226-265|def do_upgrade(develop: bool = False, force: bool = False...|
+|`do_uninstall`|fn|pub|266-288|def do_uninstall()|
+|`do_write_config`|fn|pub|289-304|def do_write_config()|
+|`main`|fn|pub|305-406|def main()|
 
 
 ---

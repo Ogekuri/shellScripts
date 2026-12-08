@@ -460,6 +460,9 @@
         - `net_cmd.cmd_vlan(...)`: Activate or deactivate `vlan<id>` via `sudo nmcli` with return-code propagation [`src/shell_scripts/commands/net_cmd.py`]
           - `net_cmd._print_vlan_addresses(...)`: Print current VLAN address blocks with two context lines [`src/shell_scripts/commands/net_cmd.py`]
         - `net_cmd.print_usage(...)`: Print the English command usage block [`src/shell_scripts/commands/net_cmd.py`]
+      - `shellsetup.run(...)`: Transfer the declared local shell dotfiles to one validated remote destination via scp with symlink dereference and per-file outcome-plus-description evidence lines [`src/shell_scripts/commands/shellsetup.py`]
+        - `shellsetup._transfer_dotfile(...)`: Execute one scp transfer of the symlink-dereferenced source path onto `<destination>:<filename>` with inherited stdin and captured stdout/stderr (external subprocess boundary) [`src/shell_scripts/commands/shellsetup.py`]
+        - `require_commands(...)`: Validate the `scp` executable before transfer [`src/shell_scripts/utils.py`]
       - `cargo_bootstrap_trust.run(...)`: Execute the five-phase crates.io bootstrap and GitHub trusted-publisher pipeline with fail-fast gates and temporary-directory cleanup [`src/shell_scripts/commands/cargo_bootstrap_trust.py`]
         - `cargo_bootstrap_trust._validate_inputs(...)`: Validate crate name, GitHub owner/repo token, and bare workflow filename [`src/shell_scripts/commands/cargo_bootstrap_trust.py`]
           - `cargo_bootstrap_trust._die(...)`: Print the `[ERROR]` line and terminate with exit code 1 [`src/shell_scripts/commands/cargo_bootstrap_trust.py`]
@@ -511,7 +514,7 @@
       - `_is_tty_stream(...)`: Validate stream TTY capability and attachment state [`src/shell_scripts/utils.py`]
 - External Boundaries:
   - Network boundary: PyPI JSON API request for startup update check and `--version` report (`urllib.request.urlopen`), GitHub Releases API request for develop upgrade tags and GitHub latest display (`urllib.request.urlopen`), and crates.io API requests (`/me` authentication, crate availability, trusted-publishing configuration create/read) for the cargo-bootstrap-trust pipeline (`urllib.request.urlopen`).
-  - Process boundary: `subprocess.run` for tooling commands (`uv`, `git`, `doxygen`, `make`, `pdflatex`, `gs`, `pdfinfo`, `qpdf`, `pdftk`, Java invocations, desktop utilities, launcher commands, `gsettings`, `nmcli`, `resolvectl`, `ip`, `journalctl`, `sudo`, `node`, `npm`, `rustc`, `cargo`) plus one detached `subprocess.Popen` spawn with `start_new_session=True` and `DEVNULL` stdio for the Chrome remote-debugging launcher.
+  - Process boundary: `subprocess.run` for tooling commands (`uv`, `git`, `doxygen`, `make`, `pdflatex`, `gs`, `pdfinfo`, `qpdf`, `pdftk`, Java invocations, desktop utilities, launcher commands, `gsettings`, `nmcli`, `resolvectl`, `ip`, `journalctl`, `sudo`, `node`, `npm`, `rustc`, `cargo`, `scp`) plus one detached `subprocess.Popen` spawn with `start_new_session=True` and `DEVNULL` stdio for the Chrome remote-debugging launcher.
   - Terminal boundary: ANSI control-sequence writes for legacy+xterm mouse-mode disable (`?9l`, `?1000l`, `?1001l`, `?1002l`, `?1003l`, `?1004l`, `?1005l`, `?1006l`, `?1007l`, `?1015l`, `?1016l`) and best-effort `termios`/`stty sane` restoration.
   - Process-replacement boundary: none; launcher-style commands now execute external tools via `subprocess.run`.
   - File-system boundary: local cache/config writes including `~/.config/shellScripts/config.json`, temporary files/directories, PDF intermediate artifacts, and venv creation/removal.

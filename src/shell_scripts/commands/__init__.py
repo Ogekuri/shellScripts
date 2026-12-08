@@ -3,8 +3,8 @@
 @details Defines a static command-to-module map consumed by the CLI dispatcher.
 Dictionary lookup enforces deterministic command availability; missing keys
 resolve to `None` to drive unknown-command error handling in the caller.
-@satisfies PRJ-001, PRJ-002, PRJ-003, PRJ-008, PRJ-009, DES-001, DES-008, DES-069,
-DES-070, REQ-057, REQ-058
+@satisfies PRJ-001, PRJ-002, PRJ-003, PRJ-008, PRJ-009, PRJ-010, DES-001, DES-008,
+DES-069, DES-070, DES-076, REQ-057, REQ-058
 """
 
 import importlib
@@ -14,7 +14,7 @@ from types import ModuleType
 #  @brief Static map from CLI command names to importable module paths.
 #  @details Enables lazy command loading and deterministic command exposure.
 #  Removing an entry removes command discoverability and dispatch reachability.
-#  @satisfies PRJ-003, DES-001
+#  @satisfies PRJ-003, PRJ-010, DES-001, DES-076
 _COMMAND_MODULES = {
     "agy": "shell_scripts.commands.agy",
     "cargo-bootstrap-trust": "shell_scripts.commands.cargo_bootstrap_trust",
@@ -41,6 +41,7 @@ _COMMAND_MODULES = {
     "ubuntu-dark-theme": "shell_scripts.commands.ubuntu_dark_theme",
     "meld-highlight-theme": "shell_scripts.commands.meld_highlight_theme",
     "net": "shell_scripts.commands.net_cmd",
+    "shellsetup": "shell_scripts.commands.shellsetup",
     "npm-bootstrap-trust": "shell_scripts.commands.npm_bootstrap_trust",
     "venv": "shell_scripts.commands.venv_cmd",
     "video2h264": "shell_scripts.commands.video2h264",
