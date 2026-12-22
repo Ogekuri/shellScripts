@@ -1,7 +1,26 @@
 # Changelog
 
-## [0.27.1](https://github.com/Ogekuri/shellScripts/compare/v0.27.0..v0.27.1) - 2026-12-02
+## [0.28.0](https://github.com/Ogekuri/shellScripts/compare/v0.27.0..v0.28.0) - 2026-12-22
+### ⛰️  Features
+- Add .usereq.conf file.
+- add scp-based remote shell dotfile setup command [useReq] *(shellsetup)*
+  Add shellsetup subcommand copying .bash_aliases, .bash_info, .bash_logout,
+  .bash_profile, .bashrc, .dir_colors, .ident, .profile, and .selected_editor
+  to one remote host overwriting the destination via scp, dereferencing local
+  symlinks through os.path.realpath, validating destinations against
+  [username@]hostname|[username@]ip-address forms, and printing one aligned
+  outcome-plus-description evidence line per file (PRJ-010, DES-076, DES-077,
+  REQ-198..REQ-204). Register the command in the static registry and list it
+  in the OS help section. Update SRS requirements, workflow runtime model,
+  references, and evidence table. Unit tests: 232 passed; ruff/pyright clean.
+
 ### 🐛  Bug Fixes
+- resolve bandit findings blocking the pre-release static-check gate [useReq] *(static-check)*
+  Annotate 858 intentional bandit findings across 47 files with targeted nosec ids and reasons (subprocess delegation, pytest asserts, local XML, fixed HTTPS endpoints, placeholder temp paths); 58 of 60 Python files stay AST-identical to HEAD.
+  Replace the two production assert statements in config_cli.do_set and do_unset with explicit stderr errors returning 1 (REQ-132).
+  Extend TST-015 with the DES-074/DES-075 cli-usereq gate wiring test and a no-assert guard for production modules.
+  Verification: cli-usereq static-check exit 0, req-static-check all OK, pytest 234 passed, scripts/pre-release-check.sh PASSED.
+  Regenerate usereq/docs/REFERENCES.md; REQUIREMENTS.md and WORKFLOW.md unchanged.
 - resolve static-analysis findings across CLI modules [useReq] *(core)*
   Suppress bandit B602 on the two intentional shell=True management commands
   (config-resolved, validated via require_shell_command_executables) and make
@@ -13,6 +32,20 @@
   catches with justified noqa directives. Adapt test doubles and exact-match
   kwargs assertions to the explicit check=False. req-static-check: all OK;
   pytest: 232 passed, 0 failed.
+
+### 🚜  Changes
+- add cli-usereq static-check pre-flight gate [useReq] *(pre-release-check)*
+  Integrate an early source static-check into scripts/pre-release-check.sh
+  before every build verification: check_static_code() fails when the
+  cli-usereq executable is not resolvable in PATH and otherwise executes
+  'cli-usereq static-check --prj-base <project-root> >/dev/null' as the
+  first Phase-3 mandatory check with fail-fast PASS/FAIL evidence.
+  Requirements: add DES-074 and DES-075, extend the REQ-136 check
+  enumeration, refresh SRS front matter to 0.31.0.
+  Docs: update WORKFLOW.md PROC:pre-release-check role, runtime mode,
+  call-trace, and external boundaries; regenerate REFERENCES.md.
+  Verification: bash -n OK; pytest tests/test_tst_015_pre_release_check.py
+  13 passed / 0 failed; ruff and pyright clean on the change surface.
 
 ## [0.27.0](https://github.com/Ogekuri/shellScripts/compare/v0.26.0..v0.27.0) - 2026-11-30
 ### ⛰️  Features
@@ -891,7 +924,7 @@
 - \[0.25.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.25.0
 - \[0.26.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.26.0
 - \[0.27.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.27.0
-- \[0.27.1\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.27.1
+- \[0.28.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.28.0
 
 [0.1.0]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/shellScripts/compare/v0.1.0..v0.2.0
@@ -920,4 +953,4 @@
 [0.25.0]: https://github.com/Ogekuri/shellScripts/compare/v0.24.0..v0.25.0
 [0.26.0]: https://github.com/Ogekuri/shellScripts/compare/v0.25.0..v0.26.0
 [0.27.0]: https://github.com/Ogekuri/shellScripts/compare/v0.26.0..v0.27.0
-[0.27.1]: https://github.com/Ogekuri/shellScripts/compare/v0.27.0..v0.27.1
+[0.28.0]: https://github.com/Ogekuri/shellScripts/compare/v0.27.0..v0.28.0

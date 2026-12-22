@@ -1,5 +1,5 @@
 #!/bin/bash
-# VERSION: 0.27.1
+# VERSION: 0.28.0
 # AUTHORS: Ogekuri
 # Pre-release verification pipeline for shellScripts.
 
