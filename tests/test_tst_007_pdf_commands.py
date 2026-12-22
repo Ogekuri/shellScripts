@@ -9,7 +9,7 @@
 
 import errno
 import pathlib
-import subprocess
+import subprocess  # nosec B404 # subprocess boundary monkeypatched in tests
 
 import pytest
 
@@ -58,12 +58,12 @@ def test_pdf_tiler_090_uses_a4_output_and_expected_filename(monkeypatch, tmp_pat
 
     result = pdf_tiler_090.run([str(input_pdf)])
 
-    assert result == 2
-    assert observed["kwargs"] == {"check": False}
-    assert observed["command"][0] == "plakativ"
-    assert "--pagesize" in observed["command"]
-    assert "A4" in observed["command"]
-    assert str(tmp_path / "doc_tiled-A4.pdf") in observed["command"]
+    assert result == 2  # nosec B101 # pytest assertion
+    assert observed["kwargs"] == {"check": False}  # nosec B101 # pytest assertion
+    assert observed["command"][0] == "plakativ"  # nosec B101 # pytest assertion
+    assert "--pagesize" in observed["command"]  # nosec B101 # pytest assertion
+    assert "A4" in observed["command"]  # nosec B101 # pytest assertion
+    assert str(tmp_path / "doc_tiled-A4.pdf") in observed["command"]  # nosec B101 # pytest assertion
 
 
 def test_pdf_tiler_100_uses_a4_output_and_expected_filename(monkeypatch, tmp_path):
@@ -100,12 +100,12 @@ def test_pdf_tiler_100_uses_a4_output_and_expected_filename(monkeypatch, tmp_pat
 
     result = pdf_tiler_100.run([str(input_pdf)])
 
-    assert result == 3
-    assert observed["kwargs"] == {"check": False}
-    assert observed["command"][0] == "plakativ"
-    assert "--pagesize" in observed["command"]
-    assert "A4" in observed["command"]
-    assert str(tmp_path / "poster_tiled-A4.pdf") in observed["command"]
+    assert result == 3  # nosec B101 # pytest assertion
+    assert observed["kwargs"] == {"check": False}  # nosec B101 # pytest assertion
+    assert observed["command"][0] == "plakativ"  # nosec B101 # pytest assertion
+    assert "--pagesize" in observed["command"]  # nosec B101 # pytest assertion
+    assert "A4" in observed["command"]  # nosec B101 # pytest assertion
+    assert str(tmp_path / "poster_tiled-A4.pdf") in observed["command"]  # nosec B101 # pytest assertion
 
 
 def test_pdf_merge_runs_qpdf_pdftk_sequence(monkeypatch, tmp_path):
@@ -159,10 +159,10 @@ def test_pdf_merge_runs_qpdf_pdftk_sequence(monkeypatch, tmp_path):
     output = tmp_path / "merged.pdf"
     result = pdf_merge.run(["-o", str(output), str(first), str(second)])
 
-    assert result == 0
-    assert any(cmd[0] == "qpdf" for cmd in calls)
-    assert any(cmd[0] == "pdftk" for cmd in calls)
-    assert any(cmd[:2] == ["qpdf", "--linearize"] for cmd in calls)
+    assert result == 0  # nosec B101 # pytest assertion
+    assert any(cmd[0] == "qpdf" for cmd in calls)  # nosec B101 # pytest assertion
+    assert any(cmd[0] == "pdftk" for cmd in calls)  # nosec B101 # pytest assertion
+    assert any(cmd[:2] == ["qpdf", "--linearize"] for cmd in calls)  # nosec B101 # pytest assertion
 
 
 def test_pdf_split_by_toc_runs_required_tools(monkeypatch, tmp_path):
@@ -212,9 +212,9 @@ def test_pdf_split_by_toc_runs_required_tools(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     result = pdf_split_by_toc.run([str(input_pdf)])
 
-    assert result == 0
-    assert any(cmd[0] == "qpdf" for cmd in calls)
-    assert any(cmd[0] == "pdftk" for cmd in calls)
+    assert result == 0  # nosec B101 # pytest assertion
+    assert any(cmd[0] == "qpdf" for cmd in calls)  # nosec B101 # pytest assertion
+    assert any(cmd[0] == "pdftk" for cmd in calls)  # nosec B101 # pytest assertion
 
 
 def test_pdf_split_by_toc_promotes_output_across_devices(monkeypatch, tmp_path):
@@ -286,8 +286,8 @@ def test_pdf_split_by_toc_promotes_output_across_devices(monkeypatch, tmp_path):
     result = pdf_split_by_toc.run([str(input_pdf)])
 
     chunk = input_pdf.parent / "book_01_Intro.pdf"
-    assert result == 0
-    assert chunk.read_text(encoding="utf-8") == toc_artifact
+    assert result == 0  # nosec B101 # pytest assertion
+    assert chunk.read_text(encoding="utf-8") == toc_artifact  # nosec B101 # pytest assertion
 
 
 def test_pdf_split_by_format_runs_required_tools(monkeypatch, tmp_path):
@@ -331,8 +331,8 @@ def test_pdf_split_by_format_runs_required_tools(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     result = pdf_split_by_format.run([str(input_pdf)])
 
-    assert result == 0
-    assert any(cmd[0] == "qpdf" for cmd in calls)
+    assert result == 0  # nosec B101 # pytest assertion
+    assert any(cmd[0] == "qpdf" for cmd in calls)  # nosec B101 # pytest assertion
 
 
 def test_pdf_split_by_format_promotes_output_across_devices(monkeypatch, tmp_path):
@@ -411,8 +411,8 @@ def test_pdf_split_by_format_promotes_output_across_devices(monkeypatch, tmp_pat
     result = pdf_split_by_format.run([str(input_pdf)])
 
     chunk = input_pdf.parent / "formats_01.pdf"
-    assert result == 0
-    assert chunk.read_text(encoding="utf-8") == toc_artifact
+    assert result == 0  # nosec B101 # pytest assertion
+    assert chunk.read_text(encoding="utf-8") == toc_artifact  # nosec B101 # pytest assertion
 
 
 def test_pdf_toc_clean_generates_toc_clean_filename(monkeypatch, tmp_path):
@@ -461,8 +461,8 @@ def test_pdf_toc_clean_generates_toc_clean_filename(monkeypatch, tmp_path):
 
     result = pdf_toc_clean.run([str(input_pdf)])
 
-    assert result == 0
-    assert any(str(input_pdf.with_name("toc_toc-clean.pdf")) in cmd for cmd in calls)
+    assert result == 0  # nosec B101 # pytest assertion
+    assert any(str(input_pdf.with_name("toc_toc-clean.pdf")) in cmd for cmd in calls)  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize(
@@ -486,7 +486,7 @@ def test_parse_page_range_accepts_required_formats(spec, max_pages, expected):
     @satisfies TST-007, REQ-035
     """
 
-    assert pdf_crop._parse_page_range(spec, max_pages, "--pages") == expected
+    assert pdf_crop._parse_page_range(spec, max_pages, "--pages") == expected  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize("spec", ["", "1--2", "a", "0", "4-2", "1-20", "--3"])
@@ -597,10 +597,10 @@ def test_pdf_crop_run_supports_required_options(monkeypatch, tmp_path):
         ]
     )
 
-    assert result == 0
-    assert observed["convert"]["first"] == 2
-    assert observed["convert"]["last"] == 4
-    assert observed["convert"]["total"] == 3
+    assert result == 0  # nosec B101 # pytest assertion
+    assert observed["convert"]["first"] == 2  # nosec B101 # pytest assertion
+    assert observed["convert"]["last"] == 4  # nosec B101 # pytest assertion
+    assert observed["convert"]["total"] == 3  # nosec B101 # pytest assertion
 
 
 def test_pdf_tiler_090_checks_executable_before_exec(monkeypatch, tmp_path):
@@ -644,5 +644,5 @@ def test_pdf_tiler_090_checks_executable_before_exec(monkeypatch, tmp_path):
 
     result = pdf_tiler_090.run([str(input_pdf)])
 
-    assert result == 0
-    assert observed == [("plakativ",), ("plakativ",)]
+    assert result == 0  # nosec B101 # pytest assertion
+    assert observed == [("plakativ",), ("plakativ",)]  # nosec B101 # pytest assertion

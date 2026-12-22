@@ -75,7 +75,7 @@ APPEND_TOKENS = ("append", "+")
 
 ## @var INSERT_TOKEN
 #  @brief Reserved array path token introducing an insert index.
-INSERT_TOKEN = "insert"
+INSERT_TOKEN = "insert"  # nosec B105 # lookup key name, not a secret
 
 ## @var INDEX_TOKEN_RE
 #  @brief Pattern matching one optional-sign decimal integer path token.
@@ -1076,7 +1076,7 @@ def _render_info_leaf(
             f"{indent}├── Insert row idx : --set {path}:insert:0 '{template}'"
         )
         lines.append(
-            f"{indent}├── Update cell    : --set {path}:0:"
+            f"{indent}├── Update cell    : --set {path}:0:"  # nosec B608 # ASCII table text, not SQL
             f"{node.item_fields[0].name} {node.item_fields[0].description}"
         )
         lines.append(
@@ -1099,7 +1099,7 @@ def _render_info_leaf(
         sample, _ = _first_default_collection_sample(node, parts)
         lines.append(f"{indent}├── Add new row    : --set {path}:+ {sample} (or :append)")
         lines.append(f"{indent}├── Insert row idx : --set {path}:insert:0 {sample}")
-        lines.append(f"{indent}├── Update row idx : --set {path}:0 {sample}")
+        lines.append(f"{indent}├── Update row idx : --set {path}:0 {sample}")  # nosec B608 # ASCII table text, not SQL
         lines.append(
             f"{indent}├── Delete row idx : --unset {path}:0 "
             "(auto re-indexes list)"
@@ -2019,7 +2019,9 @@ def do_set(path: str | None, value: str | None) -> int:
         raw = os.environ[env_name]
         from_environment = True
     node = target.node
-    assert isinstance(node, OptionSpec)
+    if not isinstance(node, OptionSpec):
+        print_error(f"Path does not address a configurable option: {path}.")
+        return 1
     effective = load_runtime_config()
     base_value = _resolve_value(effective, list(target.base_parts))
     leaf_name = target.base_parts[-1]
@@ -2274,7 +2276,9 @@ def do_unset(path: str | None) -> int:
             print_error(f"Field '{token}' not found in row {index} of {path}.")
             return 1
         node = target.node
-        assert isinstance(node, OptionSpec)
+        if not isinstance(node, OptionSpec):
+            print_error(f"Path does not address a configurable option: {path}.")
+            return 1
         updated_row = dict(row)
         field = _find_item_field(node, token)
         if field is not None and field.has_default:

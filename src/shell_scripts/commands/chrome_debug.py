@@ -7,7 +7,7 @@ output streams suppressed, so debugging clients can attach to
 `http://127.0.0.1:9222`.
 @satisfies PRJ-008, DES-069, REQ-169, REQ-170
 """
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 from pathlib import Path
 
 from shell_scripts.utils import print_info, require_commands
@@ -70,7 +70,7 @@ def run(args):
     print_info(f"Launching Google Chrome in debug mode on port {DEBUG_PORT}...")
     print_info(f"Using user data directory: {user_data_dir}")
 
-    subprocess.Popen(
+    subprocess.Popen(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         [
             "google-chrome",
             f"--remote-debugging-port={DEBUG_PORT}",

@@ -19,7 +19,7 @@ import json
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import sys
 import tempfile
 import tomllib
@@ -53,14 +53,14 @@ HTTP_TIMEOUT = 10
 #  @brief Environment variable holding the crates.io token override.
 #  @details First token-resolution source; wins over the credentials file.
 #  @satisfies REQ-186
-TOKEN_ENV_VARIABLE = "CARGO_REGISTRIES_CRATES_IO_TOKEN"
+TOKEN_ENV_VARIABLE = "CARGO_REGISTRIES_CRATES_IO_TOKEN"  # nosec B105 # lookup key name, not a secret
 
 ## @var TOKEN_CREDENTIALS_KEY
 #  @brief JSON key of the crates.io token inside the cargo credentials file.
 #  @details Second token-resolution source, read from
 #  `$CARGO_HOME/credentials` with `CARGO_HOME` defaulting to `~/.cargo`.
 #  @satisfies REQ-186
-TOKEN_CREDENTIALS_KEY = "registry.crates.io-token"
+TOKEN_CREDENTIALS_KEY = "registry.crates.io-token"  # nosec B105 # lookup key name, not a secret
 
 ## @var TOKEN_TOML_FILE
 #  @brief Filename of the modern TOML cargo credentials file.
@@ -69,7 +69,7 @@ TOKEN_CREDENTIALS_KEY = "registry.crates.io-token"
 #  cargo >= 1.66, including the cargo >= 1.89 versions enforced by
 #  `MIN_CARGO_VERSION`.
 #  @satisfies REQ-186
-TOKEN_TOML_FILE = "credentials.toml"
+TOKEN_TOML_FILE = "credentials.toml"  # nosec B105 # lookup key name, not a secret
 
 ## @var TOML_REGISTRY_TOKEN_PATH
 #  @brief Dotted TOML path of the default-registry token inside
@@ -292,10 +292,10 @@ def _require_toolchain():
     """
     require_commands("rustc", "cargo")
 
-    rustc_result = subprocess.run(
+    rustc_result = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["rustc", "--version"], capture_output=True, text=True, check=False,
     )
-    cargo_result = subprocess.run(
+    cargo_result = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["cargo", "--version"], capture_output=True, text=True, check=False,
     )
     rustc_version = _parse_version(rustc_result.stdout) if rustc_result.returncode == 0 else None
@@ -426,7 +426,7 @@ def _http_request(url, token=None, payload=None):
         data = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
+    with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:  # nosec B310 # fixed HTTPS registry endpoint
         return json.loads(response.read().decode("utf-8"))
 
 
@@ -533,7 +533,7 @@ def _write_placeholder_crate(temp_dir, package_name, github_repo):
     @throws {OSError} Propagated on filesystem write failure.
     @satisfies REQ-189, REQ-190
     """
-    init = subprocess.run(
+    init = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["cargo", "init", "--name", package_name, "--vcs", "none", str(temp_dir)],
         capture_output=True, text=True, check=False,
     )
@@ -668,7 +668,7 @@ def run(args):
         _write_placeholder_crate(temp_dir, opts.package, opts.repo)
 
         print(f"[4/5] Publishing {opts.package}@0.0.0...")
-        publish = subprocess.run(
+        publish = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["cargo", "publish"],
             cwd=temp_dir, check=False,
         )

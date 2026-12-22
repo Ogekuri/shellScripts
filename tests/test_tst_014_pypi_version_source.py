@@ -83,7 +83,7 @@ def _patch_urlopen(monkeypatch, expected_url, payload):
         @return {_FakeResponse} Deterministic response.
         @throws {AssertionError} When URL differs from expected.
         """
-        assert request.full_url == expected_url, (
+        assert request.full_url == expected_url, (  # nosec B101 # pytest assertion
             f"unexpected request URL: {request.full_url}"
         )
         return _FakeResponse(payload)
@@ -109,7 +109,7 @@ def test_fetch_pypi_latest_version_extracts_info_version(monkeypatch):
     result = version_check.fetch_pypi_latest_version("0.1.0")
 
     expected_output = "9.9.9"
-    assert result == expected_output
+    assert result == expected_output  # nosec B101 # pytest assertion
 
 
 def test_fetch_github_latest_release_returns_raw_tag(monkeypatch):
@@ -130,7 +130,7 @@ def test_fetch_github_latest_release_returns_raw_tag(monkeypatch):
     result = version_check.fetch_github_latest_release("0.1.0")
 
     expected_output = "v1.2.3"
-    assert result == expected_output
+    assert result == expected_output  # nosec B101 # pytest assertion
 
 
 def test_check_for_updates_queries_pypi_and_applies_success_cooldown(
@@ -167,9 +167,9 @@ def test_check_for_updates_queries_pypi_and_applies_success_cooldown(
     captured = capsys.readouterr()
 
     expected_output = "Update Available: 9.9.9"
-    assert expected_output in captured.out
-    assert "Installed Version: 0.1.0" in captured.out
-    assert observed_cooldowns == [version_check.IDLE_DELAY]
+    assert expected_output in captured.out  # nosec B101 # pytest assertion
+    assert "Installed Version: 0.1.0" in captured.out  # nosec B101 # pytest assertion
+    assert observed_cooldowns == [version_check.IDLE_DELAY]  # nosec B101 # pytest assertion
 
 
 def test_print_remote_latest_versions_prints_both_latest_lines(
@@ -196,7 +196,7 @@ def test_print_remote_latest_versions_prints_both_latest_lines(
     captured = capsys.readouterr()
 
     expected_output = ["Latest @ PyPI     : 1.2.3", "Latest @ GitHub   : 4.5.6"]
-    assert captured.out.splitlines() == expected_output
+    assert captured.out.splitlines() == expected_output  # nosec B101 # pytest assertion
 
 
 def test_print_remote_latest_versions_reports_failed_source_and_continues(
@@ -232,9 +232,9 @@ def test_print_remote_latest_versions_reports_failed_source_and_continues(
     captured = capsys.readouterr()
 
     expected_output = "Latest @ PyPI     : unknown (URLError: <urlopen error pypi unreachable>)"
-    assert expected_output in captured.out
-    assert "PyPI latest check failed" not in captured.out
-    assert "Latest @ GitHub   : 0.1.0" in captured.out
+    assert expected_output in captured.out  # nosec B101 # pytest assertion
+    assert "PyPI latest check failed" not in captured.out  # nosec B101 # pytest assertion
+    assert "Latest @ GitHub   : 0.1.0" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_print_remote_latest_versions_reports_github_http_404(
@@ -274,9 +274,9 @@ def test_print_remote_latest_versions_reports_github_http_404(
     captured = capsys.readouterr()
 
     expected_output = "Latest @ GitHub   : unknown (HTTP 404)"
-    assert expected_output in captured.out
-    assert "GitHub latest check failed" not in captured.out
-    assert "Latest @ PyPI     : 0.1.0" in captured.out
+    assert expected_output in captured.out  # nosec B101 # pytest assertion
+    assert "GitHub latest check failed" not in captured.out  # nosec B101 # pytest assertion
+    assert "Latest @ PyPI     : 0.1.0" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_main_version_prints_installed_pypi_and_github_lines(
@@ -310,8 +310,8 @@ def test_main_version_prints_installed_pypi_and_github_lines(
         "Latest @ PyPI     : 2.0.0",
         "Latest @ GitHub   : 3.0.0",
     ]
-    assert result == 0
-    assert captured.out.splitlines()[:3] == expected_output
+    assert result == 0  # nosec B101 # pytest assertion
+    assert captured.out.splitlines()[:3] == expected_output  # nosec B101 # pytest assertion
 
 
 def test_do_upgrade_default_resolves_pypi_command(monkeypatch):
@@ -351,9 +351,9 @@ def test_do_upgrade_default_resolves_pypi_command(monkeypatch):
     result = core.do_upgrade()
 
     expected_output = "uv tool install shellscripts"
-    assert result == 0
-    assert observed["shell"] is True
-    assert observed["command"] == expected_output
+    assert result == 0  # nosec B101 # pytest assertion
+    assert observed["shell"] is True  # nosec B101 # pytest assertion
+    assert observed["command"] == expected_output  # nosec B101 # pytest assertion
 
 
 def test_do_upgrade_develop_upgrades_from_latest_github_tag(monkeypatch):
@@ -399,9 +399,9 @@ def test_do_upgrade_develop_upgrades_from_latest_github_tag(monkeypatch):
         "uv tool install shellscripts "
         "--from git+https://github.com/Ogekuri/shellScripts.git@v1.2.3"
     )
-    assert result == 5
-    assert observed["shell"] is True
-    assert observed["command"] == expected_output
+    assert result == 5  # nosec B101 # pytest assertion
+    assert observed["shell"] is True  # nosec B101 # pytest assertion
+    assert observed["command"] == expected_output  # nosec B101 # pytest assertion
 
 
 def test_do_upgrade_force_appends_reinstall_options(monkeypatch):
@@ -441,9 +441,9 @@ def test_do_upgrade_force_appends_reinstall_options(monkeypatch):
     result = core.do_upgrade(force=True)
 
     expected_output = "uv tool install shellscripts --force --reinstall --refresh"
-    assert result == 0
-    assert observed["shell"] is True
-    assert observed["command"] == expected_output
+    assert result == 0  # nosec B101 # pytest assertion
+    assert observed["shell"] is True  # nosec B101 # pytest assertion
+    assert observed["command"] == expected_output  # nosec B101 # pytest assertion
 
 
 def test_do_upgrade_develop_force_appends_reinstall_options(monkeypatch):
@@ -490,9 +490,9 @@ def test_do_upgrade_develop_force_appends_reinstall_options(monkeypatch):
         "--from git+https://github.com/Ogekuri/shellScripts.git@v1.2.3 "
         "--force --reinstall --refresh"
     )
-    assert result == 5
-    assert observed["shell"] is True
-    assert observed["command"] == expected_output
+    assert result == 5  # nosec B101 # pytest assertion
+    assert observed["shell"] is True  # nosec B101 # pytest assertion
+    assert observed["command"] == expected_output  # nosec B101 # pytest assertion
 
 
 def test_do_upgrade_develop_fails_when_tag_resolution_fails(
@@ -536,8 +536,8 @@ def test_do_upgrade_develop_fails_when_tag_resolution_fails(
     result = core.do_upgrade(develop=True)
     captured = capsys.readouterr()
 
-    assert result == 1
-    assert "GitHub latest release resolution failed" in captured.err
+    assert result == 1  # nosec B101 # pytest assertion
+    assert "GitHub latest release resolution failed" in captured.err  # nosec B101 # pytest assertion
 
 
 def test_main_rejects_develop_flag_without_upgrade(monkeypatch, capsys):
@@ -558,8 +558,8 @@ def test_main_rejects_develop_flag_without_upgrade(monkeypatch, capsys):
         result = core.main()
         captured = capsys.readouterr()
 
-        assert result == 1, f"flag {flag} must be rejected"
-        assert "must be used together with --upgrade" in captured.err
+        assert result == 1, f"flag {flag} must be rejected"  # nosec B101 # pytest assertion
+        assert "must be used together with --upgrade" in captured.err  # nosec B101 # pytest assertion
 
 
 def test_main_upgrade_accepts_develop_aliases(monkeypatch):
@@ -592,10 +592,10 @@ def test_main_upgrade_accepts_develop_aliases(monkeypatch):
             core.sys, "argv", ["shellscripts", "--upgrade", flag]
         )
         result = core.main()
-        assert result == 0
+        assert result == 0  # nosec B101 # pytest assertion
 
     expected_output = [True, True]
-    assert observed_calls == expected_output
+    assert observed_calls == expected_output  # nosec B101 # pytest assertion
 
 
 def test_main_upgrade_forwards_force_selector(monkeypatch):
@@ -632,7 +632,7 @@ def test_main_upgrade_forwards_force_selector(monkeypatch):
     ):
         monkeypatch.setattr(core.sys, "argv", ["shellscripts", *argv_tail])
         result = core.main()
-        assert result == 0
+        assert result == 0  # nosec B101 # pytest assertion
 
     expected_output = [
         (False, False),
@@ -640,7 +640,7 @@ def test_main_upgrade_forwards_force_selector(monkeypatch):
         (True, True),
         (True, True),
     ]
-    assert observed_calls == expected_output
+    assert observed_calls == expected_output  # nosec B101 # pytest assertion
 
 
 def test_main_rejects_force_flag_without_upgrade(monkeypatch, capsys):
@@ -660,5 +660,5 @@ def test_main_rejects_force_flag_without_upgrade(monkeypatch, capsys):
     result = core.main()
     captured = capsys.readouterr()
 
-    assert result == 1
-    assert "--force must be used together with --upgrade" in captured.err
+    assert result == 1  # nosec B101 # pytest assertion
+    assert "--force must be used together with --upgrade" in captured.err  # nosec B101 # pytest assertion

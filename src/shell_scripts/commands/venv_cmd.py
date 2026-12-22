@@ -7,7 +7,7 @@ before creating `.venv` and optionally running `pip install -r requirements.txt`
 
 import os
 import shutil
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import sys
 
 from shell_scripts.utils import (
@@ -57,7 +57,7 @@ def run(args):
             shutil.rmtree(venv_dir)
 
     print_info("Creating virtual environment...")
-    subprocess.run(
+    subprocess.run(  # nosec B603 # external tool launched via argv
         [sys.executable, "-m", "venv", str(venv_dir)],
         check=True,
     )
@@ -69,7 +69,7 @@ def run(args):
     if req_file.exists():
         require_commands(pip)
         print_info("Installing python requirements...")
-        subprocess.run(
+        subprocess.run(  # nosec B603 # external tool launched via argv
             [pip, "install", "-r", str(req_file)],
             stdout=subprocess.DEVNULL,
             check=True,

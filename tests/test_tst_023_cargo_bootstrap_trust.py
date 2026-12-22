@@ -89,12 +89,12 @@ def test_lookup_toml_token_path_returns_nonempty_string_leaf():
     @expected_output The leaf string value.
     @satisfies TST-023, REQ-186
     """
-    payload = {"registry": {"token": "toml-token"}}
+    payload = {"registry": {"token": "toml-token"}}  # nosec B105 # fixture value, not a credential
     expected_output = "toml-token"
     result = cargo_trust._lookup_toml_token_path(
         payload, cargo_trust.TOML_REGISTRY_TOKEN_PATH
     )
-    assert result == expected_output
+    assert result == expected_output  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize(
@@ -103,10 +103,10 @@ def test_lookup_toml_token_path_returns_nonempty_string_leaf():
         ("not-a-table", cargo_trust.TOML_REGISTRY_TOKEN_PATH),
         ({}, cargo_trust.TOML_REGISTRY_TOKEN_PATH),
         ({"registry": "not-a-table"}, cargo_trust.TOML_REGISTRY_TOKEN_PATH),
-        ({"registry": {"token": ""}}, cargo_trust.TOML_REGISTRY_TOKEN_PATH),
-        ({"registry": {"token": 7}}, cargo_trust.TOML_REGISTRY_TOKEN_PATH),
+        ({"registry": {"token": ""}}, cargo_trust.TOML_REGISTRY_TOKEN_PATH),  # nosec B105 # fixture value, not a credential
+        ({"registry": {"token": 7}}, cargo_trust.TOML_REGISTRY_TOKEN_PATH),  # nosec B105 # fixture value, not a credential
         (
-            {"registries": {"other": {"token": "x"}}},
+            {"registries": {"other": {"token": "x"}}},  # nosec B105 # fixture value, not a credential
             cargo_trust.TOML_REGISTRIES_TOKEN_PATH,
         ),
     ],
@@ -124,7 +124,7 @@ def test_lookup_toml_token_path_returns_none_for_invalid_structures(payload, pat
     @satisfies TST-023, REQ-186
     """
     expected_output = None
-    assert cargo_trust._lookup_toml_token_path(payload, path) == expected_output
+    assert cargo_trust._lookup_toml_token_path(payload, path) == expected_output  # nosec B101 # pytest assertion
 
 
 # ---------------------------------------------------------------------------
@@ -144,7 +144,7 @@ def test_read_toml_credentials_returns_registry_token(tmp_path):
     _write_toml_credentials(tmp_path, '[registry]\ntoken = "toml-token"\n')
     expected_output = "toml-token"
     result = cargo_trust._read_toml_credentials_token(tmp_path)
-    assert result == expected_output
+    assert result == expected_output  # nosec B101 # pytest assertion
 
 
 def test_read_toml_credentials_falls_back_to_registries_section(tmp_path):
@@ -162,7 +162,7 @@ def test_read_toml_credentials_falls_back_to_registries_section(tmp_path):
     )
     expected_output = "toml-alt"
     result = cargo_trust._read_toml_credentials_token(tmp_path)
-    assert result == expected_output
+    assert result == expected_output  # nosec B101 # pytest assertion
 
 
 def test_read_toml_credentials_prefers_registry_over_registries(tmp_path):
@@ -181,7 +181,7 @@ def test_read_toml_credentials_prefers_registry_over_registries(tmp_path):
     )
     expected_output = "primary"
     result = cargo_trust._read_toml_credentials_token(tmp_path)
-    assert result == expected_output
+    assert result == expected_output  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize(
@@ -206,7 +206,7 @@ def test_read_toml_credentials_returns_none_for_unusable_files(tmp_path, content
     """
     _write_toml_credentials(tmp_path, content)
     expected_output = None
-    assert cargo_trust._read_toml_credentials_token(tmp_path) == expected_output
+    assert cargo_trust._read_toml_credentials_token(tmp_path) == expected_output  # nosec B101 # pytest assertion
 
 
 def test_read_legacy_json_token_returns_credentials_key(tmp_path):
@@ -223,7 +223,7 @@ def test_read_legacy_json_token_returns_credentials_key(tmp_path):
     )
     expected_output = "json-token"
     result = cargo_trust._read_legacy_json_token(tmp_path)
-    assert result == expected_output
+    assert result == expected_output  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize(
@@ -247,7 +247,7 @@ def test_read_legacy_json_token_returns_none_for_unusable_files(tmp_path, conten
     """
     _write_legacy_credentials(tmp_path, content)
     expected_output = None
-    assert cargo_trust._read_legacy_json_token(tmp_path) == expected_output
+    assert cargo_trust._read_legacy_json_token(tmp_path) == expected_output  # nosec B101 # pytest assertion
 
 
 # ---------------------------------------------------------------------------
@@ -272,7 +272,7 @@ def test_resolve_registry_token_prefers_environment_variable(monkeypatch, tmp_pa
     monkeypatch.setenv("CARGO_REGISTRIES_CRATES_IO_TOKEN", "env-token")
     monkeypatch.setenv("CARGO_HOME", str(tmp_path))
     expected_output = "env-token"
-    assert cargo_trust._resolve_registry_token() == expected_output
+    assert cargo_trust._resolve_registry_token() == expected_output  # nosec B101 # pytest assertion
 
 
 def test_resolve_registry_token_prefers_toml_over_legacy_json(monkeypatch, tmp_path):
@@ -292,7 +292,7 @@ def test_resolve_registry_token_prefers_toml_over_legacy_json(monkeypatch, tmp_p
     )
     _isolate_cargo_home(monkeypatch, tmp_path)
     expected_output = "toml-token"
-    assert cargo_trust._resolve_registry_token() == expected_output
+    assert cargo_trust._resolve_registry_token() == expected_output  # nosec B101 # pytest assertion
 
 
 def test_resolve_registry_token_falls_back_to_legacy_json(monkeypatch, tmp_path):
@@ -310,7 +310,7 @@ def test_resolve_registry_token_falls_back_to_legacy_json(monkeypatch, tmp_path)
     )
     _isolate_cargo_home(monkeypatch, tmp_path)
     expected_output = "json-token"
-    assert cargo_trust._resolve_registry_token() == expected_output
+    assert cargo_trust._resolve_registry_token() == expected_output  # nosec B101 # pytest assertion
 
 
 def test_resolve_registry_token_skips_empty_toml_token(monkeypatch, tmp_path):
@@ -329,7 +329,7 @@ def test_resolve_registry_token_skips_empty_toml_token(monkeypatch, tmp_path):
     )
     _isolate_cargo_home(monkeypatch, tmp_path)
     expected_output = "toml-alt"
-    assert cargo_trust._resolve_registry_token() == expected_output
+    assert cargo_trust._resolve_registry_token() == expected_output  # nosec B101 # pytest assertion
 
 
 def test_resolve_registry_token_returns_none_without_sources(monkeypatch, tmp_path):
@@ -345,7 +345,7 @@ def test_resolve_registry_token_returns_none_without_sources(monkeypatch, tmp_pa
     """
     _isolate_cargo_home(monkeypatch, tmp_path)
     expected_output = None
-    assert cargo_trust._resolve_registry_token() == expected_output
+    assert cargo_trust._resolve_registry_token() == expected_output  # nosec B101 # pytest assertion
 
 
 # ---------------------------------------------------------------------------
@@ -396,7 +396,7 @@ def test_verify_auth_accepts_website_only_403(monkeypatch, capsys):
     monkeypatch.setattr(cargo_trust, "_http_request", _fake_request)
     expected_output = cargo_trust.WEBSITE_ONLY_AUTH_EVIDENCE
     cargo_trust._verify_crates_io_auth("valid-token")
-    assert expected_output in capsys.readouterr().out
+    assert expected_output in capsys.readouterr().out  # nosec B101 # pytest assertion
 
 
 def test_verify_auth_prints_account_on_http_200(monkeypatch, capsys):
@@ -416,7 +416,7 @@ def test_verify_auth_prints_account_on_http_200(monkeypatch, capsys):
     monkeypatch.setattr(cargo_trust, "_http_request", _fake_request)
     expected_output = "crates.io account: octocat"
     cargo_trust._verify_crates_io_auth("valid-token")
-    assert expected_output in capsys.readouterr().out
+    assert expected_output in capsys.readouterr().out  # nosec B101 # pytest assertion
 
 
 def test_verify_auth_aborts_on_401_invalid_token(monkeypatch, capsys):
@@ -439,7 +439,7 @@ def test_verify_auth_aborts_on_401_invalid_token(monkeypatch, capsys):
     expected_output = "crates.io authentication unavailable (HTTP 401). Run: cargo login"
     with pytest.raises(SystemExit):
         cargo_trust._verify_crates_io_auth("invalid-token")
-    assert expected_output in capsys.readouterr().err
+    assert expected_output in capsys.readouterr().err  # nosec B101 # pytest assertion
 
 
 def test_verify_auth_aborts_on_403_without_website_detail(monkeypatch, capsys):
@@ -463,7 +463,7 @@ def test_verify_auth_aborts_on_403_without_website_detail(monkeypatch, capsys):
     expected_output = "crates.io authentication unavailable (HTTP 403). Run: cargo login"
     with pytest.raises(SystemExit):
         cargo_trust._verify_crates_io_auth("valid-token")
-    assert expected_output in capsys.readouterr().err
+    assert expected_output in capsys.readouterr().err  # nosec B101 # pytest assertion
 
 
 def test_verify_auth_aborts_on_malformed_403_body(monkeypatch, capsys):
@@ -485,7 +485,7 @@ def test_verify_auth_aborts_on_malformed_403_body(monkeypatch, capsys):
     expected_output = "crates.io authentication unavailable (HTTP 403). Run: cargo login"
     with pytest.raises(SystemExit):
         cargo_trust._verify_crates_io_auth("valid-token")
-    assert expected_output in capsys.readouterr().err
+    assert expected_output in capsys.readouterr().err  # nosec B101 # pytest assertion
 
 
 # ---------------------------------------------------------------------------
@@ -518,15 +518,15 @@ def test_write_placeholder_crate_declares_license_metadata(monkeypatch, tmp_path
         tmp_path, "githubtemplaterust", "Ogekuri/GitHub-Template-Rust"
     )
     manifest = (tmp_path / "Cargo.toml").read_text(encoding="utf-8")
-    assert cargo_trust.PLACEHOLDER_LICENSE
+    assert cargo_trust.PLACEHOLDER_LICENSE  # nosec B101 # pytest assertion
     expected_output = f'license = "{cargo_trust.PLACEHOLDER_LICENSE}"\n'
-    assert expected_output in manifest
-    assert 'version = "0.0.0"\n' in manifest
-    assert (
+    assert expected_output in manifest  # nosec B101 # pytest assertion
+    assert 'version = "0.0.0"\n' in manifest  # nosec B101 # pytest assertion
+    assert (  # nosec B101 # pytest assertion
         'description = "Initial placeholder to enable crates.io Trusted Publishing"\n'
         in manifest
     )
-    assert 'repository = "https://github.com/Ogekuri/GitHub-Template-Rust"\n' in manifest
+    assert 'repository = "https://github.com/Ogekuri/GitHub-Template-Rust"\n' in manifest  # nosec B101 # pytest assertion
 
 
 # ---------------------------------------------------------------------------
@@ -626,13 +626,13 @@ def test_register_trusted_publisher_posts_wrapped_github_config(monkeypatch):
             "workflow_filename": "release-cargo.yml",
         }
     }
-    assert captured["method"] == "POST"
-    assert captured["url"] == (
+    assert captured["method"] == "POST"  # nosec B101 # pytest assertion
+    assert captured["url"] == (  # nosec B101 # pytest assertion
         cargo_trust.CRATES_API + "/trusted_publishing/github_configs"
     )
-    assert captured["body"] == expected_output
-    assert captured["headers"]["authorization"] == "Bearer valid-token"
-    assert captured["headers"]["content-type"] == "application/json"
+    assert captured["body"] == expected_output  # nosec B101 # pytest assertion
+    assert captured["headers"]["authorization"] == "Bearer valid-token"  # nosec B101 # pytest assertion
+    assert captured["headers"]["content-type"] == "application/json"  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize("status_code", [404, 422])
@@ -668,7 +668,7 @@ def test_register_trusted_publisher_aborts_on_http_error(
             "Ogekuri/GitHub-Template-Rust",
             "release-cargo.yml",
         )
-    assert expected_output in capsys.readouterr().err
+    assert expected_output in capsys.readouterr().err  # nosec B101 # pytest assertion
 
 
 # ---------------------------------------------------------------------------
@@ -726,14 +726,14 @@ def test_run_prints_trust_configs_from_list_endpoint(monkeypatch, tmp_path, caps
         ]
     )
     expected_output = "github_configs"
-    assert result == 0
-    assert captured["url"] == (
+    assert result == 0  # nosec B101 # pytest assertion
+    assert captured["url"] == (  # nosec B101 # pytest assertion
         cargo_trust.CRATES_API
         + "/trusted_publishing/github_configs?crate=githubtemplaterust"
     )
     stdout = capsys.readouterr().out
-    assert expected_output in stdout
-    assert (
+    assert expected_output in stdout  # nosec B101 # pytest assertion
+    assert (  # nosec B101 # pytest assertion
         "WARNING: the trust will be validated only after a successful OIDC publish"
         in stdout
     )
@@ -782,7 +782,7 @@ def test_run_verifies_authentication_with_toml_token(monkeypatch, tmp_path):
                 "-f", "release-cargo.yml",
             ]
         )
-    assert observed["token"] == expected_output
+    assert observed["token"] == expected_output  # nosec B101 # pytest assertion
 
 
 def test_run_aborts_without_token_with_login_hint(monkeypatch, tmp_path, capsys):
@@ -812,4 +812,4 @@ def test_run_aborts_without_token_with_login_hint(monkeypatch, tmp_path, capsys)
                 "-f", "release-cargo.yml",
             ]
         )
-    assert expected_output in capsys.readouterr().err
+    assert expected_output in capsys.readouterr().err  # nosec B101 # pytest assertion

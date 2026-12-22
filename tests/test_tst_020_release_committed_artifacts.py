@@ -53,7 +53,7 @@ def _extract_job_block(workflow_text: str, job_name: str) -> str:
         (index for index, line in enumerate(lines) if line == f"  {job_name}:"),
         None,
     )
-    assert start_index is not None, f"missing workflow job: {job_name}"
+    assert start_index is not None, f"missing workflow job: {job_name}"  # nosec B101 # pytest assertion
 
     end_index = len(lines)
     for index in range(start_index + 1, len(lines)):
@@ -106,7 +106,7 @@ def _extract_step_block(job_block: str, step_name: str) -> str:
         ),
         None,
     )
-    assert start_index is not None, f"missing workflow step: {step_name}"
+    assert start_index is not None, f"missing workflow step: {step_name}"  # nosec B101 # pytest assertion
 
     end_index = len(lines)
     for index in range(start_index + 1, len(lines)):
@@ -129,8 +129,8 @@ def test_release_job_runs_only_for_tags_and_checks_out_exact_commit():
     release_job = _extract_job_block(workflow_text, "build-release")
     checkout_step = _extract_step_block(release_job, "Checkout")
 
-    assert "if: startsWith(github.ref, 'refs/tags/')" in release_job
-    assert "ref: ${{ github.sha }}" in checkout_step
+    assert "if: startsWith(github.ref, 'refs/tags/')" in release_job  # nosec B101 # pytest assertion
+    assert "ref: ${{ github.sha }}" in checkout_step  # nosec B101 # pytest assertion
 
 
 def test_release_workflow_has_no_distribution_build_execution():
@@ -155,7 +155,7 @@ def test_release_workflow_has_no_distribution_build_execution():
     )
 
     for token in forbidden_build_tokens:
-        assert token not in workflow_text, (
+        assert token not in workflow_text, (  # nosec B101 # pytest assertion
             f"distribution build invocation remains in workflow: {token}"
         )
 
@@ -173,7 +173,7 @@ def test_release_workflow_consumes_only_prebuilt_artifacts():
     workflow_text = _read_workflow_text()
     job_names = _extract_job_names(workflow_text)
 
-    assert job_names == ["check-branch", "build-release"], (
+    assert job_names == ["check-branch", "build-release"], (  # nosec B101 # pytest assertion
         f"unexpected workflow job set: {job_names}"
     )
     for forbidden_token in (
@@ -183,11 +183,11 @@ def test_release_workflow_consumes_only_prebuilt_artifacts():
         "setup-python-uv",
         "pre-release-check",
     ):
-        assert forbidden_token not in workflow_text, (
+        assert forbidden_token not in workflow_text, (  # nosec B101 # pytest assertion
             f"build-preparatory workflow token remains: {forbidden_token}"
         )
     release_job = _extract_job_block(workflow_text, "build-release")
-    assert "needs: check-branch" in release_job
+    assert "needs: check-branch" in release_job  # nosec B101 # pytest assertion
 
 
 def test_attestation_and_both_publication_channels_consume_dist():
@@ -215,7 +215,7 @@ def test_attestation_and_both_publication_channels_consume_dist():
         "Publish to PyPI via OIDC Trusted Publishing",
     )
 
-    assert "subject-path: dist/*" in attestation_step
-    assert "files: dist/**/*" in github_release_step
-    assert "fail_on_unmatched_files: true" in github_release_step
-    assert "packages-dir: dist/" in pypi_step
+    assert "subject-path: dist/*" in attestation_step  # nosec B101 # pytest assertion
+    assert "files: dist/**/*" in github_release_step  # nosec B101 # pytest assertion
+    assert "fail_on_unmatched_files: true" in github_release_step  # nosec B101 # pytest assertion
+    assert "packages-dir: dist/" in pypi_step  # nosec B101 # pytest assertion

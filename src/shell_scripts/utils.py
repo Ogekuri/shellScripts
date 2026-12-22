@@ -9,7 +9,7 @@ checks, and terminal-state restoration primitives used by CLI command wrappers.
 import os
 import shlex
 import shutil
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import sys
 from pathlib import Path
 from typing import overload
@@ -92,7 +92,7 @@ def print_success(msg):
 
 def get_project_root():
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["git", "rev-parse", "--show-toplevel"],
             check=False, capture_output=True, text=True, timeout=5
         )
@@ -439,7 +439,7 @@ def reset_terminal_state(saved_tty=None):
 
     if _is_tty_stream(sys.stdin):
         try:
-            subprocess.run(
+            subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["stty", "sane"],
                 stdin=sys.stdin,
                 stdout=subprocess.DEVNULL,
@@ -451,4 +451,4 @@ def reset_terminal_state(saved_tty=None):
 
 
 def run_cmd(cmd, **kwargs):
-    return subprocess.run(cmd, check=False, **kwargs)
+    return subprocess.run(cmd, check=False, **kwargs)  # nosec B603 # external tool launched via argv

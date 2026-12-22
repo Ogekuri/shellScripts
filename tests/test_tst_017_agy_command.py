@@ -55,12 +55,12 @@ def test_yolo_registry_is_alphabetically_ordered_and_complete():
 
     commands = [spec.command for spec in yolo_common.YOLO_CLI_REGISTRY]
 
-    assert commands == ["agy", "claude", "codex", "copilot", "opencode"]
-    assert commands == sorted(commands)
+    assert commands == ["agy", "claude", "codex", "copilot", "opencode"]  # nosec B101 # pytest assertion
+    assert commands == sorted(commands)  # nosec B101 # pytest assertion
     for spec in yolo_common.YOLO_CLI_REGISTRY:
-        assert spec.executable
-        assert spec.option.startswith("--")
-        assert spec.note
+        assert spec.executable  # nosec B101 # pytest assertion
+        assert spec.option.startswith("--")  # nosec B101 # pytest assertion
+        assert spec.note  # nosec B101 # pytest assertion
 
 
 def test_yolo_registry_records_define_expected_yolo_options():
@@ -83,16 +83,16 @@ def test_yolo_registry_records_define_expected_yolo_options():
 
     for command, option in expected_options.items():
         spec = yolo_common.get_yolo_spec(command)
-        assert spec.executable == command
-        assert spec.option == option
+        assert spec.executable == command  # nosec B101 # pytest assertion
+        assert spec.option == option  # nosec B101 # pytest assertion
 
     copilot_spec = yolo_common.get_yolo_spec("copilot")
-    assert copilot_spec.alternative == "--allow-all"
-    assert copilot_spec.alternative_note
+    assert copilot_spec.alternative == "--allow-all"  # nosec B101 # pytest assertion
+    assert copilot_spec.alternative_note  # nosec B101 # pytest assertion
     for spec in yolo_common.YOLO_CLI_REGISTRY:
         if spec.command != "copilot":
-            assert spec.alternative == ""
-            assert spec.alternative_note == ""
+            assert spec.alternative == ""  # nosec B101 # pytest assertion
+            assert spec.alternative_note == ""  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize(
@@ -137,9 +137,9 @@ def test_yolo_modules_delegate_expected_yolo_argv(
 
     result = module.run(args)
 
-    assert result == 11
-    assert observed["command"] == [resolved_exec] + expected_command_tail
-    assert observed["kwargs"] == {"check": False}
+    assert result == 11  # nosec B101 # pytest assertion
+    assert observed["command"] == [resolved_exec] + expected_command_tail  # nosec B101 # pytest assertion
+    assert observed["kwargs"] == {"check": False}  # nosec B101 # pytest assertion
 
 
 def test_yolo_runner_with_empty_args_executes_fixed_yolo_vector_only(
@@ -167,8 +167,8 @@ def test_yolo_runner_with_empty_args_executes_fixed_yolo_vector_only(
 
     result = yolo_common.run_yolo_cli("agy", [])
 
-    assert result == 0
-    assert observed["command"] == [
+    assert result == 0  # nosec B101 # pytest assertion
+    assert observed["command"] == [  # nosec B101 # pytest assertion
         resolved_exec,
         "--dangerously-skip-permissions",
     ]
@@ -191,15 +191,15 @@ def test_yolo_help_lists_registry_alphabetically_with_options(capsys, module):
     module.print_help("0.0.0-test")
 
     output = capsys.readouterr().out
-    assert _HELP_LISTING_HEADER in output
+    assert _HELP_LISTING_HEADER in output  # nosec B101 # pytest assertion
     listing = output.split(_HELP_LISTING_HEADER, 1)[1]
     rows = _expected_registry_rows()
     positions = [listing.index(row) for row in rows]
-    assert positions == sorted(positions)
-    assert len(set(positions)) == len(rows)
+    assert positions == sorted(positions)  # nosec B101 # pytest assertion
+    assert len(set(positions)) == len(rows)  # nosec B101 # pytest assertion
     for spec in yolo_common.YOLO_CLI_REGISTRY:
-        assert spec.option in output
-        assert spec.note in output
+        assert spec.option in output  # nosec B101 # pytest assertion
+        assert spec.note in output  # nosec B101 # pytest assertion
 
 
 def test_copilot_help_documents_allow_all_alternative(capsys):
@@ -216,11 +216,11 @@ def test_copilot_help_documents_allow_all_alternative(capsys):
     copilot.print_help("0.0.0-test")
 
     output = capsys.readouterr().out
-    assert "--allow-all" in output
+    assert "--allow-all" in output  # nosec B101 # pytest assertion
     copilot_spec = yolo_common.get_yolo_spec("copilot")
-    assert copilot_spec.alternative_note in output
-    assert copilot.SPEC.option == "--yolo"
-    assert copilot.SPEC.alternative == "--allow-all"
+    assert copilot_spec.alternative_note in output  # nosec B101 # pytest assertion
+    assert copilot.SPEC.option == "--yolo"  # nosec B101 # pytest assertion
+    assert copilot.SPEC.alternative == "--allow-all"  # nosec B101 # pytest assertion
 
 
 def test_yolo_registry_and_global_help_expose_commands():
@@ -235,12 +235,12 @@ def test_yolo_registry_and_global_help_expose_commands():
 
     for module in _YOLO_MODULES:
         resolved = get_command(module.SPEC.command)
-        assert resolved is module
-        assert module.DESCRIPTION
+        assert resolved is module  # nosec B101 # pytest assertion
+        assert module.DESCRIPTION  # nosec B101 # pytest assertion
 
     ai_section = next(
         section
         for section_name, section in core.HELP_SECTION_COMMANDS
         if section_name == "AI Commands"
     )
-    assert "agy" in ai_section
+    assert "agy" in ai_section  # nosec B101 # pytest assertion

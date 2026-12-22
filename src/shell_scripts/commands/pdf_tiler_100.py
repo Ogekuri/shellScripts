@@ -1,4 +1,4 @@
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 from pathlib import Path
 
 from shell_scripts.utils import print_error, require_commands
@@ -56,5 +56,5 @@ def run(args):
         str(input_file),
     ]
     require_commands(cmd[0])
-    result = subprocess.run(cmd, check=False)
+    result = subprocess.run(cmd, check=False)  # nosec B603 # external tool launched via argv
     return result.returncode

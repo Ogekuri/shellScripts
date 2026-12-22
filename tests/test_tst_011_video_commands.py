@@ -44,10 +44,10 @@ def test_video2h264_run_execs_ffmpeg_with_required_options(monkeypatch, tmp_path
     result = video2h264.run([str(input_file)])
 
     expected_output = str(tmp_path / "input.mov.mp4")
-    assert result == 30
-    assert observed["checked"] == "ffmpeg"
-    assert observed["kwargs"] == {"check": False}
-    assert observed["command"] == [
+    assert result == 30  # nosec B101 # pytest assertion
+    assert observed["checked"] == "ffmpeg"  # nosec B101 # pytest assertion
+    assert observed["kwargs"] == {"check": False}  # nosec B101 # pytest assertion
+    assert observed["command"] == [  # nosec B101 # pytest assertion
         "ffmpeg",
         "-i",
         str(input_file),
@@ -101,10 +101,10 @@ def test_video2h265_run_execs_ffmpeg_with_required_options(monkeypatch, tmp_path
     result = video2h265.run([str(input_file)])
 
     expected_output = str(tmp_path / "input.mov.mp4")
-    assert result == 31
-    assert observed["checked"] == "ffmpeg"
-    assert observed["kwargs"] == {"check": False}
-    assert observed["command"] == [
+    assert result == 31  # nosec B101 # pytest assertion
+    assert observed["checked"] == "ffmpeg"  # nosec B101 # pytest assertion
+    assert observed["kwargs"] == {"check": False}  # nosec B101 # pytest assertion
+    assert observed["command"] == [  # nosec B101 # pytest assertion
         "ffmpeg",
         "-i",
         str(input_file),
@@ -136,13 +136,13 @@ def test_video_command_requires_input_file(capsys):
 
     result_h264 = video2h264.run([])
     err_h264 = capsys.readouterr().err
-    assert result_h264 == 1
-    assert "Input video file required." in err_h264
+    assert result_h264 == 1  # nosec B101 # pytest assertion
+    assert "Input video file required." in err_h264  # nosec B101 # pytest assertion
 
     result_h265 = video2h265.run([])
     err_h265 = capsys.readouterr().err
-    assert result_h265 == 1
-    assert "Input video file required." in err_h265
+    assert result_h265 == 1  # nosec B101 # pytest assertion
+    assert "Input video file required." in err_h265  # nosec B101 # pytest assertion
 
 
 def test_video_command_requires_existing_file(tmp_path, capsys):
@@ -160,13 +160,13 @@ def test_video_command_requires_existing_file(tmp_path, capsys):
 
     result_h264 = video2h264.run([str(missing)])
     err_h264 = capsys.readouterr().err
-    assert result_h264 == 1
-    assert f"File not found: {missing}" in err_h264
+    assert result_h264 == 1  # nosec B101 # pytest assertion
+    assert f"File not found: {missing}" in err_h264  # nosec B101 # pytest assertion
 
     result_h265 = video2h265.run([str(missing)])
     err_h265 = capsys.readouterr().err
-    assert result_h265 == 1
-    assert f"File not found: {missing}" in err_h265
+    assert result_h265 == 1  # nosec B101 # pytest assertion
+    assert f"File not found: {missing}" in err_h265  # nosec B101 # pytest assertion
 
 
 def test_main_help_lists_new_video_commands(monkeypatch, capsys):
@@ -188,6 +188,6 @@ def test_main_help_lists_new_video_commands(monkeypatch, capsys):
     result = core.main()
     output = capsys.readouterr().out
 
-    assert result == 0
-    assert "video2h264" in output
-    assert "video2h265" in output
+    assert result == 0  # nosec B101 # pytest assertion
+    assert "video2h264" in output  # nosec B101 # pytest assertion
+    assert "video2h265" in output  # nosec B101 # pytest assertion

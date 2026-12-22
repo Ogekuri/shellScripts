@@ -11,7 +11,7 @@ English function description.
 
 import os
 import re
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -130,7 +130,7 @@ def _transfer_dotfile(destination: str, spec: DotfileSpec, source: Path) -> bool
     @return {bool} `True` when scp exits with code 0; `False` otherwise.
     @satisfies REQ-200, REQ-201, REQ-203
     """
-    result = subprocess.run(
+    result = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["scp", str(source), f"{destination}:{spec.filename}"],
         stdin=None,
         capture_output=True,

@@ -211,7 +211,7 @@ def _fetch_json_payload(
     request = urllib.request.Request(url)
     request.add_header("Accept", accept_header)
     request.add_header("User-Agent", f"{PROGRAM}/{current_version}")
-    with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
+    with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:  # nosec B310 # fixed HTTPS registry endpoint
         return json.loads(response.read().decode())
 
 

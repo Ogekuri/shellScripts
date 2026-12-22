@@ -121,7 +121,7 @@ def _extract_job_block(workflow_text: str, job_name: str) -> str:
         if line == f"  {job_name}:":
             start_index = index
             break
-    assert start_index is not None, f"missing job definition: {job_name}"
+    assert start_index is not None, f"missing job definition: {job_name}"  # nosec B101 # pytest assertion
 
     end_index = len(lines)
     for index in range(start_index + 1, len(lines)):
@@ -142,9 +142,9 @@ def test_release_workflow_artifact_exists():
     """
     workflow_text = _read_workflow_text()
 
-    assert WORKFLOW_PATH.is_file(), f"missing workflow artifact: {WORKFLOW_PATH}"
-    assert WORKFLOW_PATH.name == "release-pypi.yml"
-    assert workflow_text.strip(), "workflow artifact is empty"
+    assert WORKFLOW_PATH.is_file(), f"missing workflow artifact: {WORKFLOW_PATH}"  # nosec B101 # pytest assertion
+    assert WORKFLOW_PATH.name == "release-pypi.yml"  # nosec B101 # pytest assertion
+    assert workflow_text.strip(), "workflow artifact is empty"  # nosec B101 # pytest assertion
 
 
 def test_release_workflow_publishes_only_on_master_tags():
@@ -164,10 +164,10 @@ def test_release_workflow_publishes_only_on_master_tags():
     publish_blocks = [
         block for block in step_blocks if PYPI_PUBLISH_ACTION in block
     ]
-    assert len(publish_blocks) == 1, (
+    assert len(publish_blocks) == 1, (  # nosec B101 # pytest assertion
         "expected exactly one PyPI trusted-publishing step"
     )
-    assert MASTER_GATE_EXPRESSION in publish_blocks[0], (
+    assert MASTER_GATE_EXPRESSION in publish_blocks[0], (  # nosec B101 # pytest assertion
         "PyPI publish step is not gated on master tag membership"
     )
 
@@ -176,7 +176,7 @@ def test_release_workflow_publishes_only_on_master_tags():
         for line in build_release_block.splitlines()
         if line.startswith("    if: needs.check-branch.outputs.is_master")
     ]
-    assert job_level_gate_lines == [], (
+    assert job_level_gate_lines == [], (  # nosec B101 # pytest assertion
         "job-level master gate must not block release steps on non-master tags"
     )
 
@@ -192,11 +192,11 @@ def test_release_workflow_uses_oidc_trusted_publishing_without_credentials():
     """
     workflow_text = _read_workflow_text()
 
-    assert "id-token: write" in workflow_text, (
+    assert "id-token: write" in workflow_text, (  # nosec B101 # pytest assertion
         "workflow must declare id-token: write for OIDC Trusted Publishing"
     )
     for credential_token in EMBEDDED_CREDENTIAL_TOKENS:
-        assert credential_token not in workflow_text, (
+        assert credential_token not in workflow_text, (  # nosec B101 # pytest assertion
             f"embedded credential identifier present: {credential_token}"
         )
 
@@ -212,17 +212,17 @@ def test_release_workflow_retains_nonbuild_release_steps():
     """
     workflow_text = _read_workflow_text()
 
-    assert "v[0-9]+.[0-9]+.[0-9]+" in workflow_text, "tag trigger pattern missing"
-    assert "jobs:" in workflow_text
-    assert "  check-branch:" in workflow_text, "check-branch job missing"
+    assert "v[0-9]+.[0-9]+.[0-9]+" in workflow_text, "tag trigger pattern missing"  # nosec B101 # pytest assertion
+    assert "jobs:" in workflow_text  # nosec B101 # pytest assertion
+    assert "  check-branch:" in workflow_text, "check-branch job missing"  # nosec B101 # pytest assertion
     build_release_block = _extract_job_block(workflow_text, "build-release")
     for build_command in ("uv build", "python -m build", "-m build"):
-        assert build_command not in build_release_block, (
+        assert build_command not in build_release_block, (  # nosec B101 # pytest assertion
             f"distribution build command remains in release job: {build_command}"
         )
 
     for action_ref in RETAINED_ACTION_REFS:
-        assert action_ref in build_release_block, (
+        assert action_ref in build_release_block, (  # nosec B101 # pytest assertion
             f"preexisting release action missing: {action_ref}"
         )
 
@@ -243,15 +243,15 @@ def test_pyproject_classifiers_are_canonical_pypi_trove_entries():
     declared_classifiers = project_metadata["project"]["classifiers"]
     canonical_entries = set(CANONICAL_TROVE_CLASSIFIERS)
 
-    assert INVALID_TOPIC_CLASSIFIER not in canonical_entries, (
+    assert INVALID_TOPIC_CLASSIFIER not in canonical_entries, (  # nosec B101 # pytest assertion
         "regression guard failed: rejected classifier present in canonical list"
     )
-    assert INVALID_TOPIC_CLASSIFIER not in declared_classifiers, (
+    assert INVALID_TOPIC_CLASSIFIER not in declared_classifiers, (  # nosec B101 # pytest assertion
         f"non-canonical classifier rejected by PyPI upload: "
         f"{INVALID_TOPIC_CLASSIFIER}"
     )
     for classifier in declared_classifiers:
-        assert classifier in canonical_entries, (
+        assert classifier in canonical_entries, (  # nosec B101 # pytest assertion
             f"classifier absent from canonical PyPI trove list: {classifier}"
         )
-    assert "Topic :: Software Development" in declared_classifiers
+    assert "Topic :: Software Development" in declared_classifiers  # nosec B101 # pytest assertion

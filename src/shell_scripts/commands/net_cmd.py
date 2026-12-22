@@ -8,7 +8,7 @@ assigned addresses after successful activation.
 @satisfies PRJ-008, DES-069, REQ-171, REQ-172, REQ-173
 """
 import re
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 
 from shell_scripts.utils import print_error, require_commands
 
@@ -125,22 +125,22 @@ def cmd_status():
     """
     print_box("Network Device Status", GREEN)
     require_commands("nmcli")
-    subprocess.run(["nmcli", "device", "status"], check=False)
+    subprocess.run(["nmcli", "device", "status"], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
 
     print_box("Network Connections (Autoconnect)", GREEN)
-    subprocess.run(["nmcli", "-f", "NAME,TYPE,AUTOCONNECT,DEVICE", "connection", "show"], check=False)
+    subprocess.run(["nmcli", "-f", "NAME,TYPE,AUTOCONNECT,DEVICE", "connection", "show"], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
 
     print_box("DNS Resolution Status (resolvectl)", BLUE)
     require_commands("resolvectl")
-    subprocess.run(["resolvectl", "status"], check=False)
+    subprocess.run(["resolvectl", "status"], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
 
     print_box("Routing Table (ip route)", MAGENTA)
     require_commands("ip")
-    subprocess.run(["ip", "route"], check=False)
+    subprocess.run(["ip", "route"], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
 
     print_box("Network Service Log (journalctl)", LIGHT_GRAY)
     require_commands("journalctl")
-    result = subprocess.run(
+    result = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["journalctl", "-b", "-u", "networking.service", "--no-pager"],
         check=False, capture_output=True, text=True,
     )
@@ -161,7 +161,7 @@ def _print_vlan_addresses(vlan_id):
     @return {None} Writes matching address blocks to stdout.
     @satisfies REQ-172
     """
-    result = subprocess.run(["ip", "addr", "show"], check=False, capture_output=True, text=True)
+    result = subprocess.run(["ip", "addr", "show"], check=False, capture_output=True, text=True)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
     lines = result.stdout.splitlines()
     pattern = re.compile(rf"vlan{vlan_id}|enp.*\.{vlan_id}")
     printed_until = -1
@@ -197,7 +197,7 @@ def cmd_vlan(vlan_id, action):
     if action == "up":
         print()
         print(f"{GREEN}Activating connection {vlan_name}...{RESET}")
-        result = subprocess.run(["sudo", "nmcli", "connection", "up", vlan_name], check=False)
+        result = subprocess.run(["sudo", "nmcli", "connection", "up", vlan_name], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         if result.returncode == 0:
             print()
             print(f"{BLUE}Current IP addresses for VLAN {vlan_id}:{RESET}")
@@ -207,7 +207,7 @@ def cmd_vlan(vlan_id, action):
     if action == "down":
         print()
         print(f"{YELLOW}Deactivating connection {vlan_name}...{RESET}")
-        result = subprocess.run(["sudo", "nmcli", "connection", "down", vlan_name], check=False)
+        result = subprocess.run(["sudo", "nmcli", "connection", "down", vlan_name], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         return result.returncode
 
     print(f"{RED}Error: invalid action '{action}'.{RESET} Use 'up' or 'down'.")

@@ -10,7 +10,7 @@ modules.
 @satisfies PRJ-001, PRJ-002, PRJ-003, REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-045, REQ-046, REQ-056, REQ-064, REQ-065, REQ-066, REQ-068, REQ-069, REQ-075, REQ-076, REQ-077, REQ-078, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-099, REQ-100, REQ-101, REQ-102, REQ-103, REQ-104, REQ-105, REQ-106, REQ-107, REQ-108, REQ-109, DES-032, DES-033, DES-034, DES-035
 """
 
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import sys
 
 from shell_scripts import __version__
@@ -254,7 +254,7 @@ def do_upgrade(develop: bool = False, force: bool = False) -> int:
     if is_linux():
         require_shell_command_executables(install_cmd)
         print(f"Upgrading {PROGRAM}...")
-        result = subprocess.run(install_cmd, check=False, shell=True)  # nosec B602 - command resolved from runtime config and validated by require_shell_command_executables
+        result = subprocess.run(install_cmd, check=False, shell=True)  # nosec B602 # command resolved from runtime config and validated by require_shell_command_executables
         return result.returncode
     else:
         print(f"{PROGRAM} automatic upgrade is only supported on Linux.")
@@ -277,7 +277,7 @@ def do_uninstall():
     if is_linux():
         require_shell_command_executables(uninstall_cmd)
         print(f"Uninstalling {PROGRAM}...")
-        result = subprocess.run(uninstall_cmd, check=False, shell=True)  # nosec B602 - command resolved from runtime config and validated by require_shell_command_executables
+        result = subprocess.run(uninstall_cmd, check=False, shell=True)  # nosec B602 # command resolved from runtime config and validated by require_shell_command_executables
         return result.returncode
     else:
         print(f"{PROGRAM} automatic uninstall is only supported on Linux.")

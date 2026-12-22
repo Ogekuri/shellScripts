@@ -138,7 +138,7 @@ def test_find_schema_mismatches_aligned_defaults() -> None:
     """
 
     result = config_cli.find_schema_mismatches()
-    assert result == []
+    assert result == []  # nosec B101 # pytest assertion
 
 
 def test_do_print_raw_bootstraps_missing_file(
@@ -162,10 +162,10 @@ def test_do_print_raw_bootstraps_missing_file(
     return_code = config_cli.do_print_raw()
     captured = capsys.readouterr()
     target = config_cli.get_config_path()
-    assert return_code == 0
-    assert target.exists()
-    assert json.loads(target.read_text(encoding="utf-8")) == DEFAULT_RUNTIME_CONFIG
-    assert captured.out == target.read_text(encoding="utf-8")
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert target.exists()  # nosec B101 # pytest assertion
+    assert json.loads(target.read_text(encoding="utf-8")) == DEFAULT_RUNTIME_CONFIG  # nosec B101 # pytest assertion
+    assert captured.out == target.read_text(encoding="utf-8")  # nosec B101 # pytest assertion
 
 
 def test_do_print_raw_success_returns_zero(
@@ -191,8 +191,8 @@ def test_do_print_raw_success_returns_zero(
     target.write_text(json.dumps(payload), encoding="utf-8")
     return_code = config_cli.do_print_raw()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert captured.out == json.dumps(payload)
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert captured.out == json.dumps(payload)  # nosec B101 # pytest assertion
 
 
 def test_do_print_raw_fails_on_schema_mismatch(
@@ -218,9 +218,9 @@ def test_do_print_raw_fails_on_schema_mismatch(
     return_code = config_cli.do_print_raw()
     captured = capsys.readouterr()
     combined = captured.out + captured.err
-    assert return_code == 1
-    assert _DIVERGENCE_MARK in combined
-    assert "demo:x" in combined
+    assert return_code == 1  # nosec B101 # pytest assertion
+    assert _DIVERGENCE_MARK in combined  # nosec B101 # pytest assertion
+    assert "demo:x" in combined  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize(
@@ -258,8 +258,8 @@ def test_all_configuration_commands_fail_on_schema_mismatch(
     return_code = invoke()
     captured = capsys.readouterr()
     combined = captured.out + captured.err
-    assert return_code == 1
-    assert _DIVERGENCE_MARK in combined
+    assert return_code == 1  # nosec B101 # pytest assertion
+    assert _DIVERGENCE_MARK in combined  # nosec B101 # pytest assertion
 
 
 def test_do_print_renders_badges_indicators_and_tables(
@@ -285,16 +285,16 @@ def test_do_print_renders_badges_indicators_and_tables(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_print()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert "[Path: management]" in captured.out
-    assert "[Path: dispatch:diff:categories]" not in captured.out
-    assert "[Path: dispatch]" in captured.out
-    assert "(default)" in captured.out
-    assert "(6 entries | key target: dispatch:diff:categories:<Key>)" in captured.out
-    assert "(1 items | row target: dispatch:diff:fallback:<Idx> | add: :+)" in captured.out
-    assert "│ Idx │ Value" in captured.out
-    assert "│ 0   " in captured.out
-    assert "********" not in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert "[Path: management]" in captured.out  # nosec B101 # pytest assertion
+    assert "[Path: dispatch:diff:categories]" not in captured.out  # nosec B101 # pytest assertion
+    assert "[Path: dispatch]" in captured.out  # nosec B101 # pytest assertion
+    assert "(default)" in captured.out  # nosec B101 # pytest assertion
+    assert "(6 entries | key target: dispatch:diff:categories:<Key>)" in captured.out  # nosec B101 # pytest assertion
+    assert "(1 items | row target: dispatch:diff:fallback:<Idx> | add: :+)" in captured.out  # nosec B101 # pytest assertion
+    assert "│ Idx │ Value" in captured.out  # nosec B101 # pytest assertion
+    assert "│ 0   " in captured.out  # nosec B101 # pytest assertion
+    assert "********" not in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_print_marks_custom_values_after_set(
@@ -315,11 +315,11 @@ def test_do_print_marks_custom_values_after_set(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_set("management:upgrade", "custom-tool") == 0
+    assert config_cli.do_set("management:upgrade", "custom-tool") == 0  # nosec B101 # pytest assertion
     return_code = config_cli.do_print()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert '(custom | default: "uv tool install shellscripts")' in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert '(custom | default: "uv tool install shellscripts")' in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_print_renders_only_requested_subtree(
@@ -342,10 +342,10 @@ def test_do_print_renders_only_requested_subtree(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_print("management")
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert "[Path: management]" in captured.out
-    assert "[Path: dispatch]" not in captured.out
-    assert "upgrade" in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert "[Path: management]" in captured.out  # nosec B101 # pytest assertion
+    assert "[Path: dispatch]" not in captured.out  # nosec B101 # pytest assertion
+    assert "upgrade" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_print_fails_on_unknown_sub_path(
@@ -367,8 +367,8 @@ def test_do_print_fails_on_unknown_sub_path(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_print("nope:missing")
     captured = capsys.readouterr()
-    assert return_code == 1
-    assert "Unknown configuration path" in captured.err
+    assert return_code == 1  # nosec B101 # pytest assertion
+    assert "Unknown configuration path" in captured.err  # nosec B101 # pytest assertion
 
 
 def _inject_schema_and_payload(monkeypatch: pytest.MonkeyPatch, schema, payload) -> None:
@@ -423,11 +423,11 @@ def test_do_print_renders_selection_table_and_action_hint(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_print()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert "│ [*] │ B" in captured.out
-    assert "│ [ ] │ A" in captured.out
-    assert "set: grp:choice <Value>" in captured.out
-    assert "(custom | default:" in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert "│ [*] │ B" in captured.out  # nosec B101 # pytest assertion
+    assert "│ [ ] │ A" in captured.out  # nosec B101 # pytest assertion
+    assert "set: grp:choice <Value>" in captured.out  # nosec B101 # pytest assertion
+    assert "(custom | default:" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_print_renders_empty_collection_hints(
@@ -475,9 +475,9 @@ def test_do_print_renders_empty_collection_hints(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_print()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert "= (empty list — add row with: --set grp:items:+ <value>)" in captured.out
-    assert "= (empty map — set key with: --set grp:tags:<Key> <value>)" in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert "= (empty list — add row with: --set grp:items:+ <value>)" in captured.out  # nosec B101 # pytest assertion
+    assert "= (empty map — set key with: --set grp:tags:<Key> <value>)" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_print_renders_object_array_rows(
@@ -517,10 +517,10 @@ def test_do_print_renders_object_array_rows(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_print()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert "(2 rows | cell target: grp:rows:<Idx>:<Field> | add: :+)" in captured.out
-    assert "│ Idx │ Name" in captured.out
-    assert '│ 1   │ "Pay"' in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert "(2 rows | cell target: grp:rows:<Idx>:<Field> | add: :+)" in captured.out  # nosec B101 # pytest assertion
+    assert "│ Idx │ Name" in captured.out  # nosec B101 # pytest assertion
+    assert '│ 1   │ "Pay"' in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_info_renders_scalar_default_and_set_cmd_lines(
@@ -544,12 +544,12 @@ def test_do_info_renders_scalar_default_and_set_cmd_lines(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_info()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert (
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert (  # nosec B101 # pytest assertion
         'Default : "uv tool install shellscripts" '
         "(restored via: --unset management:upgrade)"
     ) in captured.out
-    assert (
+    assert (  # nosec B101 # pytest assertion
         'Set cmd : --set management:upgrade "uv tool install shellscripts"'
     ) in captured.out
 
@@ -587,12 +587,12 @@ def test_do_info_renders_selection_value_default_meaning_table(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_info()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert "│ Value │ Default │ Meaning" in captured.out
-    assert "│ A     │ Yes     │ first" in captured.out
-    assert "│ B     │ No      │ second" in captured.out
-    assert 'Set cmd   : --set grp:choice "A"' in captured.out
-    assert "Reset cmd : --unset grp:choice" in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert "│ Value │ Default │ Meaning" in captured.out  # nosec B101 # pytest assertion
+    assert "│ A     │ Yes     │ first" in captured.out  # nosec B101 # pytest assertion
+    assert "│ B     │ No      │ second" in captured.out  # nosec B101 # pytest assertion
+    assert 'Set cmd   : --set grp:choice "A"' in captured.out  # nosec B101 # pytest assertion
+    assert "Reset cmd : --unset grp:choice" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_info_renders_array_command_templates(
@@ -615,13 +615,13 @@ def test_do_info_renders_array_command_templates(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_info()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert ': --set dispatch:diff:fallback:+ "bcompare" (or :append)' in captured.out
-    assert ': --set dispatch:diff:fallback:insert:0 "bcompare"' in captured.out
-    assert ': --set dispatch:diff:fallback:0 "bcompare"' in captured.out
-    assert ": --unset dispatch:diff:fallback:0 (auto re-indexes list)" in captured.out
-    assert ": --set dispatch:diff:fallback '[\"bcompare\"]'" in captured.out
-    assert ": --unset dispatch:diff:fallback" in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert ': --set dispatch:diff:fallback:+ "bcompare" (or :append)' in captured.out  # nosec B101 # pytest assertion
+    assert ': --set dispatch:diff:fallback:insert:0 "bcompare"' in captured.out  # nosec B101 # pytest assertion
+    assert ': --set dispatch:diff:fallback:0 "bcompare"' in captured.out  # nosec B101 # pytest assertion
+    assert ": --unset dispatch:diff:fallback:0 (auto re-indexes list)" in captured.out  # nosec B101 # pytest assertion
+    assert ": --set dispatch:diff:fallback '[\"bcompare\"]'" in captured.out  # nosec B101 # pytest assertion
+    assert ": --unset dispatch:diff:fallback" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_info_renders_map_command_templates(
@@ -645,11 +645,11 @@ def test_do_info_renders_map_command_templates(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_info()
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert "[Map[String, Array[String]]]" in captured.out
-    assert ": --set dispatch:diff:categories:code [\"bcompare\"]" in captured.out
-    assert ": --unset dispatch:diff:categories:code" in captured.out
-    assert ": --unset dispatch:diff:categories" in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert "[Map[String, Array[String]]]" in captured.out  # nosec B101 # pytest assertion
+    assert ": --set dispatch:diff:categories:code [\"bcompare\"]" in captured.out  # nosec B101 # pytest assertion
+    assert ": --unset dispatch:diff:categories:code" in captured.out  # nosec B101 # pytest assertion
+    assert ": --unset dispatch:diff:categories" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_info_renders_only_requested_subtree(
@@ -672,9 +672,9 @@ def test_do_info_renders_only_requested_subtree(
     _isolate_home(monkeypatch, tmp_path)
     return_code = config_cli.do_info("dispatch:diff:categories")
     captured = capsys.readouterr()
-    assert return_code == 0
-    assert "Category-to-command mapping for diff." in captured.out
-    assert "fallback" not in captured.out
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert "Category-to-command mapping for diff." in captured.out  # nosec B101 # pytest assertion
+    assert "fallback" not in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_get_reads_scalars_rows_and_map_keys(
@@ -694,12 +694,12 @@ def test_do_get_reads_scalars_rows_and_map_keys(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_get("management:upgrade") == 0
-    assert '"uv tool install shellscripts"' in capsys.readouterr().out
-    assert config_cli.do_get("dispatch:diff:fallback:0") == 0
-    assert '"bcompare"' in capsys.readouterr().out
-    assert config_cli.do_get("dispatch:diff:categories:code") == 0
-    assert '[\n  "bcompare"\n]' in capsys.readouterr().out
+    assert config_cli.do_get("management:upgrade") == 0  # nosec B101 # pytest assertion
+    assert '"uv tool install shellscripts"' in capsys.readouterr().out  # nosec B101 # pytest assertion
+    assert config_cli.do_get("dispatch:diff:fallback:0") == 0  # nosec B101 # pytest assertion
+    assert '"bcompare"' in capsys.readouterr().out  # nosec B101 # pytest assertion
+    assert config_cli.do_get("dispatch:diff:categories:code") == 0  # nosec B101 # pytest assertion
+    assert '[\n  "bcompare"\n]' in capsys.readouterr().out  # nosec B101 # pytest assertion
 
 
 def test_do_get_errors_are_reported_on_stderr(
@@ -720,15 +720,15 @@ def test_do_get_errors_are_reported_on_stderr(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_get("nope:missing") == 1
-    assert "Unknown configuration path" in capsys.readouterr().err
-    assert config_cli.do_get("dispatch:diff:fallback:99") == 1
+    assert config_cli.do_get("nope:missing") == 1  # nosec B101 # pytest assertion
+    assert "Unknown configuration path" in capsys.readouterr().err  # nosec B101 # pytest assertion
+    assert config_cli.do_get("dispatch:diff:fallback:99") == 1  # nosec B101 # pytest assertion
     captured = capsys.readouterr()
-    assert "Index 99 out of bounds" in captured.err
-    assert "0..0" in captured.err
-    assert "':append'" in captured.err
-    assert config_cli.do_get("dispatch:diff:categories:absent") == 1
-    assert "Map key 'absent' not found" in capsys.readouterr().err
+    assert "Index 99 out of bounds" in captured.err  # nosec B101 # pytest assertion
+    assert "0..0" in captured.err  # nosec B101 # pytest assertion
+    assert "':append'" in captured.err  # nosec B101 # pytest assertion
+    assert config_cli.do_get("dispatch:diff:categories:absent") == 1  # nosec B101 # pytest assertion
+    assert "Map key 'absent' not found" in capsys.readouterr().err  # nosec B101 # pytest assertion
 
 
 def test_do_set_appends_inserts_and_updates_rows(
@@ -750,17 +750,17 @@ def test_do_set_appends_inserts_and_updates_rows(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_set("dispatch:diff:fallback:+", "appended") == 0
-    assert "appended to fallback at index 1" in capsys.readouterr().out
-    assert config_cli.do_set("dispatch:diff:fallback:insert:0", "inserted") == 0
-    assert "inserted at index 0. Subsequent items shifted." in capsys.readouterr().out
-    assert config_cli.do_set("dispatch:diff:fallback:1", "updated") == 0
-    assert "Row at index 1 updated successfully." in capsys.readouterr().out
+    assert config_cli.do_set("dispatch:diff:fallback:+", "appended") == 0  # nosec B101 # pytest assertion
+    assert "appended to fallback at index 1" in capsys.readouterr().out  # nosec B101 # pytest assertion
+    assert config_cli.do_set("dispatch:diff:fallback:insert:0", "inserted") == 0  # nosec B101 # pytest assertion
+    assert "inserted at index 0. Subsequent items shifted." in capsys.readouterr().out  # nosec B101 # pytest assertion
+    assert config_cli.do_set("dispatch:diff:fallback:1", "updated") == 0  # nosec B101 # pytest assertion
+    assert "Row at index 1 updated successfully." in capsys.readouterr().out  # nosec B101 # pytest assertion
     stored = _read_config_file(tmp_path)
-    assert stored["dispatch"]["diff"]["fallback"][0] == "inserted"
-    assert stored["dispatch"]["diff"]["fallback"][1] == "updated"
-    assert stored["dispatch"]["diff"]["fallback"][-1] == "appended"
-    assert len(stored["dispatch"]["diff"]["fallback"]) == 3
+    assert stored["dispatch"]["diff"]["fallback"][0] == "inserted"  # nosec B101 # pytest assertion
+    assert stored["dispatch"]["diff"]["fallback"][1] == "updated"  # nosec B101 # pytest assertion
+    assert stored["dispatch"]["diff"]["fallback"][-1] == "appended"  # nosec B101 # pytest assertion
+    assert len(stored["dispatch"]["diff"]["fallback"]) == 3  # nosec B101 # pytest assertion
 
 
 def test_do_set_rejects_out_of_bounds_rows(
@@ -782,16 +782,16 @@ def test_do_set_rejects_out_of_bounds_rows(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_get("dispatch:diff:fallback:0") == 0
+    assert config_cli.do_get("dispatch:diff:fallback:0") == 0  # nosec B101 # pytest assertion
     capsys.readouterr()
     before = config_cli.get_config_path().read_text(encoding="utf-8")
-    assert config_cli.do_set("dispatch:diff:fallback:99", '"x"') == 1
+    assert config_cli.do_set("dispatch:diff:fallback:99", '"x"') == 1  # nosec B101 # pytest assertion
     captured = capsys.readouterr()
-    assert "Valid indices for fallback are 0..0" in captured.err
-    assert "':append'" in captured.err
-    assert config_cli.do_set("dispatch:diff:fallback:-1", '"x"') == 1
-    assert "Valid indices for fallback are 0..0" in capsys.readouterr().err
-    assert (
+    assert "Valid indices for fallback are 0..0" in captured.err  # nosec B101 # pytest assertion
+    assert "':append'" in captured.err  # nosec B101 # pytest assertion
+    assert config_cli.do_set("dispatch:diff:fallback:-1", '"x"') == 1  # nosec B101 # pytest assertion
+    assert "Valid indices for fallback are 0..0" in capsys.readouterr().err  # nosec B101 # pytest assertion
+    assert (  # nosec B101 # pytest assertion
         config_cli.get_config_path().read_text(encoding="utf-8") == before
     )
 
@@ -813,9 +813,9 @@ def test_do_set_rejects_out_of_range_insert_positions(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_set("dispatch:diff:fallback:insert:2", '"x"') == 1
+    assert config_cli.do_set("dispatch:diff:fallback:insert:2", '"x"') == 1  # nosec B101 # pytest assertion
     captured = capsys.readouterr()
-    assert "Valid insert positions for fallback are 0..1" in captured.err
+    assert "Valid insert positions for fallback are 0..1" in captured.err  # nosec B101 # pytest assertion
 
 
 def test_do_set_manages_map_keys_and_overwrites_collections(
@@ -837,17 +837,17 @@ def test_do_set_manages_map_keys_and_overwrites_collections(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_set("dispatch:diff:categories:code", '["xx"]') == 0
-    assert "Key 'code' saved under dispatch:diff:categories:code." in capsys.readouterr().out
-    assert config_cli.do_set("dispatch:diff:fallback", '["one", "two"]') == 0
-    assert "Array fallback overwritten with 2 items (indices 0..1)." in capsys.readouterr().out
-    assert (
+    assert config_cli.do_set("dispatch:diff:categories:code", '["xx"]') == 0  # nosec B101 # pytest assertion
+    assert "Key 'code' saved under dispatch:diff:categories:code." in capsys.readouterr().out  # nosec B101 # pytest assertion
+    assert config_cli.do_set("dispatch:diff:fallback", '["one", "two"]') == 0  # nosec B101 # pytest assertion
+    assert "Array fallback overwritten with 2 items (indices 0..1)." in capsys.readouterr().out  # nosec B101 # pytest assertion
+    assert (  # nosec B101 # pytest assertion
         config_cli.do_set("dispatch:diff:categories", '{"k": ["v"]}') == 0
     )
-    assert "Map categories overwritten with 1 entries." in capsys.readouterr().out
+    assert "Map categories overwritten with 1 entries." in capsys.readouterr().out  # nosec B101 # pytest assertion
     stored = _read_config_file(tmp_path)
-    assert stored["dispatch"]["diff"]["fallback"] == ["one", "two"]
-    assert stored["dispatch"]["diff"]["categories"] == {"k": ["v"]}
+    assert stored["dispatch"]["diff"]["fallback"] == ["one", "two"]  # nosec B101 # pytest assertion
+    assert stored["dispatch"]["diff"]["categories"] == {"k": ["v"]}  # nosec B101 # pytest assertion
 
 
 def test_do_set_rejects_invalid_values_without_writing(
@@ -868,14 +868,14 @@ def test_do_set_rejects_invalid_values_without_writing(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_get("dispatch:diff:fallback:0") == 0
+    assert config_cli.do_get("dispatch:diff:fallback:0") == 0  # nosec B101 # pytest assertion
     capsys.readouterr()
     before = config_cli.get_config_path().read_text(encoding="utf-8")
-    assert config_cli.do_set("dispatch:diff:fallback", "not-json") == 1
-    assert "expected a valid JSON value" in capsys.readouterr().err
-    assert config_cli.do_set("dispatch:diff:categories:code", '"scalar"') == 1
-    assert "expected a JSON array" in capsys.readouterr().err
-    assert (
+    assert config_cli.do_set("dispatch:diff:fallback", "not-json") == 1  # nosec B101 # pytest assertion
+    assert "expected a valid JSON value" in capsys.readouterr().err  # nosec B101 # pytest assertion
+    assert config_cli.do_set("dispatch:diff:categories:code", '"scalar"') == 1  # nosec B101 # pytest assertion
+    assert "expected a JSON array" in capsys.readouterr().err  # nosec B101 # pytest assertion
+    assert (  # nosec B101 # pytest assertion
         config_cli.get_config_path().read_text(encoding="utf-8") == before
     )
 
@@ -914,15 +914,15 @@ def test_do_set_casts_strict_schema_types(
     payload = {"grp": {"port": 1, "ratio": 1.0, "flag": False}}
     _inject_schema_and_payload(monkeypatch, schema, payload)
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_set("grp:port", "8080") == 0
-    assert config_cli.do_set("grp:ratio", "2.5") == 0
-    assert config_cli.do_set("grp:flag", "true") == 0
+    assert config_cli.do_set("grp:port", "8080") == 0  # nosec B101 # pytest assertion
+    assert config_cli.do_set("grp:ratio", "2.5") == 0  # nosec B101 # pytest assertion
+    assert config_cli.do_set("grp:flag", "true") == 0  # nosec B101 # pytest assertion
     stored = _read_config_file(tmp_path)
-    assert stored["grp"]["port"] == 8080
-    assert isinstance(stored["grp"]["port"], int)
-    assert stored["grp"]["ratio"] == 2.5
-    assert isinstance(stored["grp"]["ratio"], float)
-    assert stored["grp"]["flag"] is True
+    assert stored["grp"]["port"] == 8080  # nosec B101 # pytest assertion
+    assert isinstance(stored["grp"]["port"], int)  # nosec B101 # pytest assertion
+    assert stored["grp"]["ratio"] == 2.5  # nosec B101 # pytest assertion
+    assert isinstance(stored["grp"]["ratio"], float)  # nosec B101 # pytest assertion
+    assert stored["grp"]["flag"] is True  # nosec B101 # pytest assertion
 
 
 def test_do_set_acquires_values_from_environment(
@@ -945,12 +945,12 @@ def test_do_set_acquires_values_from_environment(
 
     _isolate_home(monkeypatch, tmp_path)
     monkeypatch.setenv("CFG_TEST_VALUE", "from-env")
-    assert config_cli.do_set("management:upgrade", "$CFG_TEST_VALUE") == 0
+    assert config_cli.do_set("management:upgrade", "$CFG_TEST_VALUE") == 0  # nosec B101 # pytest assertion
     captured = capsys.readouterr()
-    assert "Value acquired from environment" in captured.out
-    assert _read_config_file(tmp_path)["management"]["upgrade"] == "from-env"
-    assert config_cli.do_set("management:upgrade", "$CFG_TEST_MISSING") == 1
-    assert "Environment variable not defined" in capsys.readouterr().err
+    assert "Value acquired from environment" in captured.out  # nosec B101 # pytest assertion
+    assert _read_config_file(tmp_path)["management"]["upgrade"] == "from-env"  # nosec B101 # pytest assertion
+    assert config_cli.do_set("management:upgrade", "$CFG_TEST_MISSING") == 1  # nosec B101 # pytest assertion
+    assert "Environment variable not defined" in capsys.readouterr().err  # nosec B101 # pytest assertion
 
 
 def test_do_unset_deletes_rows_and_reindexes(
@@ -971,13 +971,13 @@ def test_do_unset_deletes_rows_and_reindexes(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_set("dispatch:diff:fallback:+", "extra") == 0
+    assert config_cli.do_set("dispatch:diff:fallback:+", "extra") == 0  # nosec B101 # pytest assertion
     capsys.readouterr()
-    assert config_cli.do_unset("dispatch:diff:fallback:0") == 0
+    assert config_cli.do_unset("dispatch:diff:fallback:0") == 0  # nosec B101 # pytest assertion
     captured = capsys.readouterr()
-    assert "Item at index 0 removed. Array re-indexed (1 items remaining, indices 0..0)." in captured.out
+    assert "Item at index 0 removed. Array re-indexed (1 items remaining, indices 0..0)." in captured.out  # nosec B101 # pytest assertion
     stored = _read_config_file(tmp_path)
-    assert stored["dispatch"]["diff"]["fallback"] == ["extra"]
+    assert stored["dispatch"]["diff"]["fallback"] == ["extra"]  # nosec B101 # pytest assertion
 
 
 def test_do_unset_removes_map_keys(
@@ -998,17 +998,17 @@ def test_do_unset_removes_map_keys(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert (
+    assert (  # nosec B101 # pytest assertion
         config_cli.do_set("dispatch:diff:categories:custom", '["c"]') == 0
     )
     capsys.readouterr()
-    assert config_cli.do_unset("dispatch:diff:categories:text") == 0
-    assert "Key 'text' removed from dispatch:diff:categories:text." in capsys.readouterr().out
+    assert config_cli.do_unset("dispatch:diff:categories:text") == 0  # nosec B101 # pytest assertion
+    assert "Key 'text' removed from dispatch:diff:categories:text." in capsys.readouterr().out  # nosec B101 # pytest assertion
     stored = _read_config_file(tmp_path)
     categories = stored["dispatch"]["diff"]["categories"]
-    assert "text" not in categories
-    assert categories["custom"] == ["c"]
-    assert categories["code"] == ["bcompare"]
+    assert "text" not in categories  # nosec B101 # pytest assertion
+    assert categories["custom"] == ["c"]  # nosec B101 # pytest assertion
+    assert categories["code"] == ["bcompare"]  # nosec B101 # pytest assertion
 
 
 def test_do_unset_resets_branch_and_reports_missing(
@@ -1029,13 +1029,13 @@ def test_do_unset_resets_branch_and_reports_missing(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_unset("dispatch:diff") == 0
+    assert config_cli.do_unset("dispatch:diff") == 0  # nosec B101 # pytest assertion
     captured = capsys.readouterr()
-    assert "WARNING: Removed all parameters for dispatch:diff." in captured.out
+    assert "WARNING: Removed all parameters for dispatch:diff." in captured.out  # nosec B101 # pytest assertion
     stored = _read_config_file(tmp_path)
-    assert "diff" not in stored.get("dispatch", {})
-    assert config_cli.do_unset("dispatch:diff") == 1
-    assert "No parameter to remove" in capsys.readouterr().err
+    assert "diff" not in stored.get("dispatch", {})  # nosec B101 # pytest assertion
+    assert config_cli.do_unset("dispatch:diff") == 1  # nosec B101 # pytest assertion
+    assert "No parameter to remove" in capsys.readouterr().err  # nosec B101 # pytest assertion
 
 
 def test_do_unset_resets_cell_to_declared_default(
@@ -1072,18 +1072,18 @@ def test_do_unset_resets_cell_to_declared_default(
     payload = {"grp": {"rows": [{"Name": "A", "URL": "https://default"}]}}
     _inject_schema_and_payload(monkeypatch, schema, payload)
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_set("grp:rows:0:URL", "https://changed") == 0
-    assert (
+    assert config_cli.do_set("grp:rows:0:URL", "https://changed") == 0  # nosec B101 # pytest assertion
+    assert (  # nosec B101 # pytest assertion
         "Property 'URL' at index 0 updated to \"https://changed\"."
         in capsys.readouterr().out
     )
-    assert config_cli.do_unset("grp:rows:0:URL") == 0
-    assert "Property 'URL' at index 0 restored to default." in capsys.readouterr().out
+    assert config_cli.do_unset("grp:rows:0:URL") == 0  # nosec B101 # pytest assertion
+    assert "Property 'URL' at index 0 restored to default." in capsys.readouterr().out  # nosec B101 # pytest assertion
     stored = _read_config_file(tmp_path)
-    assert stored["grp"]["rows"][0]["URL"] == "https://default"
-    assert config_cli.do_unset("grp:rows:0:Name") == 0
+    assert stored["grp"]["rows"][0]["URL"] == "https://default"  # nosec B101 # pytest assertion
+    assert config_cli.do_unset("grp:rows:0:Name") == 0  # nosec B101 # pytest assertion
     stored = _read_config_file(tmp_path)
-    assert "Name" not in stored["grp"]["rows"][0]
+    assert "Name" not in stored["grp"]["rows"][0]  # nosec B101 # pytest assertion
 
 
 def test_atomic_write_leaves_no_temporary_files(
@@ -1102,12 +1102,12 @@ def test_atomic_write_leaves_no_temporary_files(
     """
 
     _isolate_home(monkeypatch, tmp_path)
-    assert config_cli.do_set("management:upgrade", "first") == 0
-    assert config_cli.do_unset("management:upgrade") == 0
+    assert config_cli.do_set("management:upgrade", "first") == 0  # nosec B101 # pytest assertion
+    assert config_cli.do_unset("management:upgrade") == 0  # nosec B101 # pytest assertion
     directory = config_cli.get_config_path().parent
     entries = sorted(entry.name for entry in directory.iterdir())
-    assert entries == ["config.json"]
-    assert isinstance(_read_config_file(tmp_path), dict)
+    assert entries == ["config.json"]  # nosec B101 # pytest assertion
+    assert isinstance(_read_config_file(tmp_path), dict)  # nosec B101 # pytest assertion
 
 
 def test_bootstrap_uses_atomic_defaults_write(
@@ -1129,10 +1129,10 @@ def test_bootstrap_uses_atomic_defaults_write(
 
     _isolate_home(monkeypatch, tmp_path)
     target = config_cli.get_config_path()
-    assert not target.parent.exists()
-    assert config_cli.do_get("dispatch:diff:fallback:0") == 0
-    assert target.exists()
-    assert json.loads(target.read_text(encoding="utf-8")) == DEFAULT_RUNTIME_CONFIG
+    assert not target.parent.exists()  # nosec B101 # pytest assertion
+    assert config_cli.do_get("dispatch:diff:fallback:0") == 0  # nosec B101 # pytest assertion
+    assert target.exists()  # nosec B101 # pytest assertion
+    assert json.loads(target.read_text(encoding="utf-8")) == DEFAULT_RUNTIME_CONFIG  # nosec B101 # pytest assertion
 
 
 def test_config_schema_declares_input_example_for_every_option() -> None:
@@ -1157,6 +1157,6 @@ def test_config_schema_declares_input_example_for_every_option() -> None:
             if isinstance(node, config_cli.GroupSpec):
                 _walk(node.children)
                 continue
-            assert node.example
+            assert node.example  # nosec B101 # pytest assertion
 
     _walk(config_cli.CONFIG_SCHEMA)

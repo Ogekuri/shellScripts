@@ -1,5 +1,5 @@
 import os
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import tempfile
 
 from shell_scripts.utils import print_error, require_commands
@@ -86,18 +86,18 @@ def _clean_one(input_pdf):
         bookmarks_file = os.path.join(tmp_dir, "bookmarks.info")
         cleaned_pdf = os.path.join(tmp_dir, "cleaned.pdf")
 
-        subprocess.run(
+        subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["qpdf", "--object-streams=disable", input_pdf, tmp_pdf],
             check=False,
             capture_output=True,
         )
 
-        r = subprocess.run(
+        r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["pdftk", tmp_pdf, "dump_data_utf8"],
             check=False, capture_output=True, text=True,
         )
         if r.returncode != 0:
-            r = subprocess.run(
+            r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["pdftk", tmp_pdf, "dump_data"],
                 check=False, capture_output=True, text=True,
             )
@@ -111,7 +111,7 @@ def _clean_one(input_pdf):
             print_error(f"Unable to read NumberOfPages for '{input_pdf}'.")
             return 1
 
-        subprocess.run(
+        subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["qpdf", "--empty", "--pages", tmp_pdf, "1-z", "--", stripped_pdf],
             check=False,
             capture_output=True,
@@ -121,7 +121,7 @@ def _clean_one(input_pdf):
         with open(bookmarks_file, "w") as f:
             f.write(filtered)
 
-        r = subprocess.run(
+        r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["pdftk", stripped_pdf, "update_info_utf8", bookmarks_file, "output", cleaned_pdf],
             check=False,
             capture_output=True,
@@ -129,17 +129,17 @@ def _clean_one(input_pdf):
         utf8_ok = r.returncode == 0
 
         if utf8_ok:
-            verify_r = subprocess.run(
+            verify_r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["pdftk", cleaned_pdf, "dump_data_utf8"],
                 check=False, capture_output=True, text=True,
             )
             if verify_r.returncode != 0:
-                verify_r = subprocess.run(
+                verify_r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                     ["pdftk", cleaned_pdf, "dump_data"],
                     check=False, capture_output=True, text=True,
                 )
             if _has_out_of_range(verify_r.stdout, total_pages):
-                r = subprocess.run(
+                r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                     ["pdftk", stripped_pdf, "update_info", bookmarks_file, "output", cleaned_pdf],
                     check=False,
                     capture_output=True,
@@ -148,7 +148,7 @@ def _clean_one(input_pdf):
                     print_error(f"Unable to apply cleaned TOC for '{input_pdf}'.")
                     return 1
         elif not utf8_ok:
-            r = subprocess.run(
+            r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["pdftk", stripped_pdf, "update_info", bookmarks_file, "output", cleaned_pdf],
                 check=False,
                 capture_output=True,
@@ -157,7 +157,7 @@ def _clean_one(input_pdf):
                 print_error(f"Unable to apply cleaned TOC for '{input_pdf}'.")
                 return 1
 
-        subprocess.run(["qpdf", "--linearize", cleaned_pdf, output_pdf], check=False)
+        subprocess.run(["qpdf", "--linearize", cleaned_pdf, output_pdf], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         print(f"Cleaned TOC: {input_pdf} -> {output_pdf}")
 
     return 0

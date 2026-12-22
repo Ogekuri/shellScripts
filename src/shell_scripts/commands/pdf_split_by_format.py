@@ -2,7 +2,7 @@ import errno
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import tempfile
 
 from shell_scripts.utils import print_error, require_commands
@@ -22,7 +22,7 @@ def print_help(version):
 
 
 def _get_page_formats(pdf, total_pages):
-    r = subprocess.run(
+    r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["pdfinfo", "-f", "1", "-l", str(total_pages), pdf],
         check=False,
         capture_output=True,
@@ -38,7 +38,7 @@ def _get_page_formats(pdf, total_pages):
 
 
 def _get_total_pages(pdf):
-    r = subprocess.run(
+    r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["pdfinfo", pdf],
         check=False,
         capture_output=True,
@@ -55,12 +55,12 @@ def _has_toc(pdf):
     try:
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=True) as tmp:
             tmp_path = tmp.name
-        subprocess.run(
+        subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["qpdf", "--object-streams=disable", pdf, tmp_path],
             check=False,
             capture_output=True,
         )
-        r = subprocess.run(
+        r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["pdftk", tmp_path, "dump_data"],
             check=False,
             capture_output=True,
@@ -160,13 +160,13 @@ def _apply_toc(output_file, toc_content):
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as toc_f:
             with_toc = toc_f.name
 
-        r1 = subprocess.run(
+        r1 = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["qpdf", "--empty", "--pages", output_file, "1-z", "--", stripped],
             check=False,
             capture_output=True,
         )
         if r1.returncode == 0:
-            r2 = subprocess.run(
+            r2 = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["pdftk", stripped, "update_info", info_file, "output", with_toc],
                 check=False,
                 capture_output=True,
@@ -177,7 +177,7 @@ def _apply_toc(output_file, toc_content):
                 os.unlink(with_toc)
                 print(f"   [!] Warning: unable to update TOC for '{output_file}'.")
         os.unlink(stripped)
-    except Exception:  # noqa: S110, BLE001 - tool-chain failure contained without aborting the split loop
+    except Exception:  # noqa: S110, BLE001 - tool-chain failure contained without aborting the split loop  # nosec B110 # silent containment is intentional
         pass
     finally:
         os.unlink(info_file)
@@ -222,13 +222,13 @@ def run(args):
         if has_toc:
             with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
                 tmp_pdf = tmp.name
-            subprocess.run(
+            subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["qpdf", "--object-streams=disable", input_pdf, tmp_pdf],
                 check=False,
                 capture_output=True,
             )
-            data_file = tempfile.mktemp()
-            subprocess.run(
+            data_file = tempfile.mktemp()  # nosec B306 # path is filled by a trusted local tool
+            subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["pdftk", tmp_pdf, "dump_data", "output", data_file],
                 check=False,
                 capture_output=True,
@@ -247,7 +247,7 @@ def run(args):
                 print(
                     f"-> Generating: {out_name} (Pages {start_page} - {end_page}) [Format: {prev_format}]"
                 )
-                subprocess.run(
+                subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                     [
                         "qpdf",
                         input_pdf,
@@ -270,7 +270,7 @@ def run(args):
         print(
             f"-> Generating: {out_name} (Pages {start_page} - {total_pages}) [Format: {prev_format}]"
         )
-        subprocess.run(
+        subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             [
                 "qpdf",
                 input_pdf,

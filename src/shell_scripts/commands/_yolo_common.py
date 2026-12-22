@@ -9,7 +9,7 @@ command module exposing `DESCRIPTION`, `print_help(version)`, and `run(args)`.
 
 from __future__ import annotations
 
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 from dataclasses import dataclass
 
 from shell_scripts.utils import require_commands
@@ -179,5 +179,5 @@ def run_yolo_cli(command: str, args: list[str]) -> int:
     spec = get_yolo_spec(command)
     cmd = [spec.executable, spec.option] + args
     cmd[0] = require_commands(cmd[0])
-    result = subprocess.run(cmd, check=False)
+    result = subprocess.run(cmd, check=False)  # nosec B603 # external tool launched via argv
     return result.returncode

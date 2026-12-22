@@ -7,7 +7,7 @@
 @return {None} Pytest module scope.
 """
 
-import subprocess
+import subprocess  # nosec B404 # subprocess boundary monkeypatched in tests
 import sys
 
 from shell_scripts.commands import tests_cmd, venv_cmd
@@ -49,22 +49,22 @@ def test_tests_cmd_creates_venv_and_installs_requirements_when_present(
 
     result = tests_cmd.run(["-q"])
 
-    assert result == 0
-    assert calls[0][0] == [sys.executable, "-m", "venv", str(tmp_path / ".venv")]
-    assert calls[1][0] == [
+    assert result == 0  # nosec B101 # pytest assertion
+    assert calls[0][0] == [sys.executable, "-m", "venv", str(tmp_path / ".venv")]  # nosec B101 # pytest assertion
+    assert calls[1][0] == [  # nosec B101 # pytest assertion
         str(tmp_path / ".venv" / "bin" / "pip"),
         "install",
         "-r",
         str(tmp_path / "requirements.txt"),
     ]
-    assert calls[-1][0] == [
+    assert calls[-1][0] == [  # nosec B101 # pytest assertion
         str(tmp_path / ".venv" / "bin" / "python3"),
         "-m",
         "pytest",
         "-q",
     ]
     env = calls[-1][1]["env"]
-    assert env["PYTHONPATH"].startswith(str(tmp_path / "src") + ":")
+    assert env["PYTHONPATH"].startswith(str(tmp_path / "src") + ":")  # nosec B101 # pytest assertion
 
 
 def test_tests_cmd_skips_requirements_install_when_absent(monkeypatch, tmp_path):
@@ -98,10 +98,10 @@ def test_tests_cmd_skips_requirements_install_when_absent(monkeypatch, tmp_path)
 
     result = tests_cmd.run([])
 
-    assert result == 0
+    assert result == 0  # nosec B101 # pytest assertion
     joined = [" ".join(cmd) for cmd, _kwargs in calls]
-    assert not any("pip install -r" in value for value in joined)
-    assert any(
+    assert not any("pip install -r" in value for value in joined)  # nosec B101 # pytest assertion
+    assert any(  # nosec B101 # pytest assertion
         value.startswith(f"{tmp_path / '.venv' / 'bin' / 'python3'} -m pytest")
         for value in joined
     )
@@ -156,10 +156,10 @@ def test_venv_cmd_recreates_existing_venv_and_installs_requirements(
 
     result = venv_cmd.run([])
 
-    assert result == 0
-    assert removed == [venv_dir]
-    assert calls[0][0] == [sys.executable, "-m", "venv", str(venv_dir)]
-    assert calls[1][0] == [
+    assert result == 0  # nosec B101 # pytest assertion
+    assert removed == [venv_dir]  # nosec B101 # pytest assertion
+    assert calls[0][0] == [sys.executable, "-m", "venv", str(venv_dir)]  # nosec B101 # pytest assertion
+    assert calls[1][0] == [  # nosec B101 # pytest assertion
         str(venv_dir / "bin" / "pip"),
         "install",
         "-r",
@@ -198,7 +198,7 @@ def test_venv_cmd_skips_pip_install_when_requirements_absent(monkeypatch, tmp_pa
 
     result = venv_cmd.run([])
 
-    assert result == 0
-    assert calls[0][0] == [sys.executable, "-m", "venv", str(tmp_path / ".venv")]
+    assert result == 0  # nosec B101 # pytest assertion
+    assert calls[0][0] == [sys.executable, "-m", "venv", str(tmp_path / ".venv")]  # nosec B101 # pytest assertion
     joined = [" ".join(cmd) for cmd, _kwargs in calls]
-    assert not any("pip install -r" in value for value in joined)
+    assert not any("pip install -r" in value for value in joined)  # nosec B101 # pytest assertion

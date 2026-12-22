@@ -15,9 +15,9 @@ import importlib
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import tempfile
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405 # parses local trusted XML
 from datetime import datetime
 from pathlib import Path
 
@@ -147,7 +147,7 @@ def all_schemes():
             continue
         for path in sorted(folder.glob("*.xml")):
             try:
-                root = ET.parse(path).getroot()
+                root = ET.parse(path).getroot()  # nosec B314 # parses local trusted XML
             except (OSError, ET.ParseError):
                 continue
             if root.tag != "style-scheme":
@@ -171,7 +171,7 @@ def setting(schema, key):
     @satisfies REQ-163
     """
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nosec B603 # external tool launched via argv
             ("gsettings", "get", schema, key),
             capture_output=True, text=True, check=False, timeout=4,
         )
@@ -210,7 +210,7 @@ def using_dark_theme():
                 exists, rgba = view.get_style_context().lookup_color("theme_bg_color")
                 if exists:
                     return rgba.red + rgba.green + rgba.blue < 1.0
-    except Exception:  # noqa: S110, BLE001 - dark-theme probe degrades to the fallback detection path (REQ-163)
+    except Exception:  # noqa: S110, BLE001 - dark-theme probe degrades to the fallback detection path (REQ-163)  # nosec B110 # silent containment is intentional
         pass
     colour_scheme = setting("org.gnome.desktop.interface", "color-scheme") or ""
     gtk_theme = setting("org.gnome.desktop.interface", "gtk-theme") or ""
@@ -277,7 +277,7 @@ def build_xml(sid, name, dark_palette=None):
     })
     ET.indent(root, space="  ")
     xml = b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="utf-8") + b"\n"
-    parsed = ET.fromstring(xml)
+    parsed = ET.fromstring(xml)  # nosec B314 # parses local trusted XML
     if parsed.get("parent-scheme") != sid or any(x.get("name") == "text" for x in parsed.findall("style")):
         raise ValueError("Inheritance not preserved for " + sid)
     return xml

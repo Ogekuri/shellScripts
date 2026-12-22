@@ -21,9 +21,9 @@ def test_diff_edit_view_wrappers_return_two_when_missing_file_argument():
     @satisfies TST-006, REQ-023
     """
 
-    assert diff_cmd.run([]) == 2
-    assert edit_cmd.run([]) == 2
-    assert view_cmd.run([]) == 2
+    assert diff_cmd.run([]) == 2  # nosec B101 # pytest assertion
+    assert edit_cmd.run([]) == 2  # nosec B101 # pytest assertion
+    assert view_cmd.run([]) == 2  # nosec B101 # pytest assertion
 
 
 def test_categorize_uses_mime_and_extension_mapping(monkeypatch):
@@ -39,18 +39,18 @@ def test_categorize_uses_mime_and_extension_mapping(monkeypatch):
     monkeypatch.setattr(dc_common.os.path, "exists", lambda _p: True)
 
     monkeypatch.setattr(dc_common, "detect_mime", lambda _p: "image/png")
-    assert dc_common.categorize("/tmp/a.png") == "image"
+    assert dc_common.categorize("/tmp/a.png") == "image"  # nosec B101, B108 # pytest assertion; placeholder path, never written
 
     monkeypatch.setattr(dc_common, "detect_mime", lambda _p: "application/pdf")
-    assert dc_common.categorize("/tmp/a.any") == "pdf"
+    assert dc_common.categorize("/tmp/a.any") == "pdf"  # nosec B101, B108 # pytest assertion; placeholder path, never written
 
     monkeypatch.setattr(dc_common, "detect_mime", lambda _p: "text/html")
-    assert dc_common.categorize("/tmp/a.any") == "html"
+    assert dc_common.categorize("/tmp/a.any") == "html"  # nosec B101, B108 # pytest assertion; placeholder path, never written
 
     monkeypatch.setattr(dc_common, "detect_mime", lambda _p: "text/plain")
-    assert dc_common.categorize("/tmp/readme.md") == "markdown"
-    assert dc_common.categorize("/tmp/source.py") == "code"
-    assert dc_common.categorize("/tmp/notes.txt") == "text"
+    assert dc_common.categorize("/tmp/readme.md") == "markdown"  # nosec B101, B108 # pytest assertion; placeholder path, never written
+    assert dc_common.categorize("/tmp/source.py") == "code"  # nosec B101, B108 # pytest assertion; placeholder path, never written
+    assert dc_common.categorize("/tmp/notes.txt") == "text"  # nosec B101, B108 # pytest assertion; placeholder path, never written
 
 
 def test_dispatch_selects_category_specific_command(monkeypatch):
@@ -85,12 +85,12 @@ def test_dispatch_selects_category_specific_command(monkeypatch):
     category_cmds = {"markdown": ["typora"]}
 
     result = dc_common.dispatch(
-        category_cmds, ["sushi"], "/tmp/readme.md", ["--line", "3"]
+        category_cmds, ["sushi"], "/tmp/readme.md", ["--line", "3"]  # nosec B108 # placeholder path, never written
     )
 
-    assert result == 5
-    assert observed["command"] == ["typora", "/tmp/readme.md", "--line", "3"]
-    assert observed["kwargs"] == {"check": False}
+    assert result == 5  # nosec B101 # pytest assertion
+    assert observed["command"] == ["typora", "/tmp/readme.md", "--line", "3"]  # nosec B101, B108 # pytest assertion; placeholder path, never written
+    assert observed["kwargs"] == {"check": False}  # nosec B101 # pytest assertion
 
 
 def test_wrappers_use_runtime_dispatch_profiles(monkeypatch):
@@ -126,13 +126,13 @@ def test_wrappers_use_runtime_dispatch_profiles(monkeypatch):
     monkeypatch.setattr(edit_cmd, "dispatch", _fake_dispatch)
     monkeypatch.setattr(view_cmd, "dispatch", _fake_dispatch)
 
-    assert diff_cmd.run(["/tmp/a.txt", "--left"]) == 0
-    assert edit_cmd.run(["/tmp/b.txt", "--line", "2"]) == 0
-    assert view_cmd.run(["/tmp/c.txt"]) == 0
+    assert diff_cmd.run(["/tmp/a.txt", "--left"]) == 0  # nosec B101, B108 # pytest assertion; placeholder path, never written
+    assert edit_cmd.run(["/tmp/b.txt", "--line", "2"]) == 0  # nosec B101, B108 # pytest assertion; placeholder path, never written
+    assert view_cmd.run(["/tmp/c.txt"]) == 0  # nosec B101, B108 # pytest assertion; placeholder path, never written
 
-    assert observed[0] == ({"text": ["difftool"]}, ["diff-fallback"], "/tmp/a.txt", ["--left"])
-    assert observed[1] == ({"text": ["edittool"]}, ["edit-fallback"], "/tmp/b.txt", ["--line", "2"])
-    assert observed[2] == ({"text": ["viewtool"]}, ["view-fallback"], "/tmp/c.txt", [])
+    assert observed[0] == ({"text": ["difftool"]}, ["diff-fallback"], "/tmp/a.txt", ["--left"])  # nosec B101, B108 # pytest assertion; placeholder path, never written
+    assert observed[1] == ({"text": ["edittool"]}, ["edit-fallback"], "/tmp/b.txt", ["--line", "2"])  # nosec B101, B108 # pytest assertion; placeholder path, never written
+    assert observed[2] == ({"text": ["viewtool"]}, ["view-fallback"], "/tmp/c.txt", [])  # nosec B101, B108 # pytest assertion; placeholder path, never written
 
 
 
@@ -148,8 +148,8 @@ def test_diff_help_mentions_generic_command_name(capsys):
 
     diff_cmd.print_help("v")
     out = capsys.readouterr().out
-    assert "diff options:" in out
-    assert "double-commander" not in out
+    assert "diff options:" in out  # nosec B101 # pytest assertion
+    assert "double-commander" not in out  # nosec B101 # pytest assertion
 
 
 def test_edit_help_mentions_generic_command_name(capsys):
@@ -164,8 +164,8 @@ def test_edit_help_mentions_generic_command_name(capsys):
 
     edit_cmd.print_help("v")
     out = capsys.readouterr().out
-    assert "edit options:" in out
-    assert "double-commander" not in out
+    assert "edit options:" in out  # nosec B101 # pytest assertion
+    assert "double-commander" not in out  # nosec B101 # pytest assertion
 
 
 def test_view_help_mentions_generic_command_name(capsys):
@@ -180,8 +180,8 @@ def test_view_help_mentions_generic_command_name(capsys):
 
     view_cmd.print_help("v")
     out = capsys.readouterr().out
-    assert "view options:" in out
-    assert "double-commander" not in out
+    assert "view options:" in out  # nosec B101 # pytest assertion
+    assert "double-commander" not in out  # nosec B101 # pytest assertion
 
 
 def test_is_executable_command_checks_name_and_path(monkeypatch, tmp_path):
@@ -196,13 +196,13 @@ def test_is_executable_command_checks_name_and_path(monkeypatch, tmp_path):
     """
 
     monkeypatch.setattr(utils.shutil, "which", lambda name: "/usr/bin/git" if name == "git" else None)
-    assert utils.is_executable_command("git") is True
-    assert utils.is_executable_command("missing-cmd") is False
+    assert utils.is_executable_command("git") is True  # nosec B101 # pytest assertion
+    assert utils.is_executable_command("missing-cmd") is False  # nosec B101 # pytest assertion
 
     local_bin = tmp_path / "local-tool"
     local_bin.write_text("#!/bin/sh\nexit 0\n")
     local_bin.chmod(0o755)
-    assert utils.is_executable_command(str(local_bin)) is True
+    assert utils.is_executable_command(str(local_bin)) is True  # nosec B101 # pytest assertion
 
 
 def test_extract_shell_executables_parses_pipeline_and_wrappers():
@@ -217,4 +217,4 @@ def test_extract_shell_executables_parses_pipeline_and_wrappers():
     result = utils.extract_shell_executables(
         "FOO=1 sudo npm install && git status | grep ok"
     )
-    assert result == ["sudo", "npm", "git", "grep"]
+    assert result == ["sudo", "npm", "git", "grep"]  # nosec B101 # pytest assertion

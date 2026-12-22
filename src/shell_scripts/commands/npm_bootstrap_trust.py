@@ -12,7 +12,7 @@ REQ-179, REQ-180, REQ-181
 import argparse
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import sys
 import tempfile
 from pathlib import Path
@@ -200,10 +200,10 @@ def _require_toolchain():
     """
     require_commands("node", "npm")
 
-    node_result = subprocess.run(
+    node_result = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["node", "--version"], capture_output=True, text=True, check=False,
     )
-    npm_result = subprocess.run(
+    npm_result = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["npm", "--version"], capture_output=True, text=True, check=False,
     )
     node_version = _parse_version(node_result.stdout) if node_result.returncode == 0 else None
@@ -303,7 +303,7 @@ def run(args):
     temp_dir = None
     try:
         print("[1/5] Verifying npmjs authentication...")
-        whoami = subprocess.run(
+        whoami = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["npm", "whoami", f"--registry={REGISTRY}"],
             capture_output=True, text=True, check=False,
         )
@@ -316,7 +316,7 @@ def run(args):
         temp_dir = tempfile.mkdtemp(prefix="npm-bootstrap.")
 
         print("[2/5] Verifying that the package does not exist yet...")
-        view = subprocess.run(
+        view = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["npm", "view", f"{opts.package}@*", "versions", "--json", f"--registry={REGISTRY}"],
             capture_output=True, text=True, check=False,
         )
@@ -330,7 +330,7 @@ def run(args):
         _write_placeholder_package(temp_dir, opts.package, opts.repo)
 
         print(f"[4/5] Publishing {opts.package}@0.0.0 with dist-tag bootstrap...")
-        publish = subprocess.run(
+        publish = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["npm", "publish", "--tag=bootstrap", "--access=public", f"--registry={REGISTRY}"],
             cwd=temp_dir, check=False,
         )
@@ -338,7 +338,7 @@ def run(args):
             _die("Initial publish failed. The trust was not created.")
 
         print("[5/5] Creating the GitHub Trusted Publisher...")
-        trust = subprocess.run(
+        trust = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             [
                 "npm", "trust", "github", opts.package,
                 "--repo", opts.repo,
@@ -356,7 +356,7 @@ def run(args):
 
         print()
         print(f"Trust registered for {opts.package}:")
-        trust_list = subprocess.run(
+        trust_list = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["npm", "trust", "list", opts.package, f"--registry={REGISTRY}"],
             check=False,
         )

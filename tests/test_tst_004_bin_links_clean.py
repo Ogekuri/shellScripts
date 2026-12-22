@@ -27,8 +27,8 @@ def test_clean_requires_confirmation_without_yes(monkeypatch, tmp_path):
 
     result = clean.run([])
 
-    assert result == 0
-    assert cache_dir.exists()
+    assert result == 0  # nosec B101 # pytest assertion
+    assert cache_dir.exists()  # nosec B101 # pytest assertion
 
 
 def test_clean_deletes_discovered_cache_dirs_with_yes(monkeypatch, tmp_path):
@@ -51,6 +51,6 @@ def test_clean_deletes_discovered_cache_dirs_with_yes(monkeypatch, tmp_path):
 
     result = clean.run(["--yes"])
 
-    assert result == 0
-    assert not pycache_dir.exists()
-    assert not pytest_cache_dir.exists()
+    assert result == 0  # nosec B101 # pytest assertion
+    assert not pycache_dir.exists()  # nosec B101 # pytest assertion
+    assert not pytest_cache_dir.exists()  # nosec B101 # pytest assertion

@@ -4,7 +4,7 @@
 each executable immediately before invocation.
 @satisfies REQ-022, REQ-055, REQ-056
 """
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 
 from shell_scripts.utils import (
     command_exists,
@@ -41,7 +41,7 @@ def run(args):
 
     if command_exists("gsettings"):
         require_commands("gsettings")
-        subprocess.run([
+        subprocess.run([  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             "gsettings", "set", "org.gnome.desktop.interface",
             "gtk-theme", "Adwaita-dark",
         ], check=False)
@@ -50,19 +50,19 @@ def run(args):
 
     if command_exists("gtk-chtheme"):
         require_commands("gtk-chtheme")
-        subprocess.run(["gtk-chtheme"], check=False)
+        subprocess.run(["gtk-chtheme"], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
 
     import os
     env5 = os.environ.copy()
     env5["QT_QPA_PLATFORMTHEME"] = "qt5ct"
     if command_exists("qt5ct"):
         require_commands("qt5ct")
-        subprocess.run(["qt5ct"], check=False, env=env5)
+        subprocess.run(["qt5ct"], check=False, env=env5)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
 
     env6 = os.environ.copy()
     env6["QT_QPA_PLATFORMTHEME"] = "qt6ct"
     if command_exists("qt6ct"):
         require_commands("qt6ct")
-        subprocess.run(["qt6ct"], check=False, env=env6)
+        subprocess.run(["qt6ct"], check=False, env=env6)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
 
     return 0

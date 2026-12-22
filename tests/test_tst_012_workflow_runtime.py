@@ -84,8 +84,8 @@ def test_release_workflow_artifact_exists():
     """
     workflow_text = _read_workflow_text()
 
-    assert WORKFLOW_PATH.is_file(), f"missing workflow artifact: {WORKFLOW_PATH}"
-    assert workflow_text.strip(), "workflow artifact is empty"
+    assert WORKFLOW_PATH.is_file(), f"missing workflow artifact: {WORKFLOW_PATH}"  # nosec B101 # pytest assertion
+    assert workflow_text.strip(), "workflow artifact is empty"  # nosec B101 # pytest assertion
 
 
 def test_release_workflow_pins_only_node24_native_action_runtimes():
@@ -105,16 +105,16 @@ def test_release_workflow_pins_only_node24_native_action_runtimes():
     expected_output = sorted(NODE24_NATIVE_ACTION_RUNTIMES.items())
     observed_slugs = [slug for slug, _ref in observed_pins]
 
-    assert observed_pins, "no action pins parsed from workflow artifact"
+    assert observed_pins, "no action pins parsed from workflow artifact"  # nosec B101 # pytest assertion
     for action_slug, runtime_ref in observed_pins:
         expected_ref = NODE24_NATIVE_ACTION_RUNTIMES.get(action_slug)
-        assert expected_ref is not None, f"unapproved action reference: {action_slug}"
-        assert runtime_ref == expected_ref, (
+        assert expected_ref is not None, f"unapproved action reference: {action_slug}"  # nosec B101 # pytest assertion
+        assert runtime_ref == expected_ref, (  # nosec B101 # pytest assertion
             f"{action_slug}: expected Node24-native runtime {expected_ref}, "
             f"found {runtime_ref}"
         )
 
-    assert sorted(set(observed_slugs)) == [slug for slug, _ref in expected_output], (
+    assert sorted(set(observed_slugs)) == [slug for slug, _ref in expected_output], (  # nosec B101 # pytest assertion
         "approved Node24-native action set is not fully covered by workflow pins"
     )
 
@@ -132,6 +132,6 @@ def test_release_workflow_has_no_node20_compatibility_overrides():
     workflow_text = _read_workflow_text()
 
     for override_token in NODE20_COMPATIBILITY_OVERRIDE_TOKENS:
-        assert override_token not in workflow_text, (
+        assert override_token not in workflow_text, (  # nosec B101 # pytest assertion
             f"forbidden Node20 compatibility override present: {override_token}"
         )

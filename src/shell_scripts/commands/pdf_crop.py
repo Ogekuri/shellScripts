@@ -1,6 +1,6 @@
 import os
 import re
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import sys
 import time
 from typing import NoReturn
@@ -163,7 +163,7 @@ def _parse_page_range(spec, max_pages, opt_name):
 
 
 def _get_page_count(pdf):
-    r = subprocess.run(["pdfinfo", pdf], check=False, capture_output=True, text=True)
+    r = subprocess.run(["pdfinfo", pdf], check=False, capture_output=True, text=True)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
     for line in r.stdout.splitlines():
         if line.startswith("Pages:"):
             return int(line.split(":")[1].strip())
@@ -171,7 +171,7 @@ def _get_page_count(pdf):
 
 
 def _get_mediabox(pdf, page=1):
-    r = subprocess.run(
+    r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["pdfinfo", "-f", str(page), "-l", str(page), "-box", pdf],
         check=False,
         capture_output=True,
@@ -185,7 +185,7 @@ def _get_mediabox(pdf, page=1):
 
 
 def _compute_auto_bbox(pdf, first_page, last_page):
-    r = subprocess.run(
+    r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         [
             "gs",
             "-dSAFER",
@@ -272,7 +272,7 @@ def _render_progress(current, total, label):
 def _convert_pdf_with_progress(input_f, output_f, first, last, cw, ch, cl, cb, total):
     _render_progress(0, total, "Progress")
 
-    result = subprocess.run(
+    result = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         [
             "gs",
             "-dSAFER",
@@ -485,7 +485,7 @@ def run(args):
         out_media_w = out_mbox[2] - out_mbox[0]
         out_media_h = out_mbox[3] - out_mbox[1]
 
-    r = subprocess.run(
+    r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         ["pdfinfo", "-f", "1", "-l", "1", "-box", out_file],
         check=False,
         capture_output=True,

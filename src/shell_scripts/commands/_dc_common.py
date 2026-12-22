@@ -6,7 +6,7 @@ resolution and blocking subprocess invocation for generic file tool wrappers.
 """
 
 import os
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 
 from shell_scripts.utils import is_executable_command, print_error
 
@@ -45,7 +45,7 @@ def detect_mime(filepath):
     for cmd in ["mimetype", "file"]:
         if is_executable_command(cmd):
             try:
-                result = subprocess.run(
+                result = subprocess.run(  # nosec B603 # external tool launched via argv
                     [cmd if cmd == "mimetype" else "file", "-b", "--mime-type", filepath]
                     if cmd == "file" else ["mimetype", "-b", filepath],
                     check=False, capture_output=True, text=True, timeout=5
@@ -133,5 +133,5 @@ def dispatch(category_cmds, fallback_cmd, filepath, extra_args):
         return 1
 
     full_cmd = cmd + [filepath] + extra_args
-    result = subprocess.run(full_cmd, check=False)
+    result = subprocess.run(full_cmd, check=False)  # nosec B603 # external tool launched via argv
     return result.returncode

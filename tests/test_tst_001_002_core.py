@@ -42,54 +42,54 @@ def test_main_without_args_returns_zero_and_prints_help(
     result = core.main()
     captured = capsys.readouterr()
 
-    assert result == 0
-    assert observed["detected"] == 1
-    assert "Usage: shellscripts" in captured.out
-    assert "Edit/View Commands" in captured.out
-    assert "PDF Commands" in captured.out
-    assert "AI Commands" in captured.out
-    assert "Develop Commands" in captured.out
-    assert "Image Commands" in captured.out
-    assert "Video Commands" in captured.out
-    assert "OS Commands" in captured.out
-    assert (
+    assert result == 0  # nosec B101 # pytest assertion
+    assert observed["detected"] == 1  # nosec B101 # pytest assertion
+    assert "Usage: shellscripts" in captured.out  # nosec B101 # pytest assertion
+    assert "Edit/View Commands" in captured.out  # nosec B101 # pytest assertion
+    assert "PDF Commands" in captured.out  # nosec B101 # pytest assertion
+    assert "AI Commands" in captured.out  # nosec B101 # pytest assertion
+    assert "Develop Commands" in captured.out  # nosec B101 # pytest assertion
+    assert "Image Commands" in captured.out  # nosec B101 # pytest assertion
+    assert "Video Commands" in captured.out  # nosec B101 # pytest assertion
+    assert "OS Commands" in captured.out  # nosec B101 # pytest assertion
+    assert (  # nosec B101 # pytest assertion
         "  claude           - Launch Claude CLI with skip-permissions in the project context."
         in captured.out
     )
-    assert (
+    assert (  # nosec B101 # pytest assertion
         "  codex            - Launch OpenAI Codex CLI in the project context."
         in captured.out
     )
-    assert (
+    assert (  # nosec B101 # pytest assertion
         "  copilot          - Launch GitHub Copilot CLI in the project context."
         in captured.out
     )
-    assert (
+    assert (  # nosec B101 # pytest assertion
         "  opencode         - Launch OpenCode CLI in the project context."
         in captured.out
     )
-    assert captured.out.index("Edit/View Commands") < captured.out.index("PDF Commands")
-    assert captured.out.index("PDF Commands") < captured.out.index("AI Commands")
-    assert captured.out.index("AI Commands") < captured.out.index("Develop Commands")
-    assert captured.out.index("Develop Commands") < captured.out.index("Image Commands")
-    assert captured.out.index("Image Commands") < captured.out.index("Video Commands")
-    assert captured.out.index("Video Commands") < captured.out.index("OS Commands")
-    assert "Trusted-Publisher Bootstrap Commands" in captured.out
-    assert (
+    assert captured.out.index("Edit/View Commands") < captured.out.index("PDF Commands")  # nosec B101 # pytest assertion
+    assert captured.out.index("PDF Commands") < captured.out.index("AI Commands")  # nosec B101 # pytest assertion
+    assert captured.out.index("AI Commands") < captured.out.index("Develop Commands")  # nosec B101 # pytest assertion
+    assert captured.out.index("Develop Commands") < captured.out.index("Image Commands")  # nosec B101 # pytest assertion
+    assert captured.out.index("Image Commands") < captured.out.index("Video Commands")  # nosec B101 # pytest assertion
+    assert captured.out.index("Video Commands") < captured.out.index("OS Commands")  # nosec B101 # pytest assertion
+    assert "Trusted-Publisher Bootstrap Commands" in captured.out  # nosec B101 # pytest assertion
+    assert (  # nosec B101 # pytest assertion
         "  cargo-bootstrap-trust - Bootstrap a new crates.io crate"
         " and register its GitHub trusted publisher."
         in captured.out
     )
-    assert (
+    assert (  # nosec B101 # pytest assertion
         "  npm-bootstrap-trust   - Bootstrap a new npm package"
         " and register its GitHub trusted publisher."
         in captured.out
     )
-    assert (
+    assert (  # nosec B101 # pytest assertion
         captured.out.index("Develop Commands")
         < captured.out.index("Trusted-Publisher Bootstrap Commands")
     )
-    assert (
+    assert (  # nosec B101 # pytest assertion
         captured.out.index("Trusted-Publisher Bootstrap Commands")
         < captured.out.index("Image Commands")
     )
@@ -98,8 +98,8 @@ def test_main_without_args_returns_zero_and_prints_help(
             "Trusted-Publisher Bootstrap Commands"
         )
     ]
-    assert "cargo-bootstrap-trust" not in develop_section
-    assert "npm-bootstrap-trust" not in develop_section
+    assert "cargo-bootstrap-trust" not in develop_section  # nosec B101 # pytest assertion
+    assert "npm-bootstrap-trust" not in develop_section  # nosec B101 # pytest assertion
 
 
 def test_main_unknown_command_returns_one_and_prints_error_and_help(
@@ -122,9 +122,9 @@ def test_main_unknown_command_returns_one_and_prints_error_and_help(
     result = core.main()
     captured = capsys.readouterr()
 
-    assert result == 1
-    assert "Unknown command: unknown-cmd" in captured.err
-    assert "Usage: shellscripts" in captured.out
+    assert result == 1  # nosec B101 # pytest assertion
+    assert "Unknown command: unknown-cmd" in captured.err  # nosec B101 # pytest assertion
+    assert "Usage: shellscripts" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_do_upgrade_linux_runs_expected_uv_command(monkeypatch):
@@ -168,10 +168,10 @@ def test_do_upgrade_linux_runs_expected_uv_command(monkeypatch):
 
     result = core.do_upgrade()
 
-    assert result == 17
-    assert observed["shell"] is True
-    assert observed["command"] == "custom-upgrade"
-    assert observed["checked"] == "custom-upgrade"
+    assert result == 17  # nosec B101 # pytest assertion
+    assert observed["shell"] is True  # nosec B101 # pytest assertion
+    assert observed["command"] == "custom-upgrade"  # nosec B101 # pytest assertion
+    assert observed["checked"] == "custom-upgrade"  # nosec B101 # pytest assertion
 
 
 def test_do_uninstall_linux_runs_expected_uv_command(monkeypatch):
@@ -215,10 +215,10 @@ def test_do_uninstall_linux_runs_expected_uv_command(monkeypatch):
 
     result = core.do_uninstall()
 
-    assert result == 9
-    assert observed["shell"] is True
-    assert observed["command"] == "custom-uninstall"
-    assert observed["checked"] == "custom-uninstall"
+    assert result == 9  # nosec B101 # pytest assertion
+    assert observed["shell"] is True  # nosec B101 # pytest assertion
+    assert observed["command"] == "custom-uninstall"  # nosec B101 # pytest assertion
+    assert observed["checked"] == "custom-uninstall"  # nosec B101 # pytest assertion
 
 
 def test_main_loads_runtime_config_before_dispatch(monkeypatch):
@@ -243,8 +243,8 @@ def test_main_loads_runtime_config_before_dispatch(monkeypatch):
 
     result = core.main()
 
-    assert result == 0
-    assert observed["loaded"] == 1
+    assert result == 0  # nosec B101 # pytest assertion
+    assert observed["loaded"] == 1  # nosec B101 # pytest assertion
 
 
 def test_main_write_config_returns_zero_and_calls_writer(monkeypatch, capsys):
@@ -268,7 +268,7 @@ def test_main_write_config_returns_zero_and_calls_writer(monkeypatch, capsys):
         """
 
         observed["called"] = True
-        return Path("/tmp/config.json")
+        return Path("/tmp/config.json")  # nosec B108 # placeholder path, never written
 
     monkeypatch.setattr(core, "check_for_updates", lambda _version: None)
     monkeypatch.setattr(core, "load_runtime_config", dict)
@@ -280,6 +280,6 @@ def test_main_write_config_returns_zero_and_calls_writer(monkeypatch, capsys):
     result = core.main()
     output = capsys.readouterr().out
 
-    assert result == 0
-    assert observed["called"] is True
-    assert "/tmp/config.json" in output
+    assert result == 0  # nosec B101 # pytest assertion
+    assert observed["called"] is True  # nosec B101 # pytest assertion
+    assert "/tmp/config.json" in output  # nosec B101, B108 # pytest assertion; placeholder path, never written

@@ -70,13 +70,13 @@ def test_render_box_table_rounded_corner_glyphs() -> None:
 
     lines = _render_sample_table()
 
-    assert lines[0][0] == "╭"
-    assert lines[0][-1] == "╮"
-    assert lines[-1][0] == "╰"
-    assert lines[-1][-1] == "╯"
+    assert lines[0][0] == "╭"  # nosec B101 # pytest assertion
+    assert lines[0][-1] == "╮"  # nosec B101 # pytest assertion
+    assert lines[-1][0] == "╰"  # nosec B101 # pytest assertion
+    assert lines[-1][-1] == "╯"  # nosec B101 # pytest assertion
     rendered = "\n".join(lines)
-    assert all(corner in rendered for corner in _ROUNDED_CORNERS)
-    assert not any(glyph in rendered for glyph in _FORBIDDEN_RENDERER_GLYPHS)
+    assert all(corner in rendered for corner in _ROUNDED_CORNERS)  # nosec B101 # pytest assertion
+    assert not any(glyph in rendered for glyph in _FORBIDDEN_RENDERER_GLYPHS)  # nosec B101 # pytest assertion
 
 
 def test_render_box_table_double_line_header_separator() -> None:
@@ -91,11 +91,11 @@ def test_render_box_table_double_line_header_separator() -> None:
     lines = _render_sample_table()
     separator = lines[2]
 
-    assert separator[0] == "╞"
-    assert separator[-1] == "╡"
-    assert separator.count("╪") == 1
-    assert "═" in separator
-    assert not any(glyph in separator for glyph in ("─", "├", "┼", "┤"))
+    assert separator[0] == "╞"  # nosec B101 # pytest assertion
+    assert separator[-1] == "╡"  # nosec B101 # pytest assertion
+    assert separator.count("╪") == 1  # nosec B101 # pytest assertion
+    assert "═" in separator  # nosec B101 # pytest assertion
+    assert not any(glyph in separator for glyph in ("─", "├", "┼", "┤"))  # nosec B101 # pytest assertion
 
 
 def test_render_box_table_single_line_frame_glyphs() -> None:
@@ -110,13 +110,13 @@ def test_render_box_table_single_line_frame_glyphs() -> None:
     lines = _render_sample_table()
     top, bottom = lines[0], lines[-1]
 
-    assert "┬" in top
-    assert "┴" in bottom
-    assert top.count("─") > 0
-    assert bottom.count("─") > 0
+    assert "┬" in top  # nosec B101 # pytest assertion
+    assert "┴" in bottom  # nosec B101 # pytest assertion
+    assert top.count("─") > 0  # nosec B101 # pytest assertion
+    assert bottom.count("─") > 0  # nosec B101 # pytest assertion
     for row in lines[3:-1]:
-        assert row[0] == "│"
-        assert row[-1] == "│"
+        assert row[0] == "│"  # nosec B101 # pytest assertion
+        assert row[-1] == "│"  # nosec B101 # pytest assertion
 
 
 def test_render_box_table_one_junction_per_internal_column() -> None:
@@ -130,9 +130,9 @@ def test_render_box_table_one_junction_per_internal_column() -> None:
 
     lines = config_cli._render_box_table(["A", "B", "C"], [["1", "2", "3"]], "")
 
-    assert lines[0].count("┬") == 2
-    assert lines[2].count("╪") == 2
-    assert lines[-1].count("┴") == 2
+    assert lines[0].count("┬") == 2  # nosec B101 # pytest assertion
+    assert lines[2].count("╪") == 2  # nosec B101 # pytest assertion
+    assert lines[-1].count("┴") == 2  # nosec B101 # pytest assertion
 
 
 def test_render_box_table_empty_body_keeps_style() -> None:
@@ -146,12 +146,12 @@ def test_render_box_table_empty_body_keeps_style() -> None:
 
     lines = config_cli._render_box_table(["Key"], [], "")
 
-    assert lines[0][0] == "╭"
-    assert lines[0][-1] == "╮"
-    assert lines[2][0] == "╞"
-    assert lines[2][-1] == "╡"
-    assert lines[-1][0] == "╰"
-    assert lines[-1][-1] == "╯"
+    assert lines[0][0] == "╭"  # nosec B101 # pytest assertion
+    assert lines[0][-1] == "╮"  # nosec B101 # pytest assertion
+    assert lines[2][0] == "╞"  # nosec B101 # pytest assertion
+    assert lines[2][-1] == "╡"  # nosec B101 # pytest assertion
+    assert lines[-1][0] == "╰"  # nosec B101 # pytest assertion
+    assert lines[-1][-1] == "╯"  # nosec B101 # pytest assertion
 
 
 def test_do_print_tables_use_rounded_double_line_style(
@@ -178,7 +178,7 @@ def test_do_print_tables_use_rounded_double_line_style(
     return_code = config_cli.do_print()
     captured = capsys.readouterr().out
 
-    assert return_code == 0
-    assert all(glyph in captured for glyph in _ROUNDED_CORNERS)
-    assert all(glyph in captured for glyph in _DOUBLE_SEPARATOR_GLYPHS)
-    assert not any(glyph in captured for glyph in _FORBIDDEN_PRINT_GLYPHS)
+    assert return_code == 0  # nosec B101 # pytest assertion
+    assert all(glyph in captured for glyph in _ROUNDED_CORNERS)  # nosec B101 # pytest assertion
+    assert all(glyph in captured for glyph in _DOUBLE_SEPARATOR_GLYPHS)  # nosec B101 # pytest assertion
+    assert not any(glyph in captured for glyph in _FORBIDDEN_PRINT_GLYPHS)  # nosec B101 # pytest assertion

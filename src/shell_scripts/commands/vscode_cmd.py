@@ -5,7 +5,7 @@ and performs blocking subprocess invocation.
 @satisfies REQ-020, REQ-055, REQ-056, REQ-064
 """
 
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 
 from shell_scripts.utils import require_commands, require_project_root
 
@@ -34,5 +34,5 @@ def run(args):
     project_root = require_project_root()
     cmd = ["/usr/share/code/bin/code"] + args + [str(project_root)]
     require_commands(cmd[0])
-    result = subprocess.run(cmd, check=False, cwd=project_root)
+    result = subprocess.run(cmd, check=False, cwd=project_root)  # nosec B603 # external tool launched via argv
     return result.returncode

@@ -7,7 +7,7 @@ executable availability before subprocess invocation.
 
 import os
 import shutil
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 
 from shell_scripts.utils import print_error, require_commands
 
@@ -93,5 +93,5 @@ def run(args):
     ]
 
     require_commands(cmd[0])
-    result = subprocess.run(cmd, check=False)
+    result = subprocess.run(cmd, check=False)  # nosec B603 # external tool launched via argv
     return result.returncode

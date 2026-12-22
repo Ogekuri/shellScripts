@@ -2,7 +2,7 @@ import errno
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import tempfile
 
 from shell_scripts.utils import print_error, require_commands
@@ -125,15 +125,15 @@ def _apply_toc_to_file(output_file, toc_content):
         f.write(toc_content)
         info_file = f.name
     try:
-        stripped = tempfile.mktemp(suffix=".pdf")
-        with_toc = tempfile.mktemp(suffix=".pdf")
-        r1 = subprocess.run(
+        stripped = tempfile.mktemp(suffix=".pdf")  # nosec B306 # path is filled by a trusted local tool
+        with_toc = tempfile.mktemp(suffix=".pdf")  # nosec B306 # path is filled by a trusted local tool
+        r1 = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["qpdf", "--empty", "--pages", output_file, "1-z", "--", stripped],
             check=False,
             capture_output=True,
         )
         if r1.returncode == 0:
-            r2 = subprocess.run(
+            r2 = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["pdftk", stripped, "update_info", info_file, "output", with_toc],
                 check=False,
                 capture_output=True,
@@ -170,7 +170,7 @@ def run(args):
         data_file = os.path.join(tmp_dir, "data.txt")
 
         print("Preparing document (disabling Object Streams for TOC reading)...")
-        r = subprocess.run(
+        r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["qpdf", "--object-streams=disable", input_file, tmp_pdf],
             check=False,
             capture_output=True,
@@ -180,7 +180,7 @@ def run(args):
             return 1
 
         print("Extracting TOC data...")
-        subprocess.run(
+        subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["pdftk", tmp_pdf, "dump_data", "output", data_file],
             check=False,
             capture_output=True,
@@ -227,7 +227,7 @@ def run(args):
 
             print(f"-> Creating: {output_name} (Pages {start_page} - {end_page})")
 
-            r = subprocess.run(
+            r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["qpdf", input_file, "--pages", input_file,
                  f"{start_page}-{end_page}", "--", output_name], check=False,
             )

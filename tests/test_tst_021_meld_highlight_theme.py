@@ -21,7 +21,7 @@ REQ-162, REQ-163, REQ-164, REQ-165, REQ-166, REQ-167, REQ-168
 """
 
 import shutil
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405 # parses repository fixture XML
 from pathlib import Path
 
 import pytest
@@ -84,14 +84,14 @@ def test_build_xml_light_payload_matches_reference_fixture():
     @expected_output Byte-identical XML payload.
     @satisfies TST-021, REQ-159, REQ-160, REQ-165
     """
-    source_root = ET.parse(
+    source_root = ET.parse(  # nosec B314 # parses repository fixture XML
         FIXTURE_HOME / STYLES_REL / "meld-base.style-scheme.xml"
     ).getroot()
 
     payload = meld_theme.build_xml("meld-base", "Classic (Meld)")
 
-    assert payload == _expected("meld-base", "expected_light")
-    assert source_root.get("id") == "meld-base"
+    assert payload == _expected("meld-base", "expected_light")  # nosec B101 # pytest assertion
+    assert source_root.get("id") == "meld-base"  # nosec B101 # pytest assertion
 
 
 def test_build_xml_dark_payload_matches_reference_fixture():
@@ -105,11 +105,11 @@ def test_build_xml_dark_payload_matches_reference_fixture():
     @expected_output Byte-identical XML payload with inherited Meld styles.
     @satisfies TST-021, REQ-159, REQ-161, REQ-162, REQ-165
     """
-    dark_root = ET.parse(FIXTURE_HOME / STYLES_REL / "meld-dark.style-scheme.xml").getroot()
+    dark_root = ET.parse(FIXTURE_HOME / STYLES_REL / "meld-dark.style-scheme.xml").getroot()  # nosec B314 # parses repository fixture XML
 
     payload = meld_theme.build_xml("meld-base", "Classic (Meld)", dark_root)
 
-    assert payload == _expected("meld-base", "expected_dark")
+    assert payload == _expected("meld-base", "expected_dark")  # nosec B101 # pytest assertion
 
 
 def test_build_xml_missing_required_dark_style_raises_value_error():
@@ -141,10 +141,10 @@ def test_all_schemes_discovers_and_parses_fixture_schemes(tmp_path, monkeypatch)
     _patch_dirs(monkeypatch, styles)
     schemes = meld_theme.all_schemes()
 
-    assert set(schemes) == {"meld-base", "meld-dark", "sample-dark", "sample-light"} | set(EXCLUDED_SCHEMES)
-    assert schemes["meld-base"][0] == "Classic (Meld)"
-    assert schemes["sample-light"][0] == "Sample Light"
-    assert schemes["legacy-highlight"][0] == "Legacy Highlight"
+    assert set(schemes) == {"meld-base", "meld-dark", "sample-dark", "sample-light"} | set(EXCLUDED_SCHEMES)  # nosec B101 # pytest assertion
+    assert schemes["meld-base"][0] == "Classic (Meld)"  # nosec B101 # pytest assertion
+    assert schemes["sample-light"][0] == "Sample Light"  # nosec B101 # pytest assertion
+    assert schemes["legacy-highlight"][0] == "Legacy Highlight"  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize("variant,args", [
@@ -173,14 +173,14 @@ def test_run_generates_reference_fixtures_byte_identical(
 
     result = meld_theme.run(args)
 
-    assert result == 0
+    assert result == 0  # nosec B101 # pytest assertion
     for name in GENERATED_SCHEMES:
         generated = styles / f"{name}-highlight.xml"
-        assert generated.is_file()
-        assert generated.read_bytes() == _expected(name, variant)
+        assert generated.is_file()  # nosec B101 # pytest assertion
+        assert generated.read_bytes() == _expected(name, variant)  # nosec B101 # pytest assertion
     for name in EXCLUDED_SCHEMES:
-        assert not (styles / f"{name}-highlight.xml").exists()
-    assert f"Completed: {len(GENERATED_SCHEMES)} variants" in capsys.readouterr().out
+        assert not (styles / f"{name}-highlight.xml").exists()  # nosec B101 # pytest assertion
+    assert f"Completed: {len(GENERATED_SCHEMES)} variants" in capsys.readouterr().out  # nosec B101 # pytest assertion
 
 
 def test_run_only_meld_base_writes_single_dark_scheme(tmp_path, monkeypatch):
@@ -199,9 +199,9 @@ def test_run_only_meld_base_writes_single_dark_scheme(tmp_path, monkeypatch):
 
     result = meld_theme.run(["--only-meld-base", "--dark"])
 
-    assert result == 0
+    assert result == 0  # nosec B101 # pytest assertion
     inventory = sorted(path.name for path in styles.iterdir())
-    assert inventory == sorted([
+    assert inventory == sorted([  # nosec B101 # pytest assertion
         "junk.xml",
         "legacy-highlight.xml",
         "meld-base.style-scheme.xml",
@@ -211,7 +211,7 @@ def test_run_only_meld_base_writes_single_dark_scheme(tmp_path, monkeypatch):
         "sample-light.xml",
         "texthighlight-old.xml",
     ])
-    assert (styles / "meld-base-highlight.xml").read_bytes() == _expected(
+    assert (styles / "meld-base-highlight.xml").read_bytes() == _expected(  # nosec B101 # pytest assertion
         "meld-base", "expected_only_meld_base_dark"
     )
 
@@ -232,13 +232,13 @@ def test_run_is_idempotent_on_unchanged_targets(tmp_path, monkeypatch, capsys):
     styles = _stage_fixture_home(tmp_path)
     _patch_dirs(monkeypatch, styles)
 
-    assert meld_theme.run(["--light"]) == 0
-    assert meld_theme.run(["--light"]) == 0
+    assert meld_theme.run(["--light"]) == 0  # nosec B101 # pytest assertion
+    assert meld_theme.run(["--light"]) == 0  # nosec B101 # pytest assertion
 
     output = capsys.readouterr().out
-    assert "0 files written, 0 backups" in output
-    assert not list(styles.glob("*.bak-*"))
-    assert not list(styles.glob("*.tmp-*"))
+    assert "0 files written, 0 backups" in output  # nosec B101 # pytest assertion
+    assert not list(styles.glob("*.bak-*"))  # nosec B101 # pytest assertion
+    assert not list(styles.glob("*.tmp-*"))  # nosec B101 # pytest assertion
 
 
 def test_run_replaces_stale_file_with_timestamped_backup(tmp_path, monkeypatch):
@@ -258,14 +258,14 @@ def test_run_replaces_stale_file_with_timestamped_backup(tmp_path, monkeypatch):
     _patch_dirs(monkeypatch, styles)
     (styles / "meld-base-highlight.xml").write_bytes(stale_payload)
 
-    assert meld_theme.run(["--light"]) == 0
+    assert meld_theme.run(["--light"]) == 0  # nosec B101 # pytest assertion
 
-    assert (styles / "meld-base-highlight.xml").read_bytes() == _expected(
+    assert (styles / "meld-base-highlight.xml").read_bytes() == _expected(  # nosec B101 # pytest assertion
         "meld-base", "expected_light"
     )
     backups = list(styles.glob("meld-base-highlight.xml.bak-*"))
-    assert len(backups) == 1
-    assert backups[0].read_bytes() == stale_payload
+    assert len(backups) == 1  # nosec B101 # pytest assertion
+    assert backups[0].read_bytes() == stale_payload  # nosec B101 # pytest assertion
 
 
 def test_run_rejects_combined_dark_and_light_flags(tmp_path, monkeypatch, capsys):
@@ -286,8 +286,8 @@ def test_run_rejects_combined_dark_and_light_flags(tmp_path, monkeypatch, capsys
     with pytest.raises(SystemExit) as excinfo:
         meld_theme.run(["--dark", "--light"])
 
-    assert excinfo.value.code == 2
-    assert sorted(path.name for path in styles.iterdir()) == sorted([
+    assert excinfo.value.code == 2  # nosec B101 # pytest assertion
+    assert sorted(path.name for path in styles.iterdir()) == sorted([  # nosec B101 # pytest assertion
         "junk.xml",
         "legacy-highlight.xml",
         "meld-base.style-scheme.xml",
@@ -318,8 +318,8 @@ def test_run_only_meld_base_requires_meld_base_scheme(tmp_path, monkeypatch, cap
     with pytest.raises(SystemExit) as excinfo:
         meld_theme.run(["--only-meld-base", "--light"])
 
-    assert excinfo.value.code == 2
-    assert "meld-base" in capsys.readouterr().err
+    assert excinfo.value.code == 2  # nosec B101 # pytest assertion
+    assert "meld-base" in capsys.readouterr().err  # nosec B101 # pytest assertion
 
 
 def test_run_dark_requires_meld_dark_scheme(tmp_path, monkeypatch, capsys):
@@ -344,8 +344,8 @@ def test_run_dark_requires_meld_dark_scheme(tmp_path, monkeypatch, capsys):
     with pytest.raises(SystemExit) as excinfo:
         meld_theme.run(["--dark"])
 
-    assert excinfo.value.code == 2
-    assert "meld-dark" in capsys.readouterr().err
+    assert excinfo.value.code == 2  # nosec B101 # pytest assertion
+    assert "meld-dark" in capsys.readouterr().err  # nosec B101 # pytest assertion
 
 
 def test_registry_and_help_expose_meld_highlight_theme(capsys):
@@ -359,9 +359,9 @@ def test_registry_and_help_expose_meld_highlight_theme(capsys):
     """
     module = get_command("meld-highlight-theme")
 
-    assert module is meld_theme
-    assert meld_theme.DESCRIPTION
+    assert module is meld_theme  # nosec B101 # pytest assertion
+    assert meld_theme.DESCRIPTION  # nosec B101 # pytest assertion
     meld_theme.print_help("0.0.0-test")
     output = capsys.readouterr().out
     for token in ("--dark", "--light", "--only-meld-base"):
-        assert token in output
+        assert token in output  # nosec B101 # pytest assertion

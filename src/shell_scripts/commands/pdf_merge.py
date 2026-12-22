@@ -1,5 +1,5 @@
 import os
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import tempfile
 
 from shell_scripts.utils import print_error, require_commands
@@ -81,14 +81,14 @@ def run(args):
         for idx, f in enumerate(input_files):
             safe_name = f"{idx:04d}_part.pdf"
             tmp_file = os.path.join(tmp_dir, safe_name)
-            r = subprocess.run(["qpdf", "--object-streams=disable", f, tmp_file], check=False)
+            r = subprocess.run(["qpdf", "--object-streams=disable", f, tmp_file], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             if r.returncode != 0:
                 print_error(f"Error preparing file: {f}")
                 return 1
             decompressed.append(tmp_file)
 
         merged_raw = os.path.join(tmp_dir, "merged_unoptimized.pdf")
-        r = subprocess.run(["pdftk"] + decompressed + ["cat", "output", merged_raw], check=False)
+        r = subprocess.run(["pdftk"] + decompressed + ["cat", "output", merged_raw], check=False)  # nosec B603 # external tool launched via argv
         if r.returncode != 0:
             print_error("Error during merge with pdftk.")
             return 1
@@ -103,13 +103,13 @@ def run(args):
             dump_file = os.path.join(
                 tmp_dir, os.path.basename(f).replace(".pdf", ".dump.txt")
             )
-            r = subprocess.run(
+            r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 ["pdftk", f, "dump_data_utf8", "output", dump_file],
                 check=False,
                 capture_output=True,
             )
             if r.returncode != 0:
-                subprocess.run(
+                subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                     ["pdftk", f, "dump_data", "output", dump_file],
                     check=False,
                     capture_output=True,
@@ -139,7 +139,7 @@ def run(args):
 
         if os.path.getsize(bookmarks_file) > 0:
             merged_bm = os.path.join(tmp_dir, "merged_with_bookmarks.pdf")
-            r = subprocess.run(
+            r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                 [
                     "pdftk",
                     merge_input,
@@ -154,7 +154,7 @@ def run(args):
             if r.returncode == 0:
                 merge_input = merged_bm
             else:
-                r = subprocess.run(
+                r = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
                     [
                         "pdftk",
                         merge_input,
@@ -173,7 +173,7 @@ def run(args):
                     return 1
 
         print("Optimizing and compressing final file...")
-        r = subprocess.run(["qpdf", "--linearize", merge_input, output_file], check=False)
+        r = subprocess.run(["qpdf", "--linearize", merge_input, output_file], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         if r.returncode != 0:
             print_error("Error during final optimization.")
             return 1

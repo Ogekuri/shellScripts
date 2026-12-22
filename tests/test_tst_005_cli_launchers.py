@@ -63,13 +63,13 @@ def test_codex_executes_expected_command_without_auth_synchronization(
 
     result = codex.run(["--x"])
 
-    assert result == 7
-    assert observed["command"] == ["codex", "--yolo", "--x"]
-    assert observed["kwargs"] == {"check": False}
-    assert home_auth.read_text(encoding="utf-8") == "home-auth-payload"
-    assert not (project_root / ".codex" / "auth.json").exists()
-    assert dict(os.environ) == environment_before
-    assert capsys.readouterr().out == ""
+    assert result == 7  # nosec B101 # pytest assertion
+    assert observed["command"] == ["codex", "--yolo", "--x"]  # nosec B101 # pytest assertion
+    assert observed["kwargs"] == {"check": False}  # nosec B101 # pytest assertion
+    assert home_auth.read_text(encoding="utf-8") == "home-auth-payload"  # nosec B101 # pytest assertion
+    assert not (project_root / ".codex" / "auth.json").exists()  # nosec B101 # pytest assertion
+    assert dict(os.environ) == environment_before  # nosec B101 # pytest assertion
+    assert capsys.readouterr().out == ""  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize(
@@ -115,9 +115,9 @@ def test_yolo_launchers_use_resolved_executable_path(
 
     result = module.run(pass_through)
 
-    assert result == 27
-    assert observed["command"] == [resolved_exec] + expected_tail
-    assert observed["kwargs"] == {"check": False}
+    assert result == 27  # nosec B101 # pytest assertion
+    assert observed["command"] == [resolved_exec] + expected_tail  # nosec B101 # pytest assertion
+    assert observed["kwargs"] == {"check": False}  # nosec B101 # pytest assertion
 
 
 def test_vscode_appends_project_path(monkeypatch):
@@ -130,7 +130,7 @@ def test_vscode_appends_project_path(monkeypatch):
     @satisfies TST-005, REQ-020, REQ-064
     """
 
-    project_root = Path("/tmp/project-vscode")
+    project_root = Path("/tmp/project-vscode")  # nosec B108 # placeholder path, never written
     observed = {}
 
     def _fake_run(command, **kwargs):
@@ -144,13 +144,13 @@ def test_vscode_appends_project_path(monkeypatch):
 
     result = vscode_cmd.run(["--reuse-window"])
 
-    assert result == 21
-    assert observed["command"] == [
+    assert result == 21  # nosec B101 # pytest assertion
+    assert observed["command"] == [  # nosec B101 # pytest assertion
         "/usr/share/code/bin/code",
         "--reuse-window",
         str(project_root),
     ]
-    assert observed["kwargs"] == {"cwd": project_root, "check": False}
+    assert observed["kwargs"] == {"cwd": project_root, "check": False}  # nosec B101 # pytest assertion
 
 
 def test_vsinsider_appends_project_path(monkeypatch):
@@ -163,7 +163,7 @@ def test_vsinsider_appends_project_path(monkeypatch):
     @satisfies TST-005, REQ-020, REQ-064
     """
 
-    project_root = Path("/tmp/project-vsinsider")
+    project_root = Path("/tmp/project-vsinsider")  # nosec B108 # placeholder path, never written
     observed = {}
 
     def _fake_run(command, **kwargs):
@@ -177,10 +177,10 @@ def test_vsinsider_appends_project_path(monkeypatch):
 
     result = vsinsider_cmd.run(["--new-window"])
 
-    assert result == 22
-    assert observed["command"] == [
+    assert result == 22  # nosec B101 # pytest assertion
+    assert observed["command"] == [  # nosec B101 # pytest assertion
         "/usr/share/code-insiders/bin/code-insiders",
         "--new-window",
         str(project_root),
     ]
-    assert observed["kwargs"] == {"cwd": project_root, "check": False}
+    assert observed["kwargs"] == {"cwd": project_root, "check": False}  # nosec B101 # pytest assertion

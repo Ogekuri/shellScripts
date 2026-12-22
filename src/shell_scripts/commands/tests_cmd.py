@@ -6,7 +6,7 @@ before creating/reusing `.venv`, optionally installing requirements, and running
 """
 
 import os
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import sys
 
 from shell_scripts.utils import (
@@ -46,7 +46,7 @@ def run(args):
 
     if not venv_dir.is_dir():
         print_info("Creating virtual environment...")
-        subprocess.run(
+        subprocess.run(  # nosec B603 # external tool launched via argv
             [sys.executable, "-m", "venv", str(venv_dir)],
             check=True,
         )
@@ -57,7 +57,7 @@ def run(args):
         if req_file.exists():
             require_commands(pip)
             print_info("Installing python requirements...")
-            subprocess.run(
+            subprocess.run(  # nosec B603 # external tool launched via argv
                 [pip, "install", "-r", str(req_file)],
                 stdout=subprocess.DEVNULL,
                 check=True,
@@ -67,14 +67,14 @@ def run(args):
         if os.path.exists(playwright):
             require_commands(playwright)
             print_info("Installing Playwright Chromium...")
-            subprocess.run([playwright, "install", "chromium"], check=False)
+            subprocess.run([playwright, "install", "chromium"], check=False)  # nosec B603 # external tool launched via argv
 
     python = str(venv_dir / "bin" / "python3")
     require_commands(python)
     env = os.environ.copy()
     env["PYTHONPATH"] = str(project_root / "src") + ":" + env.get("PYTHONPATH", "")
 
-    result = subprocess.run(
+    result = subprocess.run(  # nosec B603 # external tool launched via argv
         [python, "-m", "pytest"] + args,
         check=False, env=env,
     )

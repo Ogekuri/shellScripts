@@ -101,20 +101,20 @@ def test_chrome_debug_spawns_detached_browser_with_expected_argv(monkeypatch, ca
     result = chrome_debug.run([])
 
     expected_dir = Path.home() / ".config" / "google-chrome"
-    assert result == 0
-    assert observed["command"] == [
+    assert result == 0  # nosec B101 # pytest assertion
+    assert observed["command"] == [  # nosec B101 # pytest assertion
         "google-chrome",
         "--remote-debugging-port=9222",
         f"--user-data-dir={expected_dir}",
     ]
-    assert observed["kwargs"]["stdin"] == chrome_debug.subprocess.DEVNULL
-    assert observed["kwargs"]["stdout"] == chrome_debug.subprocess.DEVNULL
-    assert observed["kwargs"]["stderr"] == chrome_debug.subprocess.DEVNULL
-    assert observed["kwargs"]["start_new_session"] is True
+    assert observed["kwargs"]["stdin"] == chrome_debug.subprocess.DEVNULL  # nosec B101 # pytest assertion
+    assert observed["kwargs"]["stdout"] == chrome_debug.subprocess.DEVNULL  # nosec B101 # pytest assertion
+    assert observed["kwargs"]["stderr"] == chrome_debug.subprocess.DEVNULL  # nosec B101 # pytest assertion
+    assert observed["kwargs"]["start_new_session"] is True  # nosec B101 # pytest assertion
     output = capsys.readouterr().out
-    assert "debug mode on port 9222" in output
-    assert str(expected_dir) in output
-    assert "http://127.0.0.1:9222" in output
+    assert "debug mode on port 9222" in output  # nosec B101 # pytest assertion
+    assert str(expected_dir) in output  # nosec B101 # pytest assertion
+    assert "http://127.0.0.1:9222" in output  # nosec B101 # pytest assertion
 
 
 def test_chrome_debug_fails_fast_when_executable_missing(monkeypatch):
@@ -141,8 +141,8 @@ def test_chrome_debug_fails_fast_when_executable_missing(monkeypatch):
     with pytest.raises(SystemExit) as excinfo:
         chrome_debug.run([])
 
-    assert excinfo.value.code == 1
-    assert not spawned
+    assert excinfo.value.code == 1  # nosec B101 # pytest assertion
+    assert not spawned  # nosec B101 # pytest assertion
 
 
 # ---------------------------------------------------------------------------
@@ -174,7 +174,7 @@ def test_print_box_renders_centered_seventy_glyph_frame(capsys):
         f"{net_cmd.GREEN}└{line}┘{net_cmd.RESET}",
     ])
 
-    assert capsys.readouterr().out == expected + "\n"
+    assert capsys.readouterr().out == expected + "\n"  # nosec B101 # pytest assertion
 
 
 def test_status_prints_boxed_sections_with_expected_pipeline(monkeypatch, capsys):
@@ -205,8 +205,8 @@ def test_status_prints_boxed_sections_with_expected_pipeline(monkeypatch, capsys
 
     result = net_cmd.cmd_status()
 
-    assert result == 0
-    assert recorder.argvs() == [
+    assert result == 0  # nosec B101 # pytest assertion
+    assert recorder.argvs() == [  # nosec B101 # pytest assertion
         ["nmcli", "device", "status"],
         ["nmcli", "-f", "NAME,TYPE,AUTOCONNECT,DEVICE", "connection", "show"],
         ["resolvectl", "status"],
@@ -214,8 +214,8 @@ def test_status_prints_boxed_sections_with_expected_pipeline(monkeypatch, capsys
         ["journalctl", "-b", "-u", "networking.service", "--no-pager"],
     ]
     journal_kwargs = recorder.calls[-1][1]
-    assert journal_kwargs["capture_output"] is True
-    assert journal_kwargs["text"] is True
+    assert journal_kwargs["capture_output"] is True  # nosec B101 # pytest assertion
+    assert journal_kwargs["text"] is True  # nosec B101 # pytest assertion
     output = capsys.readouterr().out
     for title in (
         "Network Device Status",
@@ -224,10 +224,10 @@ def test_status_prints_boxed_sections_with_expected_pipeline(monkeypatch, capsys
         "Routing Table (ip route)",
         "Network Service Log (journalctl)",
     ):
-        assert title in output
-    assert "journal-line-05" in output
-    assert "journal-line-19" in output
-    assert "journal-line-04" not in output
+        assert title in output  # nosec B101 # pytest assertion
+    assert "journal-line-05" in output  # nosec B101 # pytest assertion
+    assert "journal-line-19" in output  # nosec B101 # pytest assertion
+    assert "journal-line-04" not in output  # nosec B101 # pytest assertion
 
 
 def test_vlan_up_activates_connection_and_prints_addresses(monkeypatch, capsys):
@@ -259,17 +259,17 @@ def test_vlan_up_activates_connection_and_prints_addresses(monkeypatch, capsys):
 
     result = net_cmd.cmd_vlan("50", "up")
 
-    assert result == 0
-    assert recorder.argvs()[0] == ["sudo", "nmcli", "connection", "up", "vlan50"]
-    assert recorder.argvs()[1] == ["ip", "addr", "show"]
-    assert recorder.calls[1][1]["capture_output"] is True
+    assert result == 0  # nosec B101 # pytest assertion
+    assert recorder.argvs()[0] == ["sudo", "nmcli", "connection", "up", "vlan50"]  # nosec B101 # pytest assertion
+    assert recorder.argvs()[1] == ["ip", "addr", "show"]  # nosec B101 # pytest assertion
+    assert recorder.calls[1][1]["capture_output"] is True  # nosec B101 # pytest assertion
     output = capsys.readouterr().out
-    assert "Activating connection vlan50..." in output
-    assert "enp3s0.50@enp3s0" in output
-    assert "link/ether 00:11:22:33:44:55" in output
-    assert "inet 10.0.50.10/24 metric 100" in output
-    assert "valid_lft forever" not in output
-    assert "wlan0" not in output
+    assert "Activating connection vlan50..." in output  # nosec B101 # pytest assertion
+    assert "enp3s0.50@enp3s0" in output  # nosec B101 # pytest assertion
+    assert "link/ether 00:11:22:33:44:55" in output  # nosec B101 # pytest assertion
+    assert "inet 10.0.50.10/24 metric 100" in output  # nosec B101 # pytest assertion
+    assert "valid_lft forever" not in output  # nosec B101 # pytest assertion
+    assert "wlan0" not in output  # nosec B101 # pytest assertion
 
 
 def test_vlan_up_failure_propagates_return_code_without_address_report(monkeypatch, capsys):
@@ -290,8 +290,8 @@ def test_vlan_up_failure_propagates_return_code_without_address_report(monkeypat
 
     result = net_cmd.cmd_vlan("50", "up")
 
-    assert result == 7
-    assert "ip addr" not in capsys.readouterr().out
+    assert result == 7  # nosec B101 # pytest assertion
+    assert "ip addr" not in capsys.readouterr().out  # nosec B101 # pytest assertion
 
 
 def test_vlan_down_deactivates_connection_and_propagates_code(monkeypatch):
@@ -312,8 +312,8 @@ def test_vlan_down_deactivates_connection_and_propagates_code(monkeypatch):
 
     result = net_cmd.cmd_vlan("50", "down")
 
-    assert result == 4
-    assert recorder.argvs() == [["sudo", "nmcli", "connection", "down", "vlan50"]]
+    assert result == 4  # nosec B101 # pytest assertion
+    assert recorder.argvs() == [["sudo", "nmcli", "connection", "down", "vlan50"]]  # nosec B101 # pytest assertion
 
 
 @pytest.mark.parametrize("vlan_id,action", [(None, None), ("50", None), (None, "up")])
@@ -331,11 +331,11 @@ def test_vlan_missing_parameters_return_usage_error(capsys, vlan_id, action):
     """
     result = net_cmd.cmd_vlan(vlan_id, action)
 
-    assert result == 1
+    assert result == 1  # nosec B101 # pytest assertion
     captured = capsys.readouterr()
-    assert "missing parameters" in captured.err
-    assert "net vlan <id> up" in captured.out
-    assert "net vlan <id> down" in captured.out
+    assert "missing parameters" in captured.err  # nosec B101 # pytest assertion
+    assert "net vlan <id> up" in captured.out  # nosec B101 # pytest assertion
+    assert "net vlan <id> down" in captured.out  # nosec B101 # pytest assertion
 
 
 def test_vlan_invalid_action_returns_error():
@@ -347,7 +347,7 @@ def test_vlan_invalid_action_returns_error():
     @expected_output Return code `1`.
     @satisfies TST-022, REQ-173
     """
-    assert net_cmd.cmd_vlan("50", "restart") == 1
+    assert net_cmd.cmd_vlan("50", "restart") == 1  # nosec B101 # pytest assertion
 
 
 def test_run_routes_subcommands_and_rejects_unknown(monkeypatch, capsys):
@@ -374,15 +374,15 @@ def test_run_routes_subcommands_and_rejects_unknown(monkeypatch, capsys):
     monkeypatch.setattr(net_cmd, "cmd_status", _fake_status)
     monkeypatch.setattr(net_cmd, "cmd_vlan", _fake_vlan)
 
-    assert net_cmd.run(["status"]) == 0
-    assert net_cmd.run(["vlan", "50", "up"]) == 0
-    assert net_cmd.run(["vlan", "60", "down"]) == 0
-    assert net_cmd.run(["bogus"]) == 1
-    assert net_cmd.run([]) == 1
+    assert net_cmd.run(["status"]) == 0  # nosec B101 # pytest assertion
+    assert net_cmd.run(["vlan", "50", "up"]) == 0  # nosec B101 # pytest assertion
+    assert net_cmd.run(["vlan", "60", "down"]) == 0  # nosec B101 # pytest assertion
+    assert net_cmd.run(["bogus"]) == 1  # nosec B101 # pytest assertion
+    assert net_cmd.run([]) == 1  # nosec B101 # pytest assertion
 
-    assert routed == ["status", ("vlan", "50", "up"), ("vlan", "60", "down")]
+    assert routed == ["status", ("vlan", "50", "up"), ("vlan", "60", "down")]  # nosec B101 # pytest assertion
     output = capsys.readouterr().out
-    assert "Available commands:" in output
+    assert "Available commands:" in output  # nosec B101 # pytest assertion
 
 
 # ---------------------------------------------------------------------------
@@ -398,11 +398,11 @@ def test_parse_version_accepts_strict_semver_only():
     @expected_output Numeric tuples or `None`.
     @satisfies TST-022, REQ-176
     """
-    assert npm_trust._parse_version("v22.14.0\n") == (22, 14, 0)
-    assert npm_trust._parse_version("11.15.1") == (11, 15, 1)
-    assert npm_trust._parse_version("11.6.0-beta.0") is None
-    assert npm_trust._parse_version("latest") is None
-    assert npm_trust._parse_version("1.2") is None
+    assert npm_trust._parse_version("v22.14.0\n") == (22, 14, 0)  # nosec B101 # pytest assertion
+    assert npm_trust._parse_version("11.15.1") == (11, 15, 1)  # nosec B101 # pytest assertion
+    assert npm_trust._parse_version("11.6.0-beta.0") is None  # nosec B101 # pytest assertion
+    assert npm_trust._parse_version("latest") is None  # nosec B101 # pytest assertion
+    assert npm_trust._parse_version("1.2") is None  # nosec B101 # pytest assertion
 
 
 def test_validate_inputs_accepts_conservative_tokens():
@@ -444,7 +444,7 @@ def test_validate_inputs_rejects_invalid_tokens(package, repo, workflow):
     """
     with pytest.raises(SystemExit) as excinfo:
         npm_trust._validate_inputs(package, repo, workflow)
-    assert excinfo.value.code == 1
+    assert excinfo.value.code == 1  # nosec B101 # pytest assertion
 
 
 def test_require_toolchain_enforces_minimum_versions(monkeypatch):
@@ -500,9 +500,9 @@ def test_run_completes_five_phase_pipeline(tmp_path, monkeypatch, capsys):
         index_js = (Path(kwargs["cwd"]) / "index.js").read_text(encoding="utf-8")
         observed["package_json"] = package_json
         observed["index_js"] = index_js
-        assert '"version": "0.0.0"' in package_json
-        assert '"url": "git+https://github.com/owner/repo.git"' in package_json
-        assert index_js == "module.exports = {};\n"
+        assert '"version": "0.0.0"' in package_json  # nosec B101 # pytest assertion
+        assert '"url": "git+https://github.com/owner/repo.git"' in package_json  # nosec B101 # pytest assertion
+        assert index_js == "module.exports = {};\n"  # nosec B101 # pytest assertion
         return types.SimpleNamespace(returncode=0)
 
     recorder = _RunRecorder({
@@ -526,22 +526,22 @@ def test_run_completes_five_phase_pipeline(tmp_path, monkeypatch, capsys):
 
     result = npm_trust.run(["-p", "my-pkg", "-r", "owner/repo", "-f", "publish.yml"])
 
-    assert result == 0
+    assert result == 0  # nosec B101 # pytest assertion
     argvs = recorder.argvs()
-    assert ["npm", "publish", "--tag=bootstrap", "--access=public",
+    assert ["npm", "publish", "--tag=bootstrap", "--access=public",  # nosec B101 # pytest assertion
             "--registry=https://registry.npmjs.org/"] in argvs
-    assert ["npm", "trust", "github", "my-pkg", "--repo", "owner/repo",
+    assert ["npm", "trust", "github", "my-pkg", "--repo", "owner/repo",  # nosec B101 # pytest assertion
             "--file", "publish.yml", "--allow-publish",
             "--registry=https://registry.npmjs.org/"] in argvs
-    assert ["npm", "trust", "list", "my-pkg",
+    assert ["npm", "trust", "list", "my-pkg",  # nosec B101 # pytest assertion
             "--registry=https://registry.npmjs.org/"] in argvs
-    assert observed["package_json"].startswith("{\n")
+    assert observed["package_json"].startswith("{\n")  # nosec B101 # pytest assertion
     output = capsys.readouterr().out
     for marker in ("[1/5]", "[2/5]", "[3/5]", "[4/5]", "[5/5]"):
-        assert marker in output
-    assert "npm account: octocat" in output
-    assert "within 2 days" in output
-    assert not (temp_root / "npm-bootstrap.abc123").exists()
+        assert marker in output  # nosec B101 # pytest assertion
+    assert "npm account: octocat" in output  # nosec B101 # pytest assertion
+    assert "within 2 days" in output  # nosec B101 # pytest assertion
+    assert not (temp_root / "npm-bootstrap.abc123").exists()  # nosec B101 # pytest assertion
 
 
 def test_run_removes_temp_directory_on_failure_paths(tmp_path, monkeypatch):
@@ -580,9 +580,9 @@ def test_run_removes_temp_directory_on_failure_paths(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as excinfo:
         npm_trust.run(["-p", "my-pkg", "-r", "owner/repo", "-f", "publish.yml"])
 
-    assert excinfo.value.code == 1
-    assert not (temp_root / "npm-bootstrap.xyz789").exists()
-    assert all(argv[0:2] != ["npm", "publish"] for argv in recorder.argvs())
+    assert excinfo.value.code == 1  # nosec B101 # pytest assertion
+    assert not (temp_root / "npm-bootstrap.xyz789").exists()  # nosec B101 # pytest assertion
+    assert all(argv[0:2] != ["npm", "publish"] for argv in recorder.argvs())  # nosec B101 # pytest assertion
 
 
 def test_run_aborts_when_availability_check_is_unreliable(tmp_path, monkeypatch):
@@ -612,7 +612,7 @@ def test_run_aborts_when_availability_check_is_unreliable(tmp_path, monkeypatch)
     with pytest.raises(SystemExit) as excinfo:
         npm_trust.run(["-p", "my-pkg", "-r", "owner/repo", "-f", "publish.yml"])
 
-    assert excinfo.value.code == 1
+    assert excinfo.value.code == 1  # nosec B101 # pytest assertion
 
 
 def test_run_aborts_when_authentication_fails(tmp_path, monkeypatch):
@@ -644,8 +644,8 @@ def test_run_aborts_when_authentication_fails(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as excinfo:
         npm_trust.run(["-p", "my-pkg", "-r", "owner/repo", "-f", "publish.yml"])
 
-    assert excinfo.value.code == 1
-    assert not mkdtemp_calls
+    assert excinfo.value.code == 1  # nosec B101 # pytest assertion
+    assert not mkdtemp_calls  # nosec B101 # pytest assertion
 
 
 def test_run_aborts_when_publish_fails(tmp_path, monkeypatch):
@@ -674,9 +674,9 @@ def test_run_aborts_when_publish_fails(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as excinfo:
         npm_trust.run(["-p", "my-pkg", "-r", "owner/repo", "-f", "publish.yml"])
 
-    assert excinfo.value.code == 1
-    assert all(argv[0:3] != ["npm", "trust", "github"] for argv in recorder.argvs())
-    assert not temp_dir.exists()
+    assert excinfo.value.code == 1  # nosec B101 # pytest assertion
+    assert all(argv[0:3] != ["npm", "trust", "github"] for argv in recorder.argvs())  # nosec B101 # pytest assertion
+    assert not temp_dir.exists()  # nosec B101 # pytest assertion
 
 
 def test_run_aborts_when_trust_creation_fails(tmp_path, monkeypatch):
@@ -706,8 +706,8 @@ def test_run_aborts_when_trust_creation_fails(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as excinfo:
         npm_trust.run(["-p", "my-pkg", "-r", "owner/repo", "-f", "publish.yml"])
 
-    assert excinfo.value.code == 1
-    assert all(argv[0:3] != ["npm", "trust", "list"] for argv in recorder.argvs())
+    assert excinfo.value.code == 1  # nosec B101 # pytest assertion
+    assert all(argv[0:3] != ["npm", "trust", "list"] for argv in recorder.argvs())  # nosec B101 # pytest assertion
 
 
 def test_run_rejects_unknown_arguments_with_legacy_exit_code(capsys):
@@ -723,7 +723,7 @@ def test_run_rejects_unknown_arguments_with_legacy_exit_code(capsys):
     with pytest.raises(SystemExit) as excinfo:
         npm_trust.run(["-p", "pkg", "-r", "owner/repo", "-f", "publish.yml", "extra"])
 
-    assert excinfo.value.code == 1
+    assert excinfo.value.code == 1  # nosec B101 # pytest assertion
 
 
 def test_registry_exposes_all_ported_commands():
@@ -740,8 +740,8 @@ def test_registry_exposes_all_ported_commands():
         ("net", _lazy_import("shell_scripts.commands.net_cmd")),
         ("npm-bootstrap-trust", _lazy_import("shell_scripts.commands.npm_bootstrap_trust")),
     ):
-        assert get_command(token) is module
-        assert module.DESCRIPTION
+        assert get_command(token) is module  # nosec B101 # pytest assertion
+        assert module.DESCRIPTION  # nosec B101 # pytest assertion
 
 
 def _make_temp_dir(tmp_path):

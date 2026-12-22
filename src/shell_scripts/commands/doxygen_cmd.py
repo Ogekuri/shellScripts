@@ -1,8 +1,8 @@
 import os
 import shutil
-import subprocess
+import subprocess  # nosec B404 # intentional subprocess delegation
 import tempfile
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405 # parses local trusted XML
 from pathlib import Path
 
 from shell_scripts.utils import print_error, require_commands, require_project_root
@@ -24,7 +24,7 @@ def print_help(version):
 def _supports_generate_markdown():
     require_commands("doxygen")
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             ["doxygen", "-x"],
             check=False,
             capture_output=True,
@@ -79,7 +79,7 @@ def _generate_markdown_fallback(xml_dir, markdown_dir):
     if not index_xml.exists():
         return
 
-    root = ET.parse(str(index_xml)).getroot()
+    root = ET.parse(str(index_xml)).getroot()  # nosec B314 # parses local trusted XML
     entries = []
     for compound in root.findall("compound"):
         name = (compound.findtext("name") or "").strip()
@@ -126,7 +126,7 @@ def run(args):
         doxyfile = f.name
     try:
         _write_doxyfile(doxyfile, project_root, src_dir, doxygen_dir, has_md)
-        result = subprocess.run(["doxygen", doxyfile], check=False)
+        result = subprocess.run(["doxygen", doxyfile], check=False)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
         if result.returncode != 0:
             print_error("Doxygen generation failed.")
             return 1
@@ -142,7 +142,7 @@ def run(args):
 
         if command_exists("make") and command_exists("pdflatex"):
             require_commands("make", "pdflatex")
-            subprocess.run(["make", "-C", str(latex_dir)], check=False, stdout=subprocess.DEVNULL)
+            subprocess.run(["make", "-C", str(latex_dir)], check=False, stdout=subprocess.DEVNULL)  # nosec B603, B607 # external tool launched via argv; external tool resolved on PATH
             refman = latex_dir / "refman.pdf"
             if refman.exists():
                 shutil.copy2(str(refman), str(pdf_dir / "refman.pdf"))
