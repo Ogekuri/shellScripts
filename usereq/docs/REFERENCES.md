@@ -1856,24 +1856,29 @@ from shell_scripts.utils import print_error, require_commands
 
 ---
 
-# shellinit.py | Python | 94L | 4 symbols | 5 imports | 10 comments
+# shellinit.py | Python | 169L | 6 symbols | 10 imports | 14 comments
 > Path: `src/shell_scripts/commands/shellinit.py`
 
 ## Imports
 ```
+import os
+import re
+import stat
+from contextlib import ExitStack
 from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from shell_scripts import __version__
 from shell_scripts.utils import print_error, print_success
+from shell_scripts.version_check import _compare_versions
 ```
 
 ## Definitions
 
-- var `DESCRIPTION = "Install bundled shell dotfiles in your home directory."` (L18)
+- var `DESCRIPTION = "Install or update bundled shell dotfiles in your home directory."` (L23)
 - @brief Command description displayed in global CLI help.
 - @satisfies PRJ-011
-### fn `def print_help(version: str) -> None` (L36-48)
+### fn `def print_help(version: str) -> None` (L45-60)
 - @brief Package resource names and their corresponding home directory names.
 - @brief Display command usage, destination names, and overwrite behavior.
 - @param version {str} CLI version displayed in the usage line.
@@ -1881,25 +1886,38 @@ from shell_scripts.utils import print_error, print_success
 - @satisfies DES-079, REQ-205
 - @satisfies PRJ-011, REQ-208
 
-### fn `def _install_dotfiles(home: Path) -> None` `priv` (L51-68)
-- @brief Stage the complete bundle before replacing any home entries.
-- @param home {Path} Home directory containing the destination entries.
-- @throws {OSError} When resources cannot be read or entries cannot be replaced.
-- @satisfies DES-078, REQ-205, REQ-206
+### fn `def _read_version(header: bytes, origin: str) -> str` `priv` (L63-74)
+- @brief Parse a first-line release comment or return the migration label.
+- @throws {ValueError} When an explicit version comment is malformed.
+- @satisfies DES-080, REQ-205, REQ-207, REQ-209, REQ-210
 
-### fn `def run(args: list[str]) -> int` (L71-94)
-- @brief Install the bundle on an argumentless invocation or show help.
+### fn `def _local_version(destination: Path) -> str` `priv` (L77-99)
+- @brief Inspect a local version without following a symbolic link.
+- @satisfies REQ-205, REQ-206, REQ-207, REQ-210
+
+### fn `def _install_dotfiles(home: Path) -> int` `priv` (L102-143)
+- @brief Validate the bundle, stage updates, and report completed operations.
+- @param home {Path} Home directory containing the destination entries.
+- @return {int} Number of destination entries installed.
+- @throws {OSError} When files cannot be read or installed.
+- @throws {ValueError} When a version marker is invalid or disagrees with the release.
+- @satisfies DES-078, DES-080, REQ-205, REQ-206, REQ-207, REQ-209, REQ-210
+
+### fn `def run(args: list[str]) -> int` (L146-169)
+- @brief Install selected dotfiles on an argumentless invocation or show help.
 - @param args {list[str]} Optional command help flag.
 - @return {int} Zero for successful installation or help, one for an error.
-- @satisfies PRJ-011, REQ-205, REQ-207, REQ-208
+- @satisfies PRJ-011, REQ-205, REQ-207, REQ-208, REQ-210
 
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
 |---|---|---|---|---|
-|`DESCRIPTION`|var|pub|18||
-|`print_help`|fn|pub|36-48|def print_help(version: str) -> None|
-|`_install_dotfiles`|fn|priv|51-68|def _install_dotfiles(home: Path) -> None|
-|`run`|fn|pub|71-94|def run(args: list[str]) -> int|
+|`DESCRIPTION`|var|pub|23||
+|`print_help`|fn|pub|45-60|def print_help(version: str) -> None|
+|`_read_version`|fn|priv|63-74|def _read_version(header: bytes, origin: str) -> str|
+|`_local_version`|fn|priv|77-99|def _local_version(destination: Path) -> str|
+|`_install_dotfiles`|fn|priv|102-143|def _install_dotfiles(home: Path) -> int|
+|`run`|fn|pub|146-169|def run(args: list[str]) -> int|
 
 
 ---
@@ -3382,15 +3400,16 @@ version tokens start at the same output column.
 | **DES-071** | `src/shell_scripts/config_cli.py:_render_box_table (L659)` |
 | **DES-072** | `src/shell_scripts/config_cli.py:_render_box_table (L659)` |
 | **DES-073** | `src/shell_scripts/config_cli.py:_render_box_table (L659)` |
-| **DES-078** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L51)` |
+| **DES-078** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L102)` |
 | **DES-079** | `src/shell_scripts/commands/shellinit.py (file)` |
+| **DES-080** | `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_read_version (L63)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L102)` |
 | **PRJ-001** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L54)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
 | **PRJ-002** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L70)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:print_help (L603)`, `src/shell_scripts/commands/chrome_debug.py:print_help (L33)`, `src/shell_scripts/commands/meld_highlight_theme.py:print_help (L286)`, `src/shell_scripts/commands/net_cmd.py:print_help (L232)`, `src/shell_scripts/commands/npm_bootstrap_trust.py:print_help (L255)`, `src/shell_scripts/commands/video2h264.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h265.py:DESCRIPTION (L21)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L139)` |
 | **PRJ-003** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/diff_cmd.py (file)`, `src/shell_scripts/commands/edit_cmd.py (file)`, `src/shell_scripts/commands/view_cmd.py (file)`, `src/shell_scripts/core.py (file)` |
 | **PRJ-004** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_parse_version (L161)`, `src/shell_scripts/version_check.py:_compare_versions (L175)`, `src/shell_scripts/version_check.py:fetch_pypi_latest_version (L218)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
 | **PRJ-008** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/chrome_debug.py (file)`, `src/shell_scripts/commands/meld_highlight_theme.py (file)`, `src/shell_scripts/commands/net_cmd.py (file)`, `src/shell_scripts/commands/npm_bootstrap_trust.py (file)` |
 | **PRJ-009** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py (file)` |
-| **PRJ-011** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:DESCRIPTION (L18)`, `src/shell_scripts/commands/shellinit.py:print_help (L36)`, `src/shell_scripts/commands/shellinit.py:run (L71)`, `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)` |
+| **PRJ-011** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:DESCRIPTION (L23)`, `src/shell_scripts/commands/shellinit.py:print_help (L45)`, `src/shell_scripts/commands/shellinit.py:run (L146)`, `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)` |
 | **REQ-001** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L139)`, `src/shell_scripts/core.py:main (L305)` |
 | **REQ-002** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L139)`, `src/shell_scripts/core.py:main (L305)` |
 | **REQ-003** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_is_forced_version_check (L86)`, `src/shell_scripts/version_check.py:_should_check (L139)`, `src/shell_scripts/version_check.py:print_remote_latest_versions (L287)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
@@ -3523,7 +3542,9 @@ version tokens start at the same output column.
 | **REQ-195** | `src/shell_scripts/commands/cargo_bootstrap_trust.py:_register_trusted_publisher (L555)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:run (L624)` |
 | **REQ-196** | `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L139)` |
 | **REQ-197** | `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L139)` |
-| **REQ-205** | `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L51)`, `src/shell_scripts/commands/shellinit.py:run (L71)` |
-| **REQ-206** | `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L51)` |
-| **REQ-207** | `src/shell_scripts/commands/shellinit.py:run (L71)` |
-| **REQ-208** | `src/shell_scripts/commands/shellinit.py:print_help (L36)`, `src/shell_scripts/commands/shellinit.py:run (L71)` |
+| **REQ-205** | `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_read_version (L63)`, `src/shell_scripts/commands/shellinit.py:_local_version (L77)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L102)`, `src/shell_scripts/commands/shellinit.py:run (L146)` |
+| **REQ-206** | `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_local_version (L77)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L102)` |
+| **REQ-207** | `src/shell_scripts/commands/shellinit.py:_read_version (L63)`, `src/shell_scripts/commands/shellinit.py:_local_version (L77)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L102)`, `src/shell_scripts/commands/shellinit.py:run (L146)` |
+| **REQ-208** | `src/shell_scripts/commands/shellinit.py:print_help (L45)`, `src/shell_scripts/commands/shellinit.py:run (L146)` |
+| **REQ-209** | `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_read_version (L63)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L102)` |
+| **REQ-210** | `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_read_version (L63)`, `src/shell_scripts/commands/shellinit.py:_local_version (L77)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L102)`, `src/shell_scripts/commands/shellinit.py:run (L146)` |

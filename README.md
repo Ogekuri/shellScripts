@@ -266,9 +266,11 @@ s --info dispatch
 | `meld-highlight-theme` | Create `<id>-highlight` Meld/GtkSourceView color schemes with red inline highlighting. |
 | `chrome-debug` | Launch Google Chrome detached with remote debugging on port 9222. |
 | `net` | Print network status (`status`) and activate/deactivate VLANs (`vlan <id> up\|down`). |
-| `shellinit` | Install nine bundled shell dotfiles in `$HOME`, overwriting existing entries with those names. |
+| `shellinit` | Install or update nine bundled shell dotfiles in `$HOME` and report each file's previous and final version. |
 | `npm-bootstrap-trust` | Publish a 0.0.0 placeholder with dist-tag `bootstrap` and register the GitHub Trusted Publisher. |
 | `cargo-bootstrap-trust` | Bootstrap a 0.0.0 placeholder crates.io crate and register the GitHub Trusted Publisher. |
+
+Run `s shellinit` to install missing dotfiles and replace older or unversioned ones with the bundled copies. It keeps files with the same or a newer version and reports the before and after version for each file. Symbolic links are treated as unversioned and replaced with regular files.
 
 ## Selected Usage Examples
 
@@ -360,6 +362,8 @@ Run the full pre-release verification before an official release:
 - Builds inside a `mktemp -d` directory outside the working tree through `BUILD_DIST_DIR` and never reads, verifies, cleans, or modifies `dist/` entries.
 - Removes generated artifacts and the temporary build directory on success, failure, and signal termination, then compares the repository state with the pre-run baseline.
 - Stops at the first failed mandatory check with exit code `1` and prints `PASS`/`FAIL`/`SKIP` evidence plus a final summary.
+
+The `ver_rules` entry in `.galias.conf` updates the release version comment in every bundled shell dotfile before the release build.
 
 Publishing: pushing a `vX.Y.Z` tag triggers `.github/workflows/release-pypi.yml`, which publishes the `dist/` archives present in the tagged commit to the GitHub Release and, only for tags reachable from `master`, to PyPI through OIDC Trusted Publishing. The workflow never builds distributions.
 

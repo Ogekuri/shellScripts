@@ -1,21 +1,26 @@
-"""@brief Install the bundled configuration files for the local shell.
+"""@brief Install or update the bundled configuration files for the local shell.
 
-@details Stage the complete bundle in a temporary directory in the current
-home, then replace each destination with a regular file on the same filesystem.
-@satisfies PRJ-011, DES-078, DES-079, REQ-205, REQ-206
+@details Compare local and bundled versions before staging updates in the home
+directory, then atomically replace selected entries on the same filesystem.
+@satisfies PRJ-011, DES-078, DES-079, DES-080, REQ-205, REQ-206, REQ-209, REQ-210
 """
 
+import os
+import re
+import stat
+from contextlib import ExitStack
 from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from shell_scripts import __version__
 from shell_scripts.utils import print_error, print_success
+from shell_scripts.version_check import _compare_versions
 
 ## @var DESCRIPTION
 #  @brief Command description displayed in global CLI help.
 #  @satisfies PRJ-011
-DESCRIPTION = "Install bundled shell dotfiles in your home directory."
+DESCRIPTION = "Install or update bundled shell dotfiles in your home directory."
 
 ## @var _DOTFILES
 #  @brief Package resource names and their corresponding home directory names.
@@ -32,6 +37,10 @@ _DOTFILES = (
     ".selected_editor",
 )
 
+_VERSION_PREFIX = b"# shellScripts VERSION:"
+_VERSION_HEADER = re.compile(_VERSION_PREFIX + rb" ([0-9]+\.[0-9]+\.[0-9]+)")
+_HEADER_LIMIT = 256
+
 
 def print_help(version: str) -> None:
     """@brief Display command usage, destination names, and overwrite behavior.
@@ -42,38 +51,104 @@ def print_help(version: str) -> None:
     """
     print(f"Usage: shellscripts shellinit ({version})")
     print()
-    print("Install these bundled files in your home directory:")
+    print("Install or update these bundled files in your home directory:")
     print("  " + ", ".join(_DOTFILES))
-    print("Existing entries with those names are overwritten, including symbolic links.")
+    print("Missing files are installed. Older and unversioned entries are overwritten.")
+    print("Symbolic links are treated as unversioned and replaced with regular files.")
+    print("Files at the bundled version or a newer version are kept.")
+    print("Each result shows the previous and final version.")
     print("Use -h or --help to display this help.")
 
 
-def _install_dotfiles(home: Path) -> None:
-    """@brief Stage the complete bundle before replacing any home entries.
+def _read_version(header: bytes, origin: str) -> str:
+    """@brief Parse a first-line release comment or return the migration label.
+
+    @throws {ValueError} When an explicit version comment is malformed.
+    @satisfies DES-080, REQ-205, REQ-207, REQ-209, REQ-210
+    """
+    if not header.startswith(_VERSION_PREFIX):
+        return "unknown"
+    match = _VERSION_HEADER.fullmatch(header.removesuffix(b"\n").removesuffix(b"\r"))
+    if match is None or len(header) >= _HEADER_LIMIT:
+        raise ValueError(f"Malformed version marker in {origin}.")
+    return match[1].decode("ascii")
+
+
+def _local_version(destination: Path) -> str:
+    """@brief Inspect a local version without following a symbolic link.
+
+    @satisfies REQ-205, REQ-206, REQ-207, REQ-210
+    """
+    try:
+        mode = destination.lstat().st_mode
+    except FileNotFoundError:
+        return "missing"
+    if stat.S_ISLNK(mode):
+        return "unknown"
+    if stat.S_ISDIR(mode):
+        raise IsADirectoryError(f"Destination is a directory: {destination}")
+    if not stat.S_ISREG(mode):
+        raise OSError(f"Destination is not a regular file: {destination}")
+
+    # The entry may have changed since lstat. Do not follow replacement links or
+    # block opening a FIFO, and check the file type again on the open descriptor.
+    descriptor = os.open(destination, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(descriptor, "rb") as current:
+        if not stat.S_ISREG(os.fstat(current.fileno()).st_mode):
+            raise OSError(f"Destination is not a regular file: {destination}")
+        return _read_version(current.readline(_HEADER_LIMIT), str(destination))
+
+
+def _install_dotfiles(home: Path) -> int:
+    """@brief Validate the bundle, stage updates, and report completed operations.
 
     @param home {Path} Home directory containing the destination entries.
-    @throws {OSError} When resources cannot be read or entries cannot be replaced.
-    @satisfies DES-078, REQ-205, REQ-206
+    @return {int} Number of destination entries installed.
+    @throws {OSError} When files cannot be read or installed.
+    @throws {ValueError} When a version marker is invalid or disagrees with the release.
+    @satisfies DES-078, DES-080, REQ-205, REQ-206, REQ-207, REQ-209, REQ-210
     """
     bundle = files("shell_scripts").joinpath("shell_init")
-    with TemporaryDirectory(prefix=".shellinit-", dir=home) as staging_path:
-        staging = Path(staging_path)
-        for filename in _DOTFILES:
-            destination = home / filename
-            if not destination.is_symlink() and destination.is_dir():
-                raise IsADirectoryError(f"Destination is a directory: {destination}")
-            (staging / filename).write_bytes(bundle.joinpath(filename).read_bytes())
+    versions: dict[str, str] = {}
+    updates: dict[str, bytes] = {}
+    for filename in _DOTFILES:
+        payload = bundle.joinpath(filename).read_bytes()
+        header = payload[:_HEADER_LIMIT].partition(b"\n")[0]
+        if _read_version(header, f"bundled {filename}") != __version__:
+            raise ValueError(f"Bundled {filename} must declare version {__version__}.")
 
-        for filename in _DOTFILES:
-            (staging / filename).replace(home / filename)
+        previous = _local_version(home / filename)
+        versions[filename] = previous
+        if previous in ("missing", "unknown") or _compare_versions(previous, __version__):
+            updates[filename] = payload
+
+    with ExitStack() as cleanup:
+        staging = None
+        if updates:
+            staging = Path(cleanup.enter_context(TemporaryDirectory(prefix=".shellinit-", dir=home)))
+            for filename, payload in updates.items():
+                (staging / filename).write_bytes(payload)
+
+        for filename, previous in versions.items():
+            if staging is not None and filename in updates:
+                try:
+                    (staging / filename).replace(home / filename)
+                except OSError as error:
+                    raise OSError(f"Could not replace {filename}: {error}") from error
+                outcome = "installed" if previous == "missing" else "updated"
+                print(f"{filename}: {previous} -> {__version__} ({outcome})")
+            else:
+                print(f"{filename}: {previous} -> {previous} (skipped)")
+
+    return len(updates)
 
 
 def run(args: list[str]) -> int:
-    """@brief Install the bundle on an argumentless invocation or show help.
+    """@brief Install selected dotfiles on an argumentless invocation or show help.
 
     @param args {list[str]} Optional command help flag.
     @return {int} Zero for successful installation or help, one for an error.
-    @satisfies PRJ-011, REQ-205, REQ-207, REQ-208
+    @satisfies PRJ-011, REQ-205, REQ-207, REQ-208, REQ-210
     """
     if args in (["-h"], ["--help"]):
         print_help(__version__)
@@ -85,10 +160,10 @@ def run(args: list[str]) -> int:
 
     try:
         home = Path.home()
-        _install_dotfiles(home)
-    except (OSError, RuntimeError) as error:
+        installed_count = _install_dotfiles(home)
+    except (OSError, RuntimeError, ValueError) as error:
         print_error(f"Could not initialize shell configuration: {error}")
         return 1
 
-    print_success(f"Installed {len(_DOTFILES)} shell configuration files in {home}.")
+    print_success(f"Installed {installed_count} shell configuration files in {home}.")
     return 0

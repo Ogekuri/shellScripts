@@ -1,3 +1,4 @@
+# shellScripts VERSION: 0.28.0
 #
 # Add some easy shortcuts for formatted directory listings and add a touch of color.
 #

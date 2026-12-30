@@ -1,3 +1,4 @@
+# shellScripts VERSION: 0.28.0
 #
 # ~/.profile: executed by Bourne-compatible login shells.
 #

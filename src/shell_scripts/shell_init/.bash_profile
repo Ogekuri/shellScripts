@@ -1,3 +1,4 @@
+# shellScripts VERSION: 0.28.0
 #
 # ~/.bash_profile: executed by bash(1) for login shells.
 #
