@@ -33,7 +33,6 @@
         │   ├── pdf_tiler_100.py
         │   ├── pdf_toc_clean.py
         │   ├── shellinit.py
-        │   ├── shellsetup.py
         │   ├── tests_cmd.py
         │   ├── ubuntu_dark_theme.py
         │   ├── venv_cmd.py
@@ -72,7 +71,7 @@ from .core import main
 
 ---
 
-# __init__.py | Python | 85L | 2 symbols | 2 imports | 8 comments
+# __init__.py | Python | 84L | 2 symbols | 2 imports | 8 comments
 > Path: `src/shell_scripts/commands/__init__.py`
 
 ## Imports
@@ -83,7 +82,7 @@ from types import ModuleType
 
 ## Definitions
 
-### fn `def get_command(name: str) -> ModuleType | None` (L55-68)
+### fn `def get_command(name: str) -> ModuleType | None` (L54-67)
 - @brief Static map from CLI command names to importable module paths.
 - @brief Resolve one CLI command token to its command module.
 - @details Enables lazy command loading and deterministic command exposure.
@@ -92,10 +91,10 @@ Removing an entry removes command discoverability and dispatch reachability.
 - @param name {str} CLI command token.
 - @return {ModuleType|None} Imported command module for known token; `None` otherwise.
 - @throws {ImportError} If module path exists in map but import fails.
-- @satisfies PRJ-003, PRJ-010, PRJ-011, DES-001, DES-076, DES-078
+- @satisfies PRJ-003, PRJ-011, DES-001, DES-078
 - @satisfies PRJ-001, DES-001, DES-008, DES-069, REQ-057, REQ-058
 
-### fn `def get_all_commands() -> dict[str, str]` (L71-85)
+### fn `def get_all_commands() -> dict[str, str]` (L70-84)
 - @brief Build command-description index for help rendering.
 - @details Iterates sorted command keys for stable output ordering; imports each module via `get_command`; extracts `DESCRIPTION` or empty string. Time complexity O(N log N) for N commands due to key sorting.
 - @return {dict[str, str]} Mapping `command_name -> description`.
@@ -105,8 +104,8 @@ Removing an entry removes command discoverability and dispatch reachability.
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
 |---|---|---|---|---|
-|`get_command`|fn|pub|55-68|def get_command(name: str) -> ModuleType | None|
-|`get_all_commands`|fn|pub|71-85|def get_all_commands() -> dict[str, str]|
+|`get_command`|fn|pub|54-67|def get_command(name: str) -> ModuleType | None|
+|`get_all_commands`|fn|pub|70-84|def get_all_commands() -> dict[str, str]|
 
 
 ---
@@ -1905,102 +1904,6 @@ from shell_scripts.utils import print_error, print_success
 
 ---
 
-# shellsetup.py | Python | 219L | 12 symbols | 6 imports | 37 comments
-> Path: `src/shell_scripts/commands/shellsetup.py`
-
-## Imports
-```
-import os
-import re
-import subprocess  # nosec B404 # intentional subprocess delegation
-from dataclasses import dataclass
-from pathlib import Path
-from shell_scripts.utils import (
-```
-
-## Definitions
-
-- var `PROGRAM = "shellscripts"` (L30)
-- @brief CLI program identifier used in usage text.
-- @satisfies DES-008
-- var `DESCRIPTION = "Copy local shell dotfiles to a remote host via scp."` (L34)
-- @brief Command description exposed in global help index.
-- @satisfies PRJ-002, DES-008, PRJ-010
-### class `class DotfileSpec` `@dataclass(frozen=True)` (L38-48)
-- @brief Declarative definition of one dotfile transferred by `shellsetup`.
-- @details Immutable registry record binding the home-relative dotfile name to its English function description; the record drives both the transfer pipeline order and the evidence output rendering.
-- @satisfies DES-077
-
-- var `DESTINATION_PATTERN = re.compile(` (L75)
-- @brief Anchored remote-destination validation regex.
-- @details Accepts `[username@]hostname` and `[username@]ip-address` forms;
-rejects colons, slashes, whitespace, and any remote path component so the
-scp target is always exactly `<destination>:<filename>`.
-- @satisfies REQ-198
-- var `NAME_COLUMN_WIDTH = 18` (L85)
-- @brief Fixed filename column width for evidence-line alignment.
-- @details Covers the longest declared dotfile name (`.selected_editor`).
-- @satisfies REQ-202
-- var `OUTCOME_COPIED = "OK"` (L90)
-- @brief Outcome token printed after a successful scp transfer.
-- @satisfies REQ-202
-- var `OUTCOME_FAILED = "FAILED"` (L95)
-- @brief Outcome token printed after a failed scp transfer.
-- @satisfies REQ-202
-- var `OUTCOME_MISSING = "MISSING"` (L100)
-- @brief Outcome token printed when a declared dotfile is absent locally.
-- @satisfies REQ-202
-### fn `def _print_result(spec: DotfileSpec, outcome: str) -> None` `priv` (L103-116)
-- @brief Print one aligned per-dotfile evidence line.
-- @details Renders the dotfile name left-justified to `NAME_COLUMN_WIDTH`, the color-coded outcome token padded to a fixed column, and the declared English function description. Time complexity O(1).
-- @param spec {DotfileSpec} Processed dotfile record.
-- @param outcome {str} Outcome token (`OK`, `FAILED`, or `MISSING`).
-- @return {None} Writes to stdout.
-- @satisfies REQ-202
-
-### fn `def _transfer_dotfile(destination: str, spec: DotfileSpec, source: Path) -> bool` `priv` (L119-145)
-- @brief Transfer one dotfile to the remote destination via scp.
-- @details Builds the argv vector `[scp, <source>, <destination>:<filename>]` using the symlink-dereferenced source path, executes it through blocking `subprocess.run` with inherited stdin and captured stdout/stderr so the per-file evidence output stays readable, and surfaces captured stderr as one error line on failure. Time complexity O(1) plus transfer latency.
-- @param destination {str} Validated remote destination token.
-- @param spec {DotfileSpec} Dotfile record being transferred.
-- @param source {Path} Real local path with symlinks resolved.
-- @return {bool} `True` when scp exits with code 0; `False` otherwise.
-- @satisfies REQ-200, REQ-201, REQ-203
-
-### fn `def print_help(version)` (L148-172)
-- @brief Print command usage for `shellsetup`.
-- @details Emits deterministic help text describing the accepted destination forms, the overwrite and symlink-dereference semantics, and the declared dotfile set with function descriptions.
-- @param version {str} CLI version string for usage suffix.
-- @return {None} Writes help text to stdout.
-- @satisfies PRJ-002, DES-008, REQ-198, REQ-204
-
-### fn `def run(args)` (L175-219)
-- @brief Execute the remote shell dotfile deployment pipeline.
-- @details Validates the single destination argument against `DESTINATION_PATTERN`, validates the `scp` executable, then transfers every declared dotfile in registry order, resolving each local path through `os.path.realpath` so symlinks are dereferenced before transfer. Prints one evidence line per dotfile and returns `0` only when every declared dotfile transfer succeeds.
-- @param args {list[str]} Expected single destination token, or `-h`/`--help`.
-- @return {int} `0` for help or full success; `1` on missing or invalid destination, locally missing dotfile, or failed transfer.
-- @throws {SystemExit} Terminates via `require_commands` when `scp` is not executable.
-- @satisfies REQ-198, REQ-199, REQ-200, REQ-201, REQ-203, REQ-204, REQ-055, REQ-056
-
-## Symbol Index
-|Symbol|Kind|Vis|Lines|Sig|
-|---|---|---|---|---|
-|`PROGRAM`|var|pub|30||
-|`DESCRIPTION`|var|pub|34||
-|`DotfileSpec`|class|pub|38-48|class DotfileSpec|
-|`DESTINATION_PATTERN`|var|pub|75||
-|`NAME_COLUMN_WIDTH`|var|pub|85||
-|`OUTCOME_COPIED`|var|pub|90||
-|`OUTCOME_FAILED`|var|pub|95||
-|`OUTCOME_MISSING`|var|pub|100||
-|`_print_result`|fn|priv|103-116|def _print_result(spec: DotfileSpec, outcome: str) -> None|
-|`_transfer_dotfile`|fn|priv|119-145|def _transfer_dotfile(destination: str, spec: DotfileSpec...|
-|`print_help`|fn|pub|148-172|def print_help(version)|
-|`run`|fn|pub|175-219|def run(args)|
-
-
----
-
 # tests_cmd.py | Python | 86L | 4 symbols | 4 imports | 2 comments
 > Path: `src/shell_scripts/commands/tests_cmd.py`
 
@@ -2949,7 +2852,7 @@ DES-072, DES-073
 
 ---
 
-# core.py | Python | 407L | 10 symbols | 8 imports | 26 comments
+# core.py | Python | 406L | 10 symbols | 8 imports | 26 comments
 > Path: `src/shell_scripts/core.py`
 
 ## Imports
@@ -2986,7 +2889,7 @@ maps directly to REQ-066 output expectations. The
 `Trusted-Publisher Bootstrap Commands` section exclusively holds the
 `cargo-bootstrap-trust` and `npm-bootstrap-trust` command tokens.
 - @satisfies PRJ-011, DES-014, REQ-066, REQ-196, REQ-197
-### fn `def print_help(command_name=None)` (L140-208)
+### fn `def print_help(command_name=None)` (L139-207)
 - @brief Print global or command-specific help text.
 - @details Renders command module help for known command names; otherwise exits with explicit unknown-command error. Global help includes management options and grouped command sections using deterministic section and command order, with descriptions sourced from each command module `DESCRIPTION` constant. Each section renders command tokens left-justified to the larger of `HELP_COMMAND_COLUMN_WIDTH` and the section's longest command token.
 - @param command_name {str|None} Optional command token for scoped help.
@@ -2994,14 +2897,14 @@ maps directly to REQ-066 output expectations. The
 - @throws {SystemExit} Raised when unknown command name is requested.
 - @satisfies PRJ-002, DES-014, REQ-001, REQ-002, REQ-066, REQ-068, REQ-069, REQ-196, REQ-197
 
-### fn `def _build_develop_upgrade_command(latest_tag: str) -> str` `priv` (L211-224)
+### fn `def _build_develop_upgrade_command(latest_tag: str) -> str` `priv` (L210-223)
 - @brief Compose the develop upgrade command for one GitHub release tag.
 - @details Resolves the `management.upgrade_develop` runtime-config template, substitutes the `{tag}` placeholder with the supplied tag, and returns the shell command that installs the package from the GitHub tag archive. Complexity O(n) over template length.
 - @param latest_tag {str} GitHub release tag token preserving its `v` prefix.
 - @return {str} Fully substituted shell upgrade command.
 - @satisfies REQ-076, DES-019
 
-### fn `def do_upgrade(develop: bool = False, force: bool = False) -> int` (L227-264)
+### fn `def do_upgrade(develop: bool = False, force: bool = False) -> int` (L226-263)
 - @brief Execute Linux-only upgrade command resolved from runtime config.
 - @details Reads management command string from runtime config key `management.upgrade` (PyPI default) or, when `develop` is set, resolves the latest GitHub release tag and composes the tag-pinned upgrade command; appends ` --force --reinstall --refresh` to the resolved command when `force` is set; executes the composed command on Linux via shell invocation and prints the manual fallback command on non-Linux systems. Complexity O(n) over the composed command string length.
 - @param develop {bool} Select upgrade from the latest GitHub release tag.
@@ -3009,20 +2912,20 @@ maps directly to REQ-066 output expectations. The
 - @return {int} `1` when develop tag resolution fails; subprocess return code on Linux; `0` on non-Linux fallback.
 - @satisfies REQ-004, REQ-076, REQ-078, REQ-087, REQ-088, REQ-089, REQ-045, REQ-056
 
-### fn `def do_uninstall()` (L267-287)
+### fn `def do_uninstall()` (L266-286)
 - @brief Execute Linux-only uninstall command resolved from runtime config.
 - @details Reads management command string from runtime config key `management.uninstall`, executes it on Linux via shell invocation, and prints manual fallback command on non-Linux systems.
 - @return {int} Subprocess return code on Linux; `0` on non-Linux fallback.
 - @satisfies REQ-005, REQ-045, REQ-056
 
-### fn `def do_write_config()` (L290-303)
+### fn `def do_write_config()` (L289-302)
 - @brief Persist default runtime configuration file to disk.
 - @details Writes canonical config JSON to `$HOME/.config/shellScripts/config.json` and logs destination path.
 - @return {int} `0` on successful write.
 - @throws {OSError} Propagated on filesystem write failure.
 - @satisfies REQ-046
 
-### fn `def main()` (L306-407)
+### fn `def main()` (L305-406)
 - @brief Entrypoint for shellscripts argument dispatch.
 - @details Performs runtime OS detection, update check, runtime configuration load, and argument dispatch through management flags (`--version` prints the aligned three-line report with installed plus PyPI/GitHub latest versions; `--upgrade` upgrades from PyPI or, with `--develop`/`--dev`, from the latest GitHub release tag; `--force` appends forced-reinstall options to the selected upgrade command; bare `--develop`/`--dev`/`--force` selectors are rejected; `--print` and `--info` accept an optional ':'-separated sub-path restricting the rendered subtree) and subcommands, then restores terminal raw/cbreak and disables legacy+xterm mouse-tracking modes (`?9l`, `?1000l`, `?1001l`, `?1002l`, `?1003l`, `?1004l`, `?1005l`, `?1006l`, `?1007l`, `?1015l`, `?1016l`) before exit.
 - @return {int} Process-compatible return code for caller (`sys.exit`).
@@ -3035,12 +2938,12 @@ maps directly to REQ-066 output expectations. The
 |`HELP_COMMAND_COLUMN_WIDTH`|var|pub|45||
 |`FORCED_REINSTALL_OPTIONS`|var|pub|53||
 |`HELP_SECTION_COMMANDS`|var|pub|63||
-|`print_help`|fn|pub|140-208|def print_help(command_name=None)|
-|`_build_develop_upgrade_command`|fn|priv|211-224|def _build_develop_upgrade_command(latest_tag: str) -> str|
-|`do_upgrade`|fn|pub|227-264|def do_upgrade(develop: bool = False, force: bool = False...|
-|`do_uninstall`|fn|pub|267-287|def do_uninstall()|
-|`do_write_config`|fn|pub|290-303|def do_write_config()|
-|`main`|fn|pub|306-407|def main()|
+|`print_help`|fn|pub|139-207|def print_help(command_name=None)|
+|`_build_develop_upgrade_command`|fn|priv|210-223|def _build_develop_upgrade_command(latest_tag: str) -> str|
+|`do_upgrade`|fn|pub|226-263|def do_upgrade(develop: bool = False, force: bool = False...|
+|`do_uninstall`|fn|pub|266-286|def do_uninstall()|
+|`do_write_config`|fn|pub|289-302|def do_write_config()|
+|`main`|fn|pub|305-406|def main()|
 
 
 ---
@@ -3450,19 +3353,19 @@ version tokens start at the same output column.
 | **CTN-003** | `src/shell_scripts/commands/cargo_bootstrap_trust.py:_require_toolchain (L280)`, `src/shell_scripts/commands/chrome_debug.py:run (L52)`, `src/shell_scripts/commands/npm_bootstrap_trust.py:_require_toolchain (L188)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:_is_executable_file (L174)`, `src/shell_scripts/utils.py:_resolve_executable_file (L188)`, `src/shell_scripts/utils.py:resolve_executable_command (L218)`, `src/shell_scripts/utils.py:is_executable_command (L240)` |
 | **CTN-004** | `src/shell_scripts/utils.py:is_linux (L163)` |
 | **CTN-005** | `src/shell_scripts/utils.py (file)` |
-| **DES-001** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L55)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L71)` |
+| **DES-001** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L54)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L70)` |
 | **DES-002** | `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:detect_runtime_os (L115)`, `src/shell_scripts/utils.py:get_runtime_os (L138)`, `src/shell_scripts/version_check.py (file)` |
 | **DES-003** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_read_idle_config (L37)`, `src/shell_scripts/version_check.py:_write_idle_config (L56)`, `src/shell_scripts/version_check.py:_handle_request_error (L122)` |
 | **DES-004** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_write_idle_config (L56)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
 | **DES-005** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_write_idle_config (L56)`, `src/shell_scripts/version_check.py:_format_request_error (L99)`, `src/shell_scripts/version_check.py:_handle_request_error (L122)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
 | **DES-006** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_format_request_error (L99)`, `src/shell_scripts/version_check.py:_handle_request_error (L122)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
 | **DES-007** | `src/shell_scripts/commands/_dc_common.py (file)`, `src/shell_scripts/commands/diff_cmd.py (file)`, `src/shell_scripts/commands/edit_cmd.py (file)`, `src/shell_scripts/commands/view_cmd.py (file)`, `src/shell_scripts/config.py:get_dispatch_profile (L219)` |
-| **DES-008** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L55)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L71)`, `src/shell_scripts/commands/_yolo_common.py:print_yolo_help (L124)`, `src/shell_scripts/commands/agy.py (file)`, `src/shell_scripts/commands/agy.py:print_help (L25)`, `src/shell_scripts/commands/claude.py (file)`, `src/shell_scripts/commands/claude.py:print_help (L25)`, `src/shell_scripts/commands/codex.py (file)`, `src/shell_scripts/commands/codex.py:print_help (L26)`, `src/shell_scripts/commands/copilot.py (file)`, `src/shell_scripts/commands/copilot.py:print_help (L26)`, `src/shell_scripts/commands/diff_cmd.py:print_help (L17)`, `src/shell_scripts/commands/edit_cmd.py:print_help (L17)`, `src/shell_scripts/commands/opencode.py (file)`, `src/shell_scripts/commands/opencode.py:print_help (L25)`, `src/shell_scripts/commands/shellsetup.py:PROGRAM (L30)`, `src/shell_scripts/commands/shellsetup.py:DESCRIPTION (L34)`, `src/shell_scripts/commands/shellsetup.py:print_help (L148)`, `src/shell_scripts/commands/video2h264.py:PROGRAM (L17)`, `src/shell_scripts/commands/video2h264.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h264.py:print_help (L24)`, `src/shell_scripts/commands/video2h265.py:PROGRAM (L17)`, `src/shell_scripts/commands/video2h265.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h265.py:print_help (L24)`, `src/shell_scripts/commands/view_cmd.py:print_help (L17)` |
+| **DES-008** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L54)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L70)`, `src/shell_scripts/commands/_yolo_common.py:print_yolo_help (L124)`, `src/shell_scripts/commands/agy.py (file)`, `src/shell_scripts/commands/agy.py:print_help (L25)`, `src/shell_scripts/commands/claude.py (file)`, `src/shell_scripts/commands/claude.py:print_help (L25)`, `src/shell_scripts/commands/codex.py (file)`, `src/shell_scripts/commands/codex.py:print_help (L26)`, `src/shell_scripts/commands/copilot.py (file)`, `src/shell_scripts/commands/copilot.py:print_help (L26)`, `src/shell_scripts/commands/diff_cmd.py:print_help (L17)`, `src/shell_scripts/commands/edit_cmd.py:print_help (L17)`, `src/shell_scripts/commands/opencode.py (file)`, `src/shell_scripts/commands/opencode.py:print_help (L25)`, `src/shell_scripts/commands/video2h264.py:PROGRAM (L17)`, `src/shell_scripts/commands/video2h264.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h264.py:print_help (L24)`, `src/shell_scripts/commands/video2h265.py:PROGRAM (L17)`, `src/shell_scripts/commands/video2h265.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h265.py:print_help (L24)`, `src/shell_scripts/commands/view_cmd.py:print_help (L17)` |
 | **DES-011** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_config_path (L78)`, `src/shell_scripts/config.py:get_default_runtime_config (L90)`, `src/shell_scripts/config.py:_deep_merge_dict (L102)`, `src/shell_scripts/config.py:_normalize_command_vector (L122)`, `src/shell_scripts/config.py:_normalize_categories (L139)`, `src/shell_scripts/config.py:load_runtime_config (L162)` |
 | **DES-012** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_config_path (L78)`, `src/shell_scripts/config.py:get_default_runtime_config (L90)`, `src/shell_scripts/config.py:write_default_runtime_config (L245)` |
-| **DES-014** | `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L140)` |
+| **DES-014** | `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L139)` |
 | **DES-018** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_fetch_json_payload (L193)`, `src/shell_scripts/version_check.py:fetch_pypi_latest_version (L218)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
-| **DES-019** | `src/shell_scripts/core.py:_build_develop_upgrade_command (L211)`, `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_fetch_json_payload (L193)`, `src/shell_scripts/version_check.py:fetch_github_latest_release (L239)` |
+| **DES-019** | `src/shell_scripts/core.py:_build_develop_upgrade_command (L210)`, `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_fetch_json_payload (L193)`, `src/shell_scripts/version_check.py:fetch_github_latest_release (L239)` |
 | **DES-020** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:print_remote_latest_versions (L287)` |
 | **DES-030** | `src/shell_scripts/commands/_yolo_common.py (file)`, `src/shell_scripts/commands/_yolo_common.py:YoloCliSpec (L24)`, `src/shell_scripts/commands/_yolo_common.py:get_yolo_spec (L111)`, `src/shell_scripts/commands/agy.py (file)`, `src/shell_scripts/commands/agy.py:SPEC (L22)`, `src/shell_scripts/commands/claude.py (file)`, `src/shell_scripts/commands/claude.py:SPEC (L22)`, `src/shell_scripts/commands/codex.py (file)`, `src/shell_scripts/commands/codex.py:SPEC (L23)`, `src/shell_scripts/commands/copilot.py (file)`, `src/shell_scripts/commands/copilot.py:SPEC (L23)`, `src/shell_scripts/commands/opencode.py (file)`, `src/shell_scripts/commands/opencode.py:SPEC (L22)` |
 | **DES-031** | `src/shell_scripts/commands/_yolo_common.py (file)`, `src/shell_scripts/commands/agy.py (file)`, `src/shell_scripts/commands/claude.py (file)`, `src/shell_scripts/commands/codex.py (file)`, `src/shell_scripts/commands/copilot.py (file)`, `src/shell_scripts/commands/opencode.py (file)` |
@@ -3474,28 +3377,25 @@ version tokens start at the same output column.
 | **DES-037** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_atomic_write_text (L1191)`, `src/shell_scripts/config_cli.py:_write_overrides (L1299)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)` |
 | **DES-038** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_walk_schema (L343)`, `src/shell_scripts/config_cli.py:_is_index_token (L390)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:print_config_cli_help (L1669)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)` |
 | **DES-039** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_set_nested (L515)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)` |
-| **DES-069** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L55)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L71)`, `src/shell_scripts/commands/chrome_debug.py (file)`, `src/shell_scripts/commands/meld_highlight_theme.py (file)`, `src/shell_scripts/commands/net_cmd.py (file)`, `src/shell_scripts/commands/npm_bootstrap_trust.py (file)` |
+| **DES-069** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L54)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L70)`, `src/shell_scripts/commands/chrome_debug.py (file)`, `src/shell_scripts/commands/meld_highlight_theme.py (file)`, `src/shell_scripts/commands/net_cmd.py (file)`, `src/shell_scripts/commands/npm_bootstrap_trust.py (file)` |
 | **DES-070** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py (file)` |
 | **DES-071** | `src/shell_scripts/config_cli.py:_render_box_table (L659)` |
 | **DES-072** | `src/shell_scripts/config_cli.py:_render_box_table (L659)` |
 | **DES-073** | `src/shell_scripts/config_cli.py:_render_box_table (L659)` |
-| **DES-076** | `src/shell_scripts/commands/__init__.py (file)` |
-| **DES-077** | `src/shell_scripts/commands/shellsetup.py (file)`, `src/shell_scripts/commands/shellsetup.py:DotfileSpec (L38)` |
 | **DES-078** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L51)` |
 | **DES-079** | `src/shell_scripts/commands/shellinit.py (file)` |
-| **PRJ-001** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L55)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **PRJ-002** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L71)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:print_help (L603)`, `src/shell_scripts/commands/chrome_debug.py:print_help (L33)`, `src/shell_scripts/commands/meld_highlight_theme.py:print_help (L286)`, `src/shell_scripts/commands/net_cmd.py:print_help (L232)`, `src/shell_scripts/commands/npm_bootstrap_trust.py:print_help (L255)`, `src/shell_scripts/commands/shellsetup.py:DESCRIPTION (L34)`, `src/shell_scripts/commands/shellsetup.py:print_help (L148)`, `src/shell_scripts/commands/video2h264.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h265.py:DESCRIPTION (L21)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L140)` |
+| **PRJ-001** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L54)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **PRJ-002** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L70)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:print_help (L603)`, `src/shell_scripts/commands/chrome_debug.py:print_help (L33)`, `src/shell_scripts/commands/meld_highlight_theme.py:print_help (L286)`, `src/shell_scripts/commands/net_cmd.py:print_help (L232)`, `src/shell_scripts/commands/npm_bootstrap_trust.py:print_help (L255)`, `src/shell_scripts/commands/video2h264.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h265.py:DESCRIPTION (L21)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L139)` |
 | **PRJ-003** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/diff_cmd.py (file)`, `src/shell_scripts/commands/edit_cmd.py (file)`, `src/shell_scripts/commands/view_cmd.py (file)`, `src/shell_scripts/core.py (file)` |
 | **PRJ-004** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_parse_version (L161)`, `src/shell_scripts/version_check.py:_compare_versions (L175)`, `src/shell_scripts/version_check.py:fetch_pypi_latest_version (L218)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
 | **PRJ-008** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/chrome_debug.py (file)`, `src/shell_scripts/commands/meld_highlight_theme.py (file)`, `src/shell_scripts/commands/net_cmd.py (file)`, `src/shell_scripts/commands/npm_bootstrap_trust.py (file)` |
 | **PRJ-009** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py (file)` |
-| **PRJ-010** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/shellsetup.py (file)`, `src/shell_scripts/commands/shellsetup.py:DESCRIPTION (L34)` |
 | **PRJ-011** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:DESCRIPTION (L18)`, `src/shell_scripts/commands/shellinit.py:print_help (L36)`, `src/shell_scripts/commands/shellinit.py:run (L71)`, `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)` |
-| **REQ-001** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L140)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-002** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L140)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-003** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)`, `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_is_forced_version_check (L86)`, `src/shell_scripts/version_check.py:_should_check (L139)`, `src/shell_scripts/version_check.py:print_remote_latest_versions (L287)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
-| **REQ-004** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_management_command (L202)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L227)`, `src/shell_scripts/core.py:main (L306)`, `src/shell_scripts/utils.py:is_linux (L163)` |
-| **REQ-005** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_management_command (L202)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_uninstall (L267)`, `src/shell_scripts/core.py:main (L306)`, `src/shell_scripts/utils.py:is_linux (L163)` |
+| **REQ-001** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L139)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-002** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L139)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-003** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_is_forced_version_check (L86)`, `src/shell_scripts/version_check.py:_should_check (L139)`, `src/shell_scripts/version_check.py:print_remote_latest_versions (L287)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
+| **REQ-004** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_management_command (L202)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L226)`, `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/utils.py:is_linux (L163)` |
+| **REQ-005** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_management_command (L202)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_uninstall (L266)`, `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/utils.py:is_linux (L163)` |
 | **REQ-014** | `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/codex.py (file)`, `src/shell_scripts/commands/codex.py:SPEC (L23)`, `src/shell_scripts/commands/codex.py:run (L39)` |
 | **REQ-015** | `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/copilot.py (file)`, `src/shell_scripts/commands/copilot.py:SPEC (L23)`, `src/shell_scripts/commands/copilot.py:run (L40)` |
 | **REQ-017** | `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/claude.py (file)`, `src/shell_scripts/commands/claude.py:SPEC (L22)`, `src/shell_scripts/commands/claude.py:run (L38)` |
@@ -3512,75 +3412,75 @@ version tokens start at the same output column.
 | **REQ-036** | `src/shell_scripts/commands/tests_cmd.py (file)`, `src/shell_scripts/commands/tests_cmd.py:run (L31)` |
 | **REQ-037** | `src/shell_scripts/commands/tests_cmd.py (file)`, `src/shell_scripts/commands/tests_cmd.py:run (L31)` |
 | **REQ-038** | `src/shell_scripts/commands/venv_cmd.py (file)`, `src/shell_scripts/commands/venv_cmd.py:run (L32)` |
-| **REQ-045** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_config_path (L78)`, `src/shell_scripts/config.py:_deep_merge_dict (L102)`, `src/shell_scripts/config.py:_normalize_command_vector (L122)`, `src/shell_scripts/config.py:_normalize_categories (L139)`, `src/shell_scripts/config.py:load_runtime_config (L162)`, `src/shell_scripts/config.py:get_management_command (L202)`, `src/shell_scripts/config.py:get_dispatch_profile (L219)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L227)`, `src/shell_scripts/core.py:do_uninstall (L267)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-046** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_config_path (L78)`, `src/shell_scripts/config.py:write_default_runtime_config (L245)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_write_config (L290)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-047** | `src/shell_scripts/core.py:main (L306)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:detect_runtime_os (L115)`, `src/shell_scripts/utils.py:get_runtime_os (L138)`, `src/shell_scripts/utils.py:is_windows (L152)`, `src/shell_scripts/utils.py:is_linux (L163)` |
-| **REQ-055** | `src/shell_scripts/commands/_dc_common.py (file)`, `src/shell_scripts/commands/_dc_common.py:pick_cmd (L98)`, `src/shell_scripts/commands/_dc_common.py:dispatch (L114)`, `src/shell_scripts/commands/_yolo_common.py (file)`, `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/agy.py:run (L38)`, `src/shell_scripts/commands/claude.py:run (L38)`, `src/shell_scripts/commands/codex.py:run (L39)`, `src/shell_scripts/commands/copilot.py:run (L40)`, `src/shell_scripts/commands/dicom2jpg.py (file)`, `src/shell_scripts/commands/dicom2jpg.py:run (L48)`, `src/shell_scripts/commands/dicomviewer.py (file)`, `src/shell_scripts/commands/dicomviewer.py:run (L47)`, `src/shell_scripts/commands/opencode.py:run (L38)`, `src/shell_scripts/commands/pdf_tiler_090.py:run (L20)`, `src/shell_scripts/commands/pdf_tiler_100.py:run (L20)`, `src/shell_scripts/commands/shellsetup.py:run (L175)`, `src/shell_scripts/commands/tests_cmd.py (file)`, `src/shell_scripts/commands/tests_cmd.py:run (L31)`, `src/shell_scripts/commands/ubuntu_dark_theme.py (file)`, `src/shell_scripts/commands/ubuntu_dark_theme.py:run (L30)`, `src/shell_scripts/commands/venv_cmd.py (file)`, `src/shell_scripts/commands/venv_cmd.py:run (L32)`, `src/shell_scripts/commands/video2h264.py (file)`, `src/shell_scripts/commands/video2h264.py:run (L43)`, `src/shell_scripts/commands/video2h265.py (file)`, `src/shell_scripts/commands/video2h265.py:run (L43)`, `src/shell_scripts/commands/vscode_cmd.py (file)`, `src/shell_scripts/commands/vscode_cmd.py:run (L24)`, `src/shell_scripts/commands/vsinsider_cmd.py (file)`, `src/shell_scripts/commands/vsinsider_cmd.py:run (L24)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:_is_executable_file (L174)`, `src/shell_scripts/utils.py:_resolve_executable_file (L188)`, `src/shell_scripts/utils.py:resolve_executable_command (L218)`, `src/shell_scripts/utils.py:is_executable_command (L240)` |
-| **REQ-056** | `src/shell_scripts/commands/_dc_common.py (file)`, `src/shell_scripts/commands/_dc_common.py:detect_mime (L33)`, `src/shell_scripts/commands/_dc_common.py:dispatch (L114)`, `src/shell_scripts/commands/_yolo_common.py (file)`, `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/agy.py:run (L38)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:_require_toolchain (L280)`, `src/shell_scripts/commands/chrome_debug.py:run (L52)`, `src/shell_scripts/commands/claude.py:run (L38)`, `src/shell_scripts/commands/codex.py:run (L39)`, `src/shell_scripts/commands/copilot.py:run (L40)`, `src/shell_scripts/commands/dicom2jpg.py (file)`, `src/shell_scripts/commands/dicom2jpg.py:run (L48)`, `src/shell_scripts/commands/dicomviewer.py (file)`, `src/shell_scripts/commands/dicomviewer.py:run (L47)`, `src/shell_scripts/commands/net_cmd.py:cmd_status (L111)`, `src/shell_scripts/commands/npm_bootstrap_trust.py:_require_toolchain (L188)`, `src/shell_scripts/commands/opencode.py:run (L38)`, `src/shell_scripts/commands/pdf_tiler_090.py:run (L20)`, `src/shell_scripts/commands/pdf_tiler_100.py:run (L20)`, `src/shell_scripts/commands/shellsetup.py:run (L175)`, `src/shell_scripts/commands/tests_cmd.py (file)`, `src/shell_scripts/commands/tests_cmd.py:run (L31)`, `src/shell_scripts/commands/ubuntu_dark_theme.py (file)`, `src/shell_scripts/commands/ubuntu_dark_theme.py:run (L30)`, `src/shell_scripts/commands/venv_cmd.py (file)`, `src/shell_scripts/commands/venv_cmd.py:run (L32)`, `src/shell_scripts/commands/video2h264.py (file)`, `src/shell_scripts/commands/video2h264.py:run (L43)`, `src/shell_scripts/commands/video2h265.py (file)`, `src/shell_scripts/commands/video2h265.py:run (L43)`, `src/shell_scripts/commands/vscode_cmd.py (file)`, `src/shell_scripts/commands/vscode_cmd.py:run (L24)`, `src/shell_scripts/commands/vsinsider_cmd.py (file)`, `src/shell_scripts/commands/vsinsider_cmd.py:run (L24)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L227)`, `src/shell_scripts/core.py:do_uninstall (L267)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:_is_shell_assignment_token (L281)`, `src/shell_scripts/utils.py:extract_shell_executables (L297)`, `src/shell_scripts/utils.py:require_shell_command_executables (L341)` |
-| **REQ-057** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L55)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L71)`, `src/shell_scripts/commands/video2h264.py (file)`, `src/shell_scripts/commands/video2h264.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h264.py:print_help (L24)`, `src/shell_scripts/commands/video2h264.py:run (L43)` |
-| **REQ-058** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L55)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L71)`, `src/shell_scripts/commands/video2h265.py (file)`, `src/shell_scripts/commands/video2h265.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h265.py:print_help (L24)`, `src/shell_scripts/commands/video2h265.py:run (L43)` |
+| **REQ-045** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_config_path (L78)`, `src/shell_scripts/config.py:_deep_merge_dict (L102)`, `src/shell_scripts/config.py:_normalize_command_vector (L122)`, `src/shell_scripts/config.py:_normalize_categories (L139)`, `src/shell_scripts/config.py:load_runtime_config (L162)`, `src/shell_scripts/config.py:get_management_command (L202)`, `src/shell_scripts/config.py:get_dispatch_profile (L219)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L226)`, `src/shell_scripts/core.py:do_uninstall (L266)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-046** | `src/shell_scripts/config.py (file)`, `src/shell_scripts/config.py:get_config_path (L78)`, `src/shell_scripts/config.py:write_default_runtime_config (L245)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_write_config (L289)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-047** | `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:detect_runtime_os (L115)`, `src/shell_scripts/utils.py:get_runtime_os (L138)`, `src/shell_scripts/utils.py:is_windows (L152)`, `src/shell_scripts/utils.py:is_linux (L163)` |
+| **REQ-055** | `src/shell_scripts/commands/_dc_common.py (file)`, `src/shell_scripts/commands/_dc_common.py:pick_cmd (L98)`, `src/shell_scripts/commands/_dc_common.py:dispatch (L114)`, `src/shell_scripts/commands/_yolo_common.py (file)`, `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/agy.py:run (L38)`, `src/shell_scripts/commands/claude.py:run (L38)`, `src/shell_scripts/commands/codex.py:run (L39)`, `src/shell_scripts/commands/copilot.py:run (L40)`, `src/shell_scripts/commands/dicom2jpg.py (file)`, `src/shell_scripts/commands/dicom2jpg.py:run (L48)`, `src/shell_scripts/commands/dicomviewer.py (file)`, `src/shell_scripts/commands/dicomviewer.py:run (L47)`, `src/shell_scripts/commands/opencode.py:run (L38)`, `src/shell_scripts/commands/pdf_tiler_090.py:run (L20)`, `src/shell_scripts/commands/pdf_tiler_100.py:run (L20)`, `src/shell_scripts/commands/tests_cmd.py (file)`, `src/shell_scripts/commands/tests_cmd.py:run (L31)`, `src/shell_scripts/commands/ubuntu_dark_theme.py (file)`, `src/shell_scripts/commands/ubuntu_dark_theme.py:run (L30)`, `src/shell_scripts/commands/venv_cmd.py (file)`, `src/shell_scripts/commands/venv_cmd.py:run (L32)`, `src/shell_scripts/commands/video2h264.py (file)`, `src/shell_scripts/commands/video2h264.py:run (L43)`, `src/shell_scripts/commands/video2h265.py (file)`, `src/shell_scripts/commands/video2h265.py:run (L43)`, `src/shell_scripts/commands/vscode_cmd.py (file)`, `src/shell_scripts/commands/vscode_cmd.py:run (L24)`, `src/shell_scripts/commands/vsinsider_cmd.py (file)`, `src/shell_scripts/commands/vsinsider_cmd.py:run (L24)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:_is_executable_file (L174)`, `src/shell_scripts/utils.py:_resolve_executable_file (L188)`, `src/shell_scripts/utils.py:resolve_executable_command (L218)`, `src/shell_scripts/utils.py:is_executable_command (L240)` |
+| **REQ-056** | `src/shell_scripts/commands/_dc_common.py (file)`, `src/shell_scripts/commands/_dc_common.py:detect_mime (L33)`, `src/shell_scripts/commands/_dc_common.py:dispatch (L114)`, `src/shell_scripts/commands/_yolo_common.py (file)`, `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/agy.py:run (L38)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:_require_toolchain (L280)`, `src/shell_scripts/commands/chrome_debug.py:run (L52)`, `src/shell_scripts/commands/claude.py:run (L38)`, `src/shell_scripts/commands/codex.py:run (L39)`, `src/shell_scripts/commands/copilot.py:run (L40)`, `src/shell_scripts/commands/dicom2jpg.py (file)`, `src/shell_scripts/commands/dicom2jpg.py:run (L48)`, `src/shell_scripts/commands/dicomviewer.py (file)`, `src/shell_scripts/commands/dicomviewer.py:run (L47)`, `src/shell_scripts/commands/net_cmd.py:cmd_status (L111)`, `src/shell_scripts/commands/npm_bootstrap_trust.py:_require_toolchain (L188)`, `src/shell_scripts/commands/opencode.py:run (L38)`, `src/shell_scripts/commands/pdf_tiler_090.py:run (L20)`, `src/shell_scripts/commands/pdf_tiler_100.py:run (L20)`, `src/shell_scripts/commands/tests_cmd.py (file)`, `src/shell_scripts/commands/tests_cmd.py:run (L31)`, `src/shell_scripts/commands/ubuntu_dark_theme.py (file)`, `src/shell_scripts/commands/ubuntu_dark_theme.py:run (L30)`, `src/shell_scripts/commands/venv_cmd.py (file)`, `src/shell_scripts/commands/venv_cmd.py:run (L32)`, `src/shell_scripts/commands/video2h264.py (file)`, `src/shell_scripts/commands/video2h264.py:run (L43)`, `src/shell_scripts/commands/video2h265.py (file)`, `src/shell_scripts/commands/video2h265.py:run (L43)`, `src/shell_scripts/commands/vscode_cmd.py (file)`, `src/shell_scripts/commands/vscode_cmd.py:run (L24)`, `src/shell_scripts/commands/vsinsider_cmd.py (file)`, `src/shell_scripts/commands/vsinsider_cmd.py:run (L24)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L226)`, `src/shell_scripts/core.py:do_uninstall (L266)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:_is_shell_assignment_token (L281)`, `src/shell_scripts/utils.py:extract_shell_executables (L297)`, `src/shell_scripts/utils.py:require_shell_command_executables (L341)` |
+| **REQ-057** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L54)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L70)`, `src/shell_scripts/commands/video2h264.py (file)`, `src/shell_scripts/commands/video2h264.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h264.py:print_help (L24)`, `src/shell_scripts/commands/video2h264.py:run (L43)` |
+| **REQ-058** | `src/shell_scripts/commands/__init__.py (file)`, `src/shell_scripts/commands/__init__.py:get_command (L54)`, `src/shell_scripts/commands/__init__.py:get_all_commands (L70)`, `src/shell_scripts/commands/video2h265.py (file)`, `src/shell_scripts/commands/video2h265.py:DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h265.py:print_help (L24)`, `src/shell_scripts/commands/video2h265.py:run (L43)` |
 | **REQ-059** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_read_idle_config (L37)`, `src/shell_scripts/version_check.py:_is_forced_version_check (L86)`, `src/shell_scripts/version_check.py:_should_check (L139)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
 | **REQ-060** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_compare_versions (L175)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
 | **REQ-061** | `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:_write_idle_config (L56)`, `src/shell_scripts/version_check.py:_format_request_error (L99)`, `src/shell_scripts/version_check.py:_handle_request_error (L122)`, `src/shell_scripts/version_check.py:check_for_updates (L317)` |
-| **REQ-064** | `src/shell_scripts/commands/_dc_common.py (file)`, `src/shell_scripts/commands/_dc_common.py:dispatch (L114)`, `src/shell_scripts/commands/_yolo_common.py (file)`, `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/agy.py:run (L38)`, `src/shell_scripts/commands/claude.py:run (L38)`, `src/shell_scripts/commands/codex.py:run (L39)`, `src/shell_scripts/commands/copilot.py:run (L40)`, `src/shell_scripts/commands/opencode.py:run (L38)`, `src/shell_scripts/commands/pdf_tiler_090.py:run (L20)`, `src/shell_scripts/commands/pdf_tiler_100.py:run (L20)`, `src/shell_scripts/commands/video2h264.py (file)`, `src/shell_scripts/commands/video2h264.py:run (L43)`, `src/shell_scripts/commands/video2h265.py (file)`, `src/shell_scripts/commands/video2h265.py:run (L43)`, `src/shell_scripts/commands/vscode_cmd.py (file)`, `src/shell_scripts/commands/vscode_cmd.py:run (L24)`, `src/shell_scripts/commands/vsinsider_cmd.py (file)`, `src/shell_scripts/commands/vsinsider_cmd.py:run (L24)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:_is_tty_stream (L358)`, `src/shell_scripts/utils.py:capture_terminal_state (L378)`, `src/shell_scripts/utils.py:reset_terminal_state (L403)` |
-| **REQ-065** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:reset_terminal_state (L403)` |
-| **REQ-066** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:HELP_COMMAND_COLUMN_WIDTH (L45)`, `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L140)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-068** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L140)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-069** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L140)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-075** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)`, `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:format_version_report_line (L272)`, `src/shell_scripts/version_check.py:print_remote_latest_versions (L287)` |
-| **REQ-076** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:_build_develop_upgrade_command (L211)`, `src/shell_scripts/core.py:do_upgrade (L227)`, `src/shell_scripts/core.py:main (L306)`, `src/shell_scripts/version_check.py:fetch_github_latest_release (L239)` |
-| **REQ-077** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-078** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L227)`, `src/shell_scripts/core.py:main (L306)` |
+| **REQ-064** | `src/shell_scripts/commands/_dc_common.py (file)`, `src/shell_scripts/commands/_dc_common.py:dispatch (L114)`, `src/shell_scripts/commands/_yolo_common.py (file)`, `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/agy.py:run (L38)`, `src/shell_scripts/commands/claude.py:run (L38)`, `src/shell_scripts/commands/codex.py:run (L39)`, `src/shell_scripts/commands/copilot.py:run (L40)`, `src/shell_scripts/commands/opencode.py:run (L38)`, `src/shell_scripts/commands/pdf_tiler_090.py:run (L20)`, `src/shell_scripts/commands/pdf_tiler_100.py:run (L20)`, `src/shell_scripts/commands/video2h264.py (file)`, `src/shell_scripts/commands/video2h264.py:run (L43)`, `src/shell_scripts/commands/video2h265.py (file)`, `src/shell_scripts/commands/video2h265.py:run (L43)`, `src/shell_scripts/commands/vscode_cmd.py (file)`, `src/shell_scripts/commands/vscode_cmd.py:run (L24)`, `src/shell_scripts/commands/vsinsider_cmd.py (file)`, `src/shell_scripts/commands/vsinsider_cmd.py:run (L24)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:_is_tty_stream (L358)`, `src/shell_scripts/utils.py:capture_terminal_state (L378)`, `src/shell_scripts/utils.py:reset_terminal_state (L403)` |
+| **REQ-065** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/utils.py (file)`, `src/shell_scripts/utils.py:reset_terminal_state (L403)` |
+| **REQ-066** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:HELP_COMMAND_COLUMN_WIDTH (L45)`, `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L139)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-068** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L139)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-069** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:print_help (L139)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-075** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/version_check.py (file)`, `src/shell_scripts/version_check.py:format_version_report_line (L272)`, `src/shell_scripts/version_check.py:print_remote_latest_versions (L287)` |
+| **REQ-076** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:_build_develop_upgrade_command (L210)`, `src/shell_scripts/core.py:do_upgrade (L226)`, `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/version_check.py:fetch_github_latest_release (L239)` |
+| **REQ-077** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-078** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L226)`, `src/shell_scripts/core.py:main (L305)` |
 | **REQ-084** | `src/shell_scripts/version_check.py:print_remote_latest_versions (L287)` |
 | **REQ-085** | `src/shell_scripts/commands/_yolo_common.py:run_yolo_cli (L163)`, `src/shell_scripts/commands/agy.py (file)`, `src/shell_scripts/commands/agy.py:SPEC (L22)`, `src/shell_scripts/commands/agy.py:run (L38)` |
 | **REQ-086** | `src/shell_scripts/commands/_yolo_common.py (file)`, `src/shell_scripts/commands/_yolo_common.py:print_yolo_help (L124)`, `src/shell_scripts/commands/agy.py:print_help (L25)`, `src/shell_scripts/commands/claude.py:print_help (L25)`, `src/shell_scripts/commands/codex.py:print_help (L26)`, `src/shell_scripts/commands/copilot.py:print_help (L26)`, `src/shell_scripts/commands/opencode.py:print_help (L25)` |
-| **REQ-087** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L227)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-088** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:FORCED_REINSTALL_OPTIONS (L53)`, `src/shell_scripts/core.py:do_upgrade (L227)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-089** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:FORCED_REINSTALL_OPTIONS (L53)`, `src/shell_scripts/core.py:do_upgrade (L227)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-090** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-091** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)`, `src/shell_scripts/version_check.py:REPORT_LABEL_WIDTH (L269)`, `src/shell_scripts/version_check.py:format_version_report_line (L272)`, `src/shell_scripts/version_check.py:print_remote_latest_versions (L287)` |
+| **REQ-087** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:do_upgrade (L226)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-088** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:FORCED_REINSTALL_OPTIONS (L53)`, `src/shell_scripts/core.py:do_upgrade (L226)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-089** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:FORCED_REINSTALL_OPTIONS (L53)`, `src/shell_scripts/core.py:do_upgrade (L226)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-090** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-091** | `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)`, `src/shell_scripts/version_check.py:REPORT_LABEL_WIDTH (L269)`, `src/shell_scripts/version_check.py:format_version_report_line (L272)`, `src/shell_scripts/version_check.py:print_remote_latest_versions (L287)` |
 | **REQ-092** | `src/shell_scripts/commands/_yolo_common.py:print_yolo_help (L124)`, `src/shell_scripts/commands/agy.py:print_help (L25)`, `src/shell_scripts/commands/claude.py:print_help (L25)`, `src/shell_scripts/commands/codex.py:print_help (L26)`, `src/shell_scripts/commands/copilot.py:print_help (L26)`, `src/shell_scripts/commands/opencode.py:print_help (L25)` |
 | **REQ-093** | `src/shell_scripts/commands/_yolo_common.py:print_yolo_help (L124)`, `src/shell_scripts/commands/copilot.py (file)`, `src/shell_scripts/commands/copilot.py:SPEC (L23)`, `src/shell_scripts/commands/copilot.py:print_help (L26)` |
-| **REQ-094** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-095** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:GroupSpec (L149)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:_resolve_subtree_node (L1741)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-096** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_json (L703)`, `src/shell_scripts/config_cli.py:_render_default_value (L716)`, `src/shell_scripts/config_cli.py:_render_indicator (L731)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-097** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:ChoiceSpec (L94)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-098** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-099** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_split_path (L324)`, `src/shell_scripts/config_cli.py:_resolve_value (L496)`, `src/shell_scripts/config_cli.py:_render_json (L703)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-100** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_find_schema_node (L373)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-101** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_set_nested (L515)`, `src/shell_scripts/config_cli.py:_load_overrides (L1273)`, `src/shell_scripts/config_cli.py:_validate_scalar_kind (L1318)`, `src/shell_scripts/config_cli.py:_coerce_token (L1462)`, `src/shell_scripts/config_cli.py:_coerce_value (L1521)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-102** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_validate_scalar_kind (L1318)`, `src/shell_scripts/config_cli.py:_validate_array_payload (L1362)`, `src/shell_scripts/config_cli.py:_validate_object_row (L1387)`, `src/shell_scripts/config_cli.py:_validate_map_payload (L1417)`, `src/shell_scripts/config_cli.py:_validate_string_vector (L1444)`, `src/shell_scripts/config_cli.py:_coerce_token (L1462)`, `src/shell_scripts/config_cli.py:_coerce_value (L1521)`, `src/shell_scripts/config_cli.py:_ensure_choice_allowed (L1535)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-103** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_set_nested (L515)`, `src/shell_scripts/config_cli.py:_atomic_write_text (L1191)`, `src/shell_scripts/config_cli.py:_load_overrides (L1273)`, `src/shell_scripts/config_cli.py:_write_overrides (L1299)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-104** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-105** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_pop_nested (L537)`, `src/shell_scripts/config_cli.py:_atomic_write_text (L1191)`, `src/shell_scripts/config_cli.py:_load_overrides (L1273)`, `src/shell_scripts/config_cli.py:_write_overrides (L1299)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-106** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_pop_nested (L537)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-107** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:GroupSpec (L149)`, `src/shell_scripts/config_cli.py:_plain_kind_label (L909)`, `src/shell_scripts/config_cli.py:_render_kind_label (L929)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:_resolve_subtree_node (L1741)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-108** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:ChoiceSpec (L94)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-109** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_split_path (L324)`, `src/shell_scripts/config_cli.py:print_config_cli_help (L1669)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L306)` |
+| **REQ-094** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-095** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:GroupSpec (L149)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:_resolve_subtree_node (L1741)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-096** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_json (L703)`, `src/shell_scripts/config_cli.py:_render_default_value (L716)`, `src/shell_scripts/config_cli.py:_render_indicator (L731)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-097** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:ChoiceSpec (L94)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-098** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-099** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_split_path (L324)`, `src/shell_scripts/config_cli.py:_resolve_value (L496)`, `src/shell_scripts/config_cli.py:_render_json (L703)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-100** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_find_schema_node (L373)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-101** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_set_nested (L515)`, `src/shell_scripts/config_cli.py:_load_overrides (L1273)`, `src/shell_scripts/config_cli.py:_validate_scalar_kind (L1318)`, `src/shell_scripts/config_cli.py:_coerce_token (L1462)`, `src/shell_scripts/config_cli.py:_coerce_value (L1521)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-102** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_validate_scalar_kind (L1318)`, `src/shell_scripts/config_cli.py:_validate_array_payload (L1362)`, `src/shell_scripts/config_cli.py:_validate_object_row (L1387)`, `src/shell_scripts/config_cli.py:_validate_map_payload (L1417)`, `src/shell_scripts/config_cli.py:_validate_string_vector (L1444)`, `src/shell_scripts/config_cli.py:_coerce_token (L1462)`, `src/shell_scripts/config_cli.py:_coerce_value (L1521)`, `src/shell_scripts/config_cli.py:_ensure_choice_allowed (L1535)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-103** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_set_nested (L515)`, `src/shell_scripts/config_cli.py:_atomic_write_text (L1191)`, `src/shell_scripts/config_cli.py:_load_overrides (L1273)`, `src/shell_scripts/config_cli.py:_write_overrides (L1299)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-104** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-105** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_pop_nested (L537)`, `src/shell_scripts/config_cli.py:_atomic_write_text (L1191)`, `src/shell_scripts/config_cli.py:_load_overrides (L1273)`, `src/shell_scripts/config_cli.py:_write_overrides (L1299)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-106** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_pop_nested (L537)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-107** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:GroupSpec (L149)`, `src/shell_scripts/config_cli.py:_plain_kind_label (L909)`, `src/shell_scripts/config_cli.py:_render_kind_label (L929)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:_resolve_subtree_node (L1741)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-108** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:ChoiceSpec (L94)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-109** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_split_path (L324)`, `src/shell_scripts/config_cli.py:print_config_cli_help (L1669)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py (file)`, `src/shell_scripts/core.py:main (L305)` |
 | **REQ-110** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_first_default_collection_sample (L965)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_info (L1845)` |
 | **REQ-111** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_info (L1845)` |
 | **REQ-112** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_kind_label (L929)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_object_row_template (L1129)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_info (L1845)` |
 | **REQ-113** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_kind_label (L929)`, `src/shell_scripts/config_cli.py:_first_default_collection_sample (L965)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_info (L1845)` |
-| **REQ-114** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-115** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-116** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_default_config_text (L1231)`, `src/shell_scripts/config_cli.py:_ensure_bootstrap (L1249)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-117** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:GroupSpec (L149)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-118** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-119** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-120** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:FieldSpec (L108)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-121** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-122** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_is_index_token (L390)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_index_out_of_bounds_message (L1560)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-123** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-124** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_validate_array_payload (L1362)`, `src/shell_scripts/config_cli.py:_validate_object_row (L1387)`, `src/shell_scripts/config_cli.py:_coerce_array_item (L1604)`, `src/shell_scripts/config_cli.py:_append_message (L1652)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-125** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_coerce_array_item (L1604)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-126** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_index_out_of_bounds_message (L1560)`, `src/shell_scripts/config_cli.py:_coerce_array_item (L1604)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-127** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:FieldSpec (L108)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_validate_map_payload (L1417)`, `src/shell_scripts/config_cli.py:_validate_string_vector (L1444)`, `src/shell_scripts/config_cli.py:_find_item_field (L1587)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-128** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_validate_array_payload (L1362)`, `src/shell_scripts/config_cli.py:_validate_object_row (L1387)`, `src/shell_scripts/config_cli.py:_validate_map_payload (L1417)`, `src/shell_scripts/config_cli.py:_overwrite_message_array (L1632)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-129** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-130** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:FieldSpec (L108)`, `src/shell_scripts/config_cli.py:_find_item_field (L1587)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-131** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_index_out_of_bounds_message (L1560)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-132** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L306)` |
-| **REQ-133** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:_first_default_collection_sample (L965)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_object_row_template (L1129)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/core.py:main (L306)` |
+| **REQ-114** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-115** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-116** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_default_config_text (L1231)`, `src/shell_scripts/config_cli.py:_ensure_bootstrap (L1249)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-117** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:GroupSpec (L149)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-118** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-119** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-120** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:FieldSpec (L108)`, `src/shell_scripts/config_cli.py:OptionSpec (L126)`, `src/shell_scripts/config_cli.py:_render_box_table (L659)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-121** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-122** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_is_index_token (L390)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_index_out_of_bounds_message (L1560)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-123** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-124** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_validate_array_payload (L1362)`, `src/shell_scripts/config_cli.py:_validate_object_row (L1387)`, `src/shell_scripts/config_cli.py:_coerce_array_item (L1604)`, `src/shell_scripts/config_cli.py:_append_message (L1652)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-125** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_coerce_array_item (L1604)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-126** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_index_out_of_bounds_message (L1560)`, `src/shell_scripts/config_cli.py:_coerce_array_item (L1604)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-127** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:FieldSpec (L108)`, `src/shell_scripts/config_cli.py:TargetSpec (L162)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_validate_map_payload (L1417)`, `src/shell_scripts/config_cli.py:_validate_string_vector (L1444)`, `src/shell_scripts/config_cli.py:_find_item_field (L1587)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-128** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_resolve_target (L404)`, `src/shell_scripts/config_cli.py:_validate_array_payload (L1362)`, `src/shell_scripts/config_cli.py:_validate_object_row (L1387)`, `src/shell_scripts/config_cli.py:_validate_map_payload (L1417)`, `src/shell_scripts/config_cli.py:_overwrite_message_array (L1632)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-129** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-130** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:FieldSpec (L108)`, `src/shell_scripts/config_cli.py:_find_item_field (L1587)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-131** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_index_out_of_bounds_message (L1560)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-132** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:do_print_raw (L1765)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/config_cli.py:do_get (L1882)`, `src/shell_scripts/config_cli.py:do_set (L1976)`, `src/shell_scripts/config_cli.py:do_unset (L2175)`, `src/shell_scripts/core.py:main (L305)` |
+| **REQ-133** | `src/shell_scripts/config_cli.py (file)`, `src/shell_scripts/config_cli.py:_render_print_leaf (L750)`, `src/shell_scripts/config_cli.py:_render_print_children (L858)`, `src/shell_scripts/config_cli.py:_first_default_collection_sample (L965)`, `src/shell_scripts/config_cli.py:_render_info_leaf (L989)`, `src/shell_scripts/config_cli.py:_render_object_row_template (L1129)`, `src/shell_scripts/config_cli.py:_render_info_children (L1152)`, `src/shell_scripts/config_cli.py:do_print (L1793)`, `src/shell_scripts/config_cli.py:do_info (L1845)`, `src/shell_scripts/core.py:main (L305)` |
 | **REQ-156** | `src/shell_scripts/commands/meld_highlight_theme.py (file)`, `src/shell_scripts/commands/meld_highlight_theme.py:_build_parser (L103)`, `src/shell_scripts/commands/meld_highlight_theme.py:print_help (L286)`, `src/shell_scripts/commands/meld_highlight_theme.py:run (L309)` |
 | **REQ-157** | `src/shell_scripts/commands/meld_highlight_theme.py (file)`, `src/shell_scripts/commands/meld_highlight_theme.py:SOURCE_SYSTEM_SUBDIRS (L48)`, `src/shell_scripts/commands/meld_highlight_theme.py:SOURCE_DIRS (L69)`, `src/shell_scripts/commands/meld_highlight_theme.py:all_schemes (L131)`, `src/shell_scripts/commands/meld_highlight_theme.py:run (L309)` |
 | **REQ-158** | `src/shell_scripts/commands/meld_highlight_theme.py (file)`, `src/shell_scripts/commands/meld_highlight_theme.py:run (L309)` |
@@ -3621,15 +3521,8 @@ version tokens start at the same output column.
 | **REQ-193** | `src/shell_scripts/commands/cargo_bootstrap_trust.py:WEBSITE_ONLY_AUTH_EVIDENCE (L104)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:_die (L216)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:_verify_crates_io_auth (L433)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:run (L624)` |
 | **REQ-194** | `src/shell_scripts/commands/cargo_bootstrap_trust.py:run (L624)` |
 | **REQ-195** | `src/shell_scripts/commands/cargo_bootstrap_trust.py:_register_trusted_publisher (L555)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py:run (L624)` |
-| **REQ-196** | `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L140)` |
-| **REQ-197** | `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L140)` |
-| **REQ-198** | `src/shell_scripts/commands/shellsetup.py (file)`, `src/shell_scripts/commands/shellsetup.py:DESTINATION_PATTERN (L75)`, `src/shell_scripts/commands/shellsetup.py:print_help (L148)`, `src/shell_scripts/commands/shellsetup.py:run (L175)` |
-| **REQ-199** | `src/shell_scripts/commands/shellsetup.py:run (L175)` |
-| **REQ-200** | `src/shell_scripts/commands/shellsetup.py (file)`, `src/shell_scripts/commands/shellsetup.py:_transfer_dotfile (L119)`, `src/shell_scripts/commands/shellsetup.py:run (L175)` |
-| **REQ-201** | `src/shell_scripts/commands/shellsetup.py (file)`, `src/shell_scripts/commands/shellsetup.py:_transfer_dotfile (L119)`, `src/shell_scripts/commands/shellsetup.py:run (L175)` |
-| **REQ-202** | `src/shell_scripts/commands/shellsetup.py (file)`, `src/shell_scripts/commands/shellsetup.py:NAME_COLUMN_WIDTH (L85)`, `src/shell_scripts/commands/shellsetup.py:OUTCOME_COPIED (L90)`, `src/shell_scripts/commands/shellsetup.py:OUTCOME_FAILED (L95)`, `src/shell_scripts/commands/shellsetup.py:OUTCOME_MISSING (L100)`, `src/shell_scripts/commands/shellsetup.py:_print_result (L103)` |
-| **REQ-203** | `src/shell_scripts/commands/shellsetup.py (file)`, `src/shell_scripts/commands/shellsetup.py:_transfer_dotfile (L119)`, `src/shell_scripts/commands/shellsetup.py:run (L175)` |
-| **REQ-204** | `src/shell_scripts/commands/shellsetup.py:print_help (L148)`, `src/shell_scripts/commands/shellsetup.py:run (L175)` |
+| **REQ-196** | `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L139)` |
+| **REQ-197** | `src/shell_scripts/core.py:HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py:print_help (L139)` |
 | **REQ-205** | `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L51)`, `src/shell_scripts/commands/shellinit.py:run (L71)` |
 | **REQ-206** | `src/shell_scripts/commands/shellinit.py (file)`, `src/shell_scripts/commands/shellinit.py:_install_dotfiles (L51)` |
 | **REQ-207** | `src/shell_scripts/commands/shellinit.py:run (L71)` |

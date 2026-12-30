@@ -50,7 +50,7 @@ PDF/DICOM utilities, development helpers, and editor integrations, exposed throu
 - PDF workflow commands for crop, merge, split, TOC cleanup, and tiling.
 - DICOM helpers (`dicom2jpg`, `dicomviewer`) and video transcoders (`video2h264`, `video2h265`).
 - Project maintenance and automation commands (`clean`, `venv`, `tests`, `doxygen`, `ubuntu-dark-theme`).
-- Desktop and network helpers (`meld-highlight-theme`, `chrome-debug`, `net`), remote shell setup (`shellsetup`), and Trusted-Publisher bootstrap automation (`npm-bootstrap-trust`, `cargo-bootstrap-trust`).
+- Desktop and network helpers (`meld-highlight-theme`, `chrome-debug`, `net`), local shell initialization (`shellinit`), and Trusted-Publisher bootstrap automation (`npm-bootstrap-trust`, `cargo-bootstrap-trust`).
 - Startup update notification with rate-limited checks against the PyPI registry.
 
 
@@ -103,7 +103,6 @@ s <command> [args...]
   - `nmcli`, `resolvectl`, `ip`, and `journalctl` for `net`.
   - `node` (>= 22.14.0) and `npm` (>= 11.15.0) for `npm-bootstrap-trust`.
   - Java runtime + PixelMed jars (+ `java-wrappers`) for DICOM commands.
-  - `scp` for `shellsetup`.
   - `rustc` (>= 1.89.0) and `cargo` (>= 1.89.0) for `cargo-bootstrap-trust`.
 
 
@@ -267,7 +266,7 @@ s --info dispatch
 | `meld-highlight-theme` | Create `<id>-highlight` Meld/GtkSourceView color schemes with red inline highlighting. |
 | `chrome-debug` | Launch Google Chrome detached with remote debugging on port 9222. |
 | `net` | Print network status (`status`) and activate/deactivate VLANs (`vlan <id> up\|down`). |
-| `shellsetup` | Copy local shell dotfiles (e.g. `.bashrc`, `.profile`) to a remote host via scp. |
+| `shellinit` | Install nine bundled shell dotfiles in `$HOME`, overwriting existing entries with those names. |
 | `npm-bootstrap-trust` | Publish a 0.0.0 placeholder with dist-tag `bootstrap` and register the GitHub Trusted Publisher. |
 | `cargo-bootstrap-trust` | Bootstrap a 0.0.0 placeholder crates.io crate and register the GitHub Trusted Publisher. |
 

@@ -130,7 +130,6 @@ HELP_SECTION_COMMANDS = (
             "chrome-debug",
             "meld-highlight-theme",
             "net",
-            "shellsetup",
             "shellinit",
         ),
     ),

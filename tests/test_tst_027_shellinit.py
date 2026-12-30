@@ -168,3 +168,21 @@ def test_bundle_contains_portable_defaults():
         assert not forbidden.search(contents), name  # nosec B101 # pytest assertion
         if name == ".ident":
             assert all(line.startswith("#") for line in contents.splitlines())  # nosec B101 # pytest assertion
+
+
+def test_cli_rejects_retired_remote_command(home, capsys, monkeypatch):
+    """@brief Route the retired remote command through unknown-command handling.
+
+    @satisfies PRJ-003, PRJ-011, REQ-002
+    """
+    monkeypatch.setattr(core, "check_for_updates", lambda _version: None)
+    monkeypatch.setattr(core, "load_runtime_config", lambda: None)
+    monkeypatch.setattr(core.sys, "argv", ["shellscripts", "shellsetup"])
+
+    assert core.main() == 1  # nosec B101 # pytest assertion
+
+    captured = capsys.readouterr()
+    assert "Unknown command: shellsetup" in captured.err  # nosec B101 # pytest assertion
+    assert "shellsetup" not in captured.out  # nosec B101 # pytest assertion
+    assert "shellinit" in captured.out  # nosec B101 # pytest assertion
+    assert list(home.iterdir()) == []  # nosec B101 # pytest assertion
