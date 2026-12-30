@@ -1,4 +1,4 @@
-# shellScripts VERSION: 0.28.0
+# shellScripts VERSION: 0.29.0
 # ~/.bash_logout: executed by bash(1) when login shell exits.
 
 # when leaving the console clear the screen to increase privacy

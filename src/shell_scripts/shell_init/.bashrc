@@ -1,4 +1,4 @@
-# shellScripts VERSION: 0.28.0
+# shellScripts VERSION: 0.29.0
 #
 # ~/.bashrc: executed by bash(1) for non-login shells.
 #

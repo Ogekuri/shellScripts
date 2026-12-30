@@ -1,5 +1,5 @@
 #!/bin/bash
-# VERSION: 0.28.0
+# VERSION: 0.29.0
 # AUTHORS: Ogekuri
 # Distribution package build pipeline for shellScripts.
 
