@@ -59,7 +59,7 @@ FORCED_REINSTALL_OPTIONS = "--force --reinstall --refresh"
 #  maps directly to REQ-066 output expectations. The
 #  `Trusted-Publisher Bootstrap Commands` section exclusively holds the
 #  `cargo-bootstrap-trust` and `npm-bootstrap-trust` command tokens.
-#  @satisfies DES-014, REQ-066, REQ-196, REQ-197
+#  @satisfies PRJ-011, DES-014, REQ-066, REQ-196, REQ-197
 HELP_SECTION_COMMANDS = (
     (
         "Edit/View Commands",
@@ -131,6 +131,7 @@ HELP_SECTION_COMMANDS = (
             "meld-highlight-theme",
             "net",
             "shellsetup",
+            "shellinit",
         ),
     ),
 )

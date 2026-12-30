@@ -1,0 +1,22 @@
+#
+# ~/.bash_info: executed by .bash_profile(1) for login shells.
+#
+
+# Display basic system and terminal information for interactive login shells.
+if [[ $- == *i* ]]; then
+    printf '\n'
+    uname -a
+    uptime
+    if command -v free >/dev/null 2>&1; then
+        free -h
+    fi
+    if command -v df >/dev/null 2>&1; then
+        df -hl
+    fi
+    if command -v screen >/dev/null 2>&1; then
+        if detached_screens=$(screen -list | grep Detached); then
+            printf '\nDetached screen sessions:\n%s\n' "$detached_screens"
+        fi
+        unset detached_screens
+    fi
+fi

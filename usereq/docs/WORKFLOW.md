@@ -463,6 +463,8 @@
       - `shellsetup.run(...)`: Transfer the declared local shell dotfiles to one validated remote destination via scp with symlink dereference and per-file outcome-plus-description evidence lines [`src/shell_scripts/commands/shellsetup.py`]
         - `shellsetup._transfer_dotfile(...)`: Execute one scp transfer of the symlink-dereferenced source path onto `<destination>:<filename>` with inherited stdin and captured stdout/stderr (external subprocess boundary) [`src/shell_scripts/commands/shellsetup.py`]
         - `require_commands(...)`: Validate the `scp` executable before transfer [`src/shell_scripts/utils.py`]
+      - `shellinit.run(...)`: Show help or initialize the current home from the bundled shell dotfiles, reporting installation failures [`src/shell_scripts/commands/shellinit.py`]
+        - `shellinit._install_dotfiles(...)`: Stage all package resources under the current home and atomically replace each destination entry [`src/shell_scripts/commands/shellinit.py`]
       - `cargo_bootstrap_trust.run(...)`: Execute the five-phase crates.io bootstrap and GitHub trusted-publisher pipeline with fail-fast gates and temporary-directory cleanup [`src/shell_scripts/commands/cargo_bootstrap_trust.py`]
         - `cargo_bootstrap_trust._validate_inputs(...)`: Validate crate name, GitHub owner/repo token, and bare workflow filename [`src/shell_scripts/commands/cargo_bootstrap_trust.py`]
           - `cargo_bootstrap_trust._die(...)`: Print the `[ERROR]` line and terminate with exit code 1 [`src/shell_scripts/commands/cargo_bootstrap_trust.py`]
@@ -518,6 +520,7 @@
   - Terminal boundary: ANSI control-sequence writes for legacy+xterm mouse-mode disable (`?9l`, `?1000l`, `?1001l`, `?1002l`, `?1003l`, `?1004l`, `?1005l`, `?1006l`, `?1007l`, `?1015l`, `?1016l`) and best-effort `termios`/`stty sane` restoration.
   - Process-replacement boundary: none; launcher-style commands now execute external tools via `subprocess.run`.
   - File-system boundary: local cache/config writes including `~/.config/shellScripts/config.json`, temporary files/directories, PDF intermediate artifacts, and venv creation/removal.
+  - Package-resource and file-system boundary: `shellinit` reads bundled dotfiles with `importlib.resources` and stages and replaces configuration entries in the current home directory.
   - Environment boundary: modifies/selects env keys including `QT_QPA_PLATFORMTHEME`, `PYTHONPATH`; reads environment variables for `--set` `$NAME` value acquisition.
 
 ### `PROC:release-pypi`

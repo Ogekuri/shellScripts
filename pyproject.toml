@@ -46,4 +46,4 @@ where = ["src"]
 include = ["shell_scripts", "shell_scripts.*"]
 
 [tool.setuptools.package-data]
-shell_scripts = ["*.py"]
+shell_scripts = ["*.py", "shell_init/.*"]

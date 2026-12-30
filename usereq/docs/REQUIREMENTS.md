@@ -101,6 +101,7 @@ Repository structure (evidence-oriented view, depth-limited):
 - **PRJ-008**: MUST expose subcommands `meld-highlight-theme`, `chrome-debug`, `net`, and `npm-bootstrap-trust` as Python ports of the legacy bash scripts with equivalent generations and behavior.
 - **PRJ-009**: MUST expose subcommand `cargo-bootstrap-trust` that bootstraps a placeholder crates.io crate and registers its GitHub trusted publisher through the same five-phase fail-fast pipeline philosophy as `npm-bootstrap-trust`.
 - **PRJ-010**: MUST expose subcommand `shellsetup` that transfers the declared local shell dotfiles to one remote destination, overwriting the remote files via scp.
+- **PRJ-011**: MUST expose the local shell configuration command `shellinit` under OS Commands.
 
 ### 2.2 Project Constraints
 - **CTN-001**: MUST target Python runtime version 3.11 or newer.
@@ -184,6 +185,8 @@ Repository structure (evidence-oriented view, depth-limited):
 - **DES-075**: MUST fail the pre-release source static-check when the `cli-usereq` executable is not resolvable in the system `PATH`.
 - **DES-076**: MUST register command token `shellsetup` in the static command registry mapping to module `shellsetup` with lazy import.
 - **DES-077**: MUST declare every transferred dotfile as one immutable record binding the dotfile name to its English function description, single source for transfer order and evidence output.
+- **DES-078**: MUST register `shellinit` in the lazy command registry and load its dotfiles from package resources included in both the wheel and source distribution.
+- **DES-079**: MUST bundle `.bash_aliases`, `.bash_info`, `.bash_logout`, `.bash_profile`, `.bashrc`, `.dir_colors`, `.ident`, `.profile`, and `.selected_editor` without credentials, private keys, personal identity values, or hardcoded user or home paths.
 
 No explicit performance optimizations identified.
 
@@ -357,6 +360,10 @@ No explicit performance optimizations identified.
 - **REQ-202**: MUST print one `shellsetup` evidence line per declared dotfile containing the dotfile name, an outcome token (`OK`, `FAILED`, or `MISSING`), and its declared English function description.
 - **REQ-203**: MUST return code `0` only when every declared `shellsetup` dotfile transfer succeeds and code `1` when any dotfile is missing locally or its transfer fails.
 - **REQ-204**: MUST print `shellsetup` command-specific help and return code `0` when the command is invoked with `-h` or `--help`.
+- **REQ-205**: MUST install every bundled dotfile under its original name in the current home directory on argumentless `shellinit` invocation.
+- **REQ-206**: MUST stage all dotfiles before replacement and atomically replace each destination entry without writing through existing symbolic links or hard links.
+- **REQ-207**: MUST return code `1` with an English diagnostic on invalid arguments, unreadable bundle resources, or installation failures.
+- **REQ-208**: MUST return code `0` on successful installation or when displaying requested command help, and MUST display the overwrite behavior in help.
 
 ## 4. Test Requirements
 
@@ -397,6 +404,7 @@ The `shellsetup` pipeline introduced by PRJ-010 (REQ-198 through REQ-204) has no
 - **TST-024**: MUST verify REQ-187 via monkeypatched crates.io HTTP boundaries, passing only if HTTP 403 carrying the website-only detail authenticates, HTTP 401 and any other failure abort with the cargo login hint.
 - **TST-025**: MUST verify REQ-191, REQ-194, and REQ-195 via monkeypatched crates.io HTTP boundaries, passing only if the create request URL, method, and wrapped payload match the real trusted-publishing API and failures abort.
 - **TST-026**: MUST verify DES-071 through DES-073 by rendering the shared box-table renderer output and `--print` output on an isolated HOME directory, passing only if corner, border, and header-separator glyphs match the declared sets.
+- **TST-027**: MUST verify `shellinit` help, overwrite and link handling, resource and destination failures, and bundle portability using temporary home directories.
 
 ## 5. Evidence
 
