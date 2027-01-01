@@ -210,7 +210,7 @@ def test_reports_versions_and_preserves_equal_or_newer_dotfiles(home, capsys):
 
     bundle = files("shell_scripts").joinpath("shell_init")
     captured = capsys.readouterr().out.splitlines()
-    assert captured[:-1] == [  # nosec B101 # pytest assertion
+    assert captured[: len(_DOTFILES)] == [  # nosec B101 # pytest assertion
         f".bash_aliases: 0.0.0 -> {__version__} (updated)",
         f".bash_info: {__version__} -> {__version__} (skipped)",
         f".bash_logout: {newer} -> {newer} (skipped)",
@@ -221,7 +221,8 @@ def test_reports_versions_and_preserves_equal_or_newer_dotfiles(home, capsys):
         f".profile: missing -> {__version__} (installed)",
         f".selected_editor: missing -> {__version__} (installed)",
     ]
-    assert "Installed 7" in captured[-1]  # nosec B101 # pytest assertion
+    assert "Installed 7" in captured[len(_DOTFILES)]  # nosec B101 # pytest assertion
+    assert captured[len(_DOTFILES) + 1 :] == ["Open a new terminal or run '. ~/.bashrc' to load the installed configuration."]  # nosec B101 # pytest assertion
     assert (home / ".bash_info").read_text() == same_content  # nosec B101 # pytest assertion
     assert (home / ".bash_logout").read_text() == newer_content  # nosec B101 # pytest assertion
     assert not (home / ".bashrc").is_symlink()  # nosec B101 # pytest assertion
@@ -231,9 +232,9 @@ def test_reports_versions_and_preserves_equal_or_newer_dotfiles(home, capsys):
 
     assert shellinit.run([]) == 0  # nosec B101 # pytest assertion
     second_run = capsys.readouterr().out.splitlines()
-    assert all(line.endswith("(skipped)") for line in second_run[:-1])  # nosec B101 # pytest assertion
-    assert len(second_run[:-1]) == len(_DOTFILES)  # nosec B101 # pytest assertion
-    assert "Installed 0" in second_run[-1]  # nosec B101 # pytest assertion
+    assert all(line.endswith("(skipped)") for line in second_run[: len(_DOTFILES)])  # nosec B101 # pytest assertion
+    assert "Installed 0" in second_run[len(_DOTFILES)]  # nosec B101 # pytest assertion
+    assert second_run[len(_DOTFILES) + 1 :] == ["Open a new terminal or run '. ~/.bashrc' to load the installed configuration."]  # nosec B101 # pytest assertion
 
 
 def test_rejects_malformed_local_version_before_installing(home, capsys):

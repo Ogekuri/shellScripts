@@ -448,17 +448,19 @@
 |`_clean_one`|fn|priv|73-165|||
 |`run`|fn|pub|166-179|||
 
-## `src/shell_scripts/commands/shellinit.py` (Python, 169L, 6 symbols)
-> Imports: `os`, `re`, `stat`, `contextlib import ExitStack`, `importlib.resources import files`, `pathlib import Path`, `tempfile import TemporaryDirectory`, `shell_scripts import __version__`, `shell_scripts.utils import print_error, print_success`, `shell_scripts.version_check import _compare_versions`
+## `src/shell_scripts/commands/shellinit.py` (Python, 213L, 8 symbols)
+> Imports: `os`, `re`, `stat`, `contextlib import ExitStack`, `importlib.resources import files`, `pathlib import Path`, `tempfile import TemporaryDirectory`, `shell_scripts import __version__`, `shell_scripts.utils import print_error, print_success, pr...`, `shell_scripts.version_check import _compare_versions`
 
 | Symbol | Kind | Vis | Lines | Brief | Satisfies |
 |---|---|---|---|---|---|
 |`DESCRIPTION`|var|pub|23|Command description displayed in global CLI help.|PRJ-011|
-|`print_help`|fn|pub|45-62|Package resource names and their corresponding home directory names.|DES-079, REQ-205, PRJ-011, REQ-208|
-|`_read_version`|fn|priv|63-76|Parse a first-line release comment or return the migration label.|DES-080, REQ-205, REQ-207, REQ-209, REQ-210|
-|`_local_version`|fn|priv|77-101|Inspect a local version without following a symbolic link.|REQ-205, REQ-206, REQ-207, REQ-210|
-|`_install_dotfiles`|fn|priv|102-145|Validate the bundle, stage updates, and report completed operations.|DES-078, DES-080, REQ-205, REQ-206, REQ-207, REQ-209, REQ-210|
-|`run`|fn|pub|146-169|Install selected dotfiles on an argumentless invocation or show help.|PRJ-011, REQ-205, REQ-207, REQ-208, REQ-210|
+|`print_help`|fn|pub|60-77|Package resource names and their corresponding home directory names.|DES-079, REQ-205, PRJ-011, REQ-208|
+|`_read_version`|fn|priv|78-91|Parse a first-line release comment or return the migration label.|DES-080, REQ-205, REQ-207, REQ-209, REQ-210|
+|`_local_version`|fn|priv|92-116|Inspect a local version without following a symbolic link.|REQ-205, REQ-206, REQ-207, REQ-210|
+|`_is_on_path`|fn|priv|117-129|Test whether one directory is listed in a `PATH` search value.|REQ-213|
+|`_print_activation_hint`|fn|priv|130-144|Print the activation hint and warn when the user bin directory is off `PATH`.|PRJ-012, REQ-212, REQ-213|
+|`_install_dotfiles`|fn|priv|145-188|Validate the bundle, stage updates, and report completed operations.|DES-078, DES-080, REQ-205, REQ-206, REQ-207, REQ-209, REQ-210|
+|`run`|fn|pub|189-213|Install selected dotfiles on an argumentless invocation or show help.|PRJ-011, REQ-205, REQ-207, REQ-208, REQ-210, REQ-212, REQ-213|
 
 ## `src/shell_scripts/commands/tests_cmd.py` (Python, 86L, 4 symbols)
 > Imports: `os`, `subprocess  # nosec B404 # intentional subprocess delegation`, `sys`, `shell_scripts.utils import (`
@@ -771,14 +773,15 @@
 | `DES-071` | `src/shell_scripts/config_cli.py#_row (L682-693)` |
 | `DES-072` | `src/shell_scripts/config_cli.py#_row (L682-693)` |
 | `DES-073` | `src/shell_scripts/config_cli.py#_row (L682-693)` |
-| `DES-078` | `src/shell_scripts/commands/__init__.py#get_command (L55-70)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L102-145)` |
-| `DES-079` | `src/shell_scripts/commands/shellinit.py#print_help (L45-62)` |
-| `DES-080` | `src/shell_scripts/commands/shellinit.py#_read_version (L63-76)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L102-145)` |
+| `DES-078` | `src/shell_scripts/commands/__init__.py#get_command (L55-70)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L145-188)` |
+| `DES-079` | `src/shell_scripts/commands/shellinit.py#print_help (L60-77)` |
+| `DES-080` | `src/shell_scripts/commands/shellinit.py#_read_version (L78-91)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L145-188)` |
 | `PRJ-001` | `src/shell_scripts/commands/__init__.py#get_command (L55-70)`, `src/shell_scripts/core.py#main (L306-407)` |
 | `PRJ-002` | `src/shell_scripts/commands/__init__.py#get_all_commands (L71-85)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py#print_help (L603-623)`, `src/shell_scripts/commands/chrome_debug.py#print_help (L33-51)`, `src/shell_scripts/commands/meld_highlight_theme.py#print_help (L286-308)`, `src/shell_scripts/commands/net_cmd.py#print_help (L232-251)`, `src/shell_scripts/commands/npm_bootstrap_trust.py#print_help (L255-275)`, `src/shell_scripts/commands/video2h264.py#DESCRIPTION (L21)`, `src/shell_scripts/commands/video2h265.py#DESCRIPTION (L21)`, `src/shell_scripts/core.py#print_help (L140-210)` |
 | `PRJ-003` | `src/shell_scripts/commands/__init__.py#get_command (L55-70)` |
 | `PRJ-004` | `src/shell_scripts/version_check.py#_parse_version (L161-174)`, `src/shell_scripts/version_check.py#_compare_versions (L175-192)`, `src/shell_scripts/version_check.py#fetch_pypi_latest_version (L218-238)`, `src/shell_scripts/version_check.py#check_for_updates (L317-352)` |
-| `PRJ-011` | `src/shell_scripts/commands/__init__.py#get_command (L55-70)`, `src/shell_scripts/commands/shellinit.py#DESCRIPTION (L23)`, `src/shell_scripts/commands/shellinit.py#print_help (L45-62)`, `src/shell_scripts/commands/shellinit.py#run (L146-169)`, `src/shell_scripts/core.py#HELP_SECTION_COMMANDS (L63)` |
+| `PRJ-011` | `src/shell_scripts/commands/__init__.py#get_command (L55-70)`, `src/shell_scripts/commands/shellinit.py#DESCRIPTION (L23)`, `src/shell_scripts/commands/shellinit.py#print_help (L60-77)`, `src/shell_scripts/commands/shellinit.py#run (L189-213)`, `src/shell_scripts/core.py#HELP_SECTION_COMMANDS (L63)` |
+| `PRJ-012` | `src/shell_scripts/commands/shellinit.py#_print_activation_hint (L130-144)` |
 | `REQ-001` | `src/shell_scripts/core.py#print_help (L140-210)`, `src/shell_scripts/core.py#main (L306-407)` |
 | `REQ-002` | `src/shell_scripts/core.py#print_help (L140-210)`, `src/shell_scripts/core.py#main (L306-407)` |
 | `REQ-003` | `src/shell_scripts/core.py#main (L306-407)`, `src/shell_scripts/version_check.py#_is_forced_version_check (L86-98)`, `src/shell_scripts/version_check.py#_should_check (L139-160)`, `src/shell_scripts/version_check.py#print_remote_latest_versions (L287-316)`, `src/shell_scripts/version_check.py#check_for_updates (L317-352)` |
@@ -911,16 +914,18 @@
 | `REQ-195` | `src/shell_scripts/commands/cargo_bootstrap_trust.py#_register_trusted_publisher (L555-602)`, `src/shell_scripts/commands/cargo_bootstrap_trust.py#run (L624-701)` |
 | `REQ-196` | `src/shell_scripts/core.py#HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py#print_help (L140-210)` |
 | `REQ-197` | `src/shell_scripts/core.py#HELP_SECTION_COMMANDS (L63)`, `src/shell_scripts/core.py#print_help (L140-210)` |
-| `REQ-205` | `src/shell_scripts/commands/shellinit.py#print_help (L45-62)`, `src/shell_scripts/commands/shellinit.py#_read_version (L63-76)`, `src/shell_scripts/commands/shellinit.py#_local_version (L77-101)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L102-145)`, `src/shell_scripts/commands/shellinit.py#run (L146-169)` |
-| `REQ-206` | `src/shell_scripts/commands/shellinit.py#_local_version (L77-101)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L102-145)` |
-| `REQ-207` | `src/shell_scripts/commands/shellinit.py#_read_version (L63-76)`, `src/shell_scripts/commands/shellinit.py#_local_version (L77-101)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L102-145)`, `src/shell_scripts/commands/shellinit.py#run (L146-169)` |
-| `REQ-208` | `src/shell_scripts/commands/shellinit.py#print_help (L45-62)`, `src/shell_scripts/commands/shellinit.py#run (L146-169)` |
-| `REQ-209` | `src/shell_scripts/commands/shellinit.py#_read_version (L63-76)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L102-145)` |
-| `REQ-210` | `src/shell_scripts/commands/shellinit.py#_read_version (L63-76)`, `src/shell_scripts/commands/shellinit.py#_local_version (L77-101)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L102-145)`, `src/shell_scripts/commands/shellinit.py#run (L146-169)` |
+| `REQ-205` | `src/shell_scripts/commands/shellinit.py#print_help (L60-77)`, `src/shell_scripts/commands/shellinit.py#_read_version (L78-91)`, `src/shell_scripts/commands/shellinit.py#_local_version (L92-116)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L145-188)`, `src/shell_scripts/commands/shellinit.py#run (L189-213)` |
+| `REQ-206` | `src/shell_scripts/commands/shellinit.py#_local_version (L92-116)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L145-188)` |
+| `REQ-207` | `src/shell_scripts/commands/shellinit.py#_read_version (L78-91)`, `src/shell_scripts/commands/shellinit.py#_local_version (L92-116)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L145-188)`, `src/shell_scripts/commands/shellinit.py#run (L189-213)` |
+| `REQ-208` | `src/shell_scripts/commands/shellinit.py#print_help (L60-77)`, `src/shell_scripts/commands/shellinit.py#run (L189-213)` |
+| `REQ-209` | `src/shell_scripts/commands/shellinit.py#_read_version (L78-91)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L145-188)` |
+| `REQ-210` | `src/shell_scripts/commands/shellinit.py#_read_version (L78-91)`, `src/shell_scripts/commands/shellinit.py#_local_version (L92-116)`, `src/shell_scripts/commands/shellinit.py#_install_dotfiles (L145-188)`, `src/shell_scripts/commands/shellinit.py#run (L189-213)` |
 | `REQ-211` | `src/shell_scripts/commands/__init__.py#get_command (L55-70)`, `src/shell_scripts/commands/__init__.py#get_all_commands (L71-85)`, `src/shell_scripts/commands/_yolo_common.py#run_yolo_cli (L169-189)`, `src/shell_scripts/commands/vibe.py#SPEC (L23)`, `src/shell_scripts/commands/vibe.py#run (L39-50)` |
+| `REQ-212` | `src/shell_scripts/commands/shellinit.py#_print_activation_hint (L130-144)`, `src/shell_scripts/commands/shellinit.py#run (L189-213)` |
+| `REQ-213` | `src/shell_scripts/commands/shellinit.py#_is_on_path (L117-129)`, `src/shell_scripts/commands/shellinit.py#_print_activation_hint (L130-144)`, `src/shell_scripts/commands/shellinit.py#run (L189-213)` |
 
-### Uncovered SRS Requirements (118)
-`CTN-001`, `CTN-002`, `CTN-005`, `CTN-006`, `CTN-007`, `DES-009`, `DES-010`, `DES-015`, `DES-016`, `DES-017`, `DES-021`, `DES-022`, `DES-023`, `DES-024`, `DES-025`, `DES-026`, `DES-027`, `DES-031`, `DES-035`, `DES-040`, `DES-041`, `DES-042`, `DES-043`, `DES-044`, `DES-045`, `DES-046`, `DES-047`, `DES-048`, `DES-049`, `DES-050`, `DES-051`, `DES-052`, `DES-053`, `DES-057`, `DES-058`, `DES-060`, `DES-061`, `DES-062`, `DES-063`, `DES-064`, `DES-065`, `DES-066`, `DES-067`, `DES-068`, `DES-070`, `DES-074`, `DES-075`, `DES-076`, `DES-077`, `PRJ-005`, `PRJ-006`, `PRJ-007`, `PRJ-008`, `PRJ-009`, `PRJ-010`, `REQ-013`, `REQ-027`, `REQ-028`, `REQ-030`, `REQ-033`, `REQ-034`, `REQ-035`, `REQ-079`, `REQ-080`, `REQ-081`, `REQ-082`, `REQ-134`, `REQ-135`, `REQ-136`, `REQ-137`, `REQ-138`, `REQ-139`, `REQ-140`, `REQ-141`, `REQ-142`, `REQ-143`, `REQ-144`, `REQ-145`, `REQ-146`, `REQ-148`, `REQ-149`, `REQ-150`, `REQ-151`, `REQ-152`, `REQ-153`, `REQ-154`, `REQ-155`, `REQ-198`, `REQ-199`, `REQ-200`, `REQ-201`, `REQ-202`, `REQ-203`, `REQ-204`, `TST-001`, `TST-002`, `TST-004`, `TST-005`, `TST-006`, `TST-007`, `TST-008`, `TST-009`, `TST-011`, `TST-012`, `TST-013`, `TST-014`, `TST-015`, `TST-017`, `TST-018`, `TST-020`, `TST-021`, `TST-022`, `TST-023`, `TST-024`, `TST-025`, `TST-026`, `TST-027`, `TST-028`
+### Uncovered SRS Requirements (120)
+`CTN-001`, `CTN-002`, `CTN-005`, `CTN-006`, `CTN-007`, `DES-009`, `DES-010`, `DES-015`, `DES-016`, `DES-017`, `DES-021`, `DES-022`, `DES-023`, `DES-024`, `DES-025`, `DES-026`, `DES-027`, `DES-031`, `DES-035`, `DES-040`, `DES-041`, `DES-042`, `DES-043`, `DES-044`, `DES-045`, `DES-046`, `DES-047`, `DES-048`, `DES-049`, `DES-050`, `DES-051`, `DES-052`, `DES-053`, `DES-057`, `DES-058`, `DES-060`, `DES-061`, `DES-062`, `DES-063`, `DES-064`, `DES-065`, `DES-066`, `DES-067`, `DES-068`, `DES-070`, `DES-074`, `DES-075`, `DES-076`, `DES-077`, `DES-081`, `PRJ-005`, `PRJ-006`, `PRJ-007`, `PRJ-008`, `PRJ-009`, `PRJ-010`, `REQ-013`, `REQ-027`, `REQ-028`, `REQ-030`, `REQ-033`, `REQ-034`, `REQ-035`, `REQ-079`, `REQ-080`, `REQ-081`, `REQ-082`, `REQ-134`, `REQ-135`, `REQ-136`, `REQ-137`, `REQ-138`, `REQ-139`, `REQ-140`, `REQ-141`, `REQ-142`, `REQ-143`, `REQ-144`, `REQ-145`, `REQ-146`, `REQ-148`, `REQ-149`, `REQ-150`, `REQ-151`, `REQ-152`, `REQ-153`, `REQ-154`, `REQ-155`, `REQ-198`, `REQ-199`, `REQ-200`, `REQ-201`, `REQ-202`, `REQ-203`, `REQ-204`, `TST-001`, `TST-002`, `TST-004`, `TST-005`, `TST-006`, `TST-007`, `TST-008`, `TST-009`, `TST-011`, `TST-012`, `TST-013`, `TST-014`, `TST-015`, `TST-017`, `TST-018`, `TST-020`, `TST-021`, `TST-022`, `TST-023`, `TST-024`, `TST-025`, `TST-026`, `TST-027`, `TST-028`, `TST-029`
 
 ### Orphan `@satisfies` IDs (2)
 - `REQ-068`: `src/shell_scripts/core.py#print_help (L140-210)`, `src/shell_scripts/core.py#main (L306-407)`

@@ -463,12 +463,14 @@
         - `net_cmd.cmd_vlan(...)`: Activate or deactivate `vlan<id>` via `sudo nmcli` with return-code propagation [`src/shell_scripts/commands/net_cmd.py`]
           - `net_cmd._print_vlan_addresses(...)`: Print current VLAN address blocks with two context lines [`src/shell_scripts/commands/net_cmd.py`]
         - `net_cmd.print_usage(...)`: Print the English command usage block [`src/shell_scripts/commands/net_cmd.py`]
-      - `shellinit.run(...)`: Show help or apply the bundled dotfiles and report each completed before-to-after version outcome [`src/shell_scripts/commands/shellinit.py`]
+      - `shellinit.run(...)`: Show help or install the bundled dotfiles, report each version outcome, and print the activation hint [`src/shell_scripts/commands/shellinit.py`]
         - `shellinit._install_dotfiles(...)`: Validate every bundled version against the package release, decide which local entries need updates, stage them in the current home, and atomically replace selected entries [`src/shell_scripts/commands/shellinit.py`]
           - `shellinit._read_version(...)`: Parse the release version from the first line of each bundled dotfile [`src/shell_scripts/commands/shellinit.py`]
           - `shellinit._local_version(...)`: Detect missing entries and links, reject unsafe destination types, and read the header of a regular file [`src/shell_scripts/commands/shellinit.py`]
             - `shellinit._read_version(...)`: Parse the installed release comment or recognize an unversioned local file [`src/shell_scripts/commands/shellinit.py`]
           - `_compare_versions(...)`: Compare numeric release triplets to preserve local dotfiles with equal or higher versions [`src/shell_scripts/version_check.py`]
+        - `shellinit._print_activation_hint(...)`: Print the English activation hint and warn when the home `.local/bin` directory exists but is missing from `PATH` [`src/shell_scripts/commands/shellinit.py`]
+          - `shellinit._is_on_path(...)`: Test whether one directory equals an entry of the `PATH` search value [`src/shell_scripts/commands/shellinit.py`]
       - `cargo_bootstrap_trust.run(...)`: Execute the five-phase crates.io bootstrap and GitHub trusted-publisher pipeline with fail-fast gates and temporary-directory cleanup [`src/shell_scripts/commands/cargo_bootstrap_trust.py`]
         - `cargo_bootstrap_trust._validate_inputs(...)`: Validate crate name, GitHub owner/repo token, and bare workflow filename [`src/shell_scripts/commands/cargo_bootstrap_trust.py`]
           - `cargo_bootstrap_trust._die(...)`: Print the `[ERROR]` line and terminate with exit code 1 [`src/shell_scripts/commands/cargo_bootstrap_trust.py`]
@@ -524,8 +526,8 @@
   - Terminal boundary: ANSI control-sequence writes for legacy+xterm mouse-mode disable (`?9l`, `?1000l`, `?1001l`, `?1002l`, `?1003l`, `?1004l`, `?1005l`, `?1006l`, `?1007l`, `?1015l`, `?1016l`) and best-effort `termios`/`stty sane` restoration.
   - Process-replacement boundary: none; launcher-style commands now execute external tools via `subprocess.run`.
   - File-system boundary: local cache/config writes including `~/.config/shellScripts/config.json`, temporary files/directories, PDF intermediate artifacts, and venv creation/removal.
-  - Package-resource and file-system boundary: `shellinit` reads the bundled release headers with `importlib.resources`, reads local headers from regular files without following symbolic links, and stages and replaces selected entries in the current home.
-  - Environment boundary: modifies/selects env keys including `QT_QPA_PLATFORMTHEME`, `PYTHONPATH`; reads environment variables for `--set` `$NAME` value acquisition.
+  - Package-resource and file-system boundary: `shellinit` reads the bundled release headers with `importlib.resources`, reads local headers from regular files without following symbolic links, stages and replaces selected entries in the current home, and probes the home `.local/bin` directory for the activation warning; the bundled `.bashrc` replicates the `.profile` local tool-directory `PATH` loop for non-login shells.
+  - Environment boundary: modifies/selects env keys including `QT_QPA_PLATFORMTHEME`, `PYTHONPATH`; reads environment variables for `--set` `$NAME` value acquisition and reads `PATH` for the `shellinit` off-PATH warning.
 
 ### `PROC:release-pypi`
 

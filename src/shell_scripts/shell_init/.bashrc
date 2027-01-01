@@ -11,6 +11,21 @@
 # and execute commands from file instead of /etc/bash.bashrc and ~/.bashrc.
 #
 
+# Add existing local tool directories once, also for non-login shells: graphical
+# terminals (GNOME Terminal by default) never read ~/.profile, so ~/.local/bin
+# created by `uv tool install` is added here. Idempotent with ~/.profile.
+for shell_bin in /usr/local/bin "$HOME/.npm-global/bin" "$HOME/.opencode/bin" \
+    "$HOME/.cargo/bin" "$HOME/.local/bin" "$HOME/bin"; do
+    if [ -d "$shell_bin" ]; then
+        case :$PATH: in
+            *":$shell_bin:"*) ;;
+            *) PATH="$shell_bin${PATH:+:$PATH}" ;;
+        esac
+    fi
+done
+unset shell_bin
+export PATH
+
 # If running interactively, then:
 if [[ $- == *i* ]]; then
 

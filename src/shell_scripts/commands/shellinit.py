@@ -2,7 +2,7 @@
 
 @details Compare local and bundled versions before staging updates in the home
 directory, then atomically replace selected entries on the same filesystem.
-@satisfies PRJ-011, DES-078, DES-079, DES-080, REQ-205, REQ-206, REQ-209, REQ-210
+@satisfies PRJ-011, PRJ-012, DES-078, DES-079, DES-080, REQ-205, REQ-206, REQ-209, REQ-210, REQ-212, REQ-213
 """
 
 import os
@@ -14,13 +14,28 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from shell_scripts import __version__
-from shell_scripts.utils import print_error, print_success
+from shell_scripts.utils import print_error, print_success, print_warn
 from shell_scripts.version_check import _compare_versions
 
 ## @var DESCRIPTION
 #  @brief Command description displayed in global CLI help.
 #  @satisfies PRJ-011
 DESCRIPTION = "Install or update bundled shell dotfiles in your home directory."
+
+## @var _USER_BIN_DIR
+#  @brief Home-relative directory receiving the `uv tool install` console scripts.
+#  @satisfies PRJ-012, REQ-213
+_USER_BIN_DIR = ".local/bin"
+
+## @var _ACTIVATION_HINT
+#  @brief English guidance printed after a successful run.
+#  @satisfies REQ-212
+_ACTIVATION_HINT = "Open a new terminal or run '. ~/.bashrc' to load the installed configuration."
+
+## @var _OFF_PATH_WARNING
+#  @brief English warning template naming the user bin directory missing from `PATH`.
+#  @satisfies REQ-213
+_OFF_PATH_WARNING = "{} is not on your PATH; open a new terminal or run '. ~/.bashrc' to add it."
 
 ## @var _DOTFILES
 #  @brief Package resource names and their corresponding home directory names.
@@ -99,6 +114,34 @@ def _local_version(destination: Path) -> str:
         return _read_version(current.readline(_HEADER_LIMIT), str(destination))
 
 
+def _is_on_path(directory: Path, search_path: str) -> bool:
+    """@brief Test whether one directory is listed in a `PATH` search value.
+
+    @details Compares each entry lexically after path normalization; empty entries
+    denoting the current directory never match. Time complexity O(n) over n entries.
+    @param directory {Path} Directory to look up.
+    @param search_path {str} Raw `os.pathsep`-separated search path value.
+    @return {bool} True when one entry equals `directory`.
+    @satisfies REQ-213
+    """
+    return any(entry and Path(entry) == directory for entry in search_path.split(os.pathsep))
+
+
+def _print_activation_hint(home: Path) -> None:
+    """@brief Print the activation hint and warn when the user bin directory is off `PATH`.
+
+    @details Reads `PATH` from the process environment; writes the hint to stdout and
+    the warning to stderr, and stays silent when the directory is absent or already on `PATH`.
+    @param home {Path} Home directory receiving the installed dotfiles.
+    @return {None} Writes to stdout and stderr.
+    @satisfies PRJ-012, REQ-212, REQ-213
+    """
+    print(_ACTIVATION_HINT)
+    user_bin = home / _USER_BIN_DIR
+    if os.path.isdir(user_bin) and not _is_on_path(user_bin, os.environ.get("PATH", "")):
+        print_warn(_OFF_PATH_WARNING.format(user_bin))
+
+
 def _install_dotfiles(home: Path) -> int:
     """@brief Validate the bundle, stage updates, and report completed operations.
 
@@ -148,7 +191,7 @@ def run(args: list[str]) -> int:
 
     @param args {list[str]} Optional command help flag.
     @return {int} Zero for successful installation or help, one for an error.
-    @satisfies PRJ-011, REQ-205, REQ-207, REQ-208, REQ-210
+    @satisfies PRJ-011, REQ-205, REQ-207, REQ-208, REQ-210, REQ-212, REQ-213
     """
     if args in (["-h"], ["--help"]):
         print_help(__version__)
@@ -166,4 +209,5 @@ def run(args: list[str]) -> int:
         return 1
 
     print_success(f"Installed {installed_count} shell configuration files in {home}.")
+    _print_activation_hint(home)
     return 0

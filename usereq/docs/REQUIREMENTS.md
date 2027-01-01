@@ -1,8 +1,8 @@
 ---
 title: "shellScripts Requirements"
 description: Software requirements specification
-version: "0.35.0"
-date: "2027-01-01T15:06:59Z"
+version: "0.36.0"
+date: "2027-01-01T16:59:54Z"
 author: "Auto-generated from repository evidence"
 scope:
   paths:
@@ -102,6 +102,7 @@ Repository structure (evidence-oriented view, depth-limited):
 - **PRJ-009**: MUST expose subcommand `cargo-bootstrap-trust` that bootstraps a placeholder crates.io crate and registers its GitHub trusted publisher through the same five-phase fail-fast pipeline philosophy as `npm-bootstrap-trust`.
 - **PRJ-010**: [REMOVED] Remote shell dotfile setup.
 - **PRJ-011**: MUST expose the local shell configuration command `shellinit` under OS Commands.
+- **PRJ-012**: MUST make the `shellscripts` and `s` executables under `<home>/.local/bin` reachable from non-login interactive shells through the bundled `.bashrc` installed by `shellinit`.
 
 ### 2.2 Project Constraints
 - **CTN-001**: MUST target Python runtime version 3.11 or newer.
@@ -188,6 +189,7 @@ Repository structure (evidence-oriented view, depth-limited):
 - **DES-078**: MUST register `shellinit` in the lazy command registry and load its dotfiles from package resources included in both the wheel and source distribution.
 - **DES-079**: MUST bundle `.bash_aliases`, `.bash_info`, `.bash_logout`, `.bash_profile`, `.bashrc`, `.dir_colors`, `.ident`, `.profile`, and `.selected_editor` without credentials, private keys, personal identity values, or hardcoded user or home paths.
 - **DES-080**: MUST place the package release in the first-line comment `# shellScripts VERSION: X.Y.Z` in every bundled dotfile and configure `.galias.conf` to bump each comment.
+- **DES-081**: MUST replicate the `.profile` local tool-directory `PATH` loop in the bundled `.bashrc` outside its interactive block, keeping it idempotent so non-login shells gain `$HOME/.local/bin` without duplicates.
 
 No explicit performance optimizations identified.
 
@@ -368,6 +370,8 @@ No explicit performance optimizations identified.
 - **REQ-209**: MUST validate the version of every bundled dotfile against the package version before replacing any destination.
 - **REQ-210**: MUST report the before and after versions and outcome for each dotfile on success, identifying missing entries as `missing` and unversioned files and symbolic links as `unknown`.
 - **REQ-211**: MUST execute `vibe --yolo` in `vibe` to launch the Mistral Vibe CLI through the shared YOLO CLI launcher via `subprocess.run` with inherited stdio and blocking wait.
+- **REQ-212**: MUST print an English activation hint after a successful `shellinit` run directing the user to open a new terminal or source `~/.bashrc`.
+- **REQ-213**: MUST print an English warning naming `<home>/.local/bin` when that directory exists and is absent from `PATH` after a successful `shellinit` run.
 
 ## 4. Test Requirements
 
@@ -385,6 +389,7 @@ The four ported commands introduced by PRJ-008 are covered by `tests/test_tst_02
 The `cargo-bootstrap-trust` pipeline introduced by PRJ-009 and DES-070 (REQ-182 through REQ-195) is covered by `tests/test_tst_023_cargo_bootstrap_trust.py`, which verifies the REQ-186 crates.io token-source resolution order (environment variable, TOML `credentials.toml`, legacy JSON `credentials`) on isolated `CARGO_HOME` fixture directories, the REQ-187 `/me` response classification (the upstream website-only 403 detail authenticates, HTTP 401 and other failures abort) through monkeypatched HTTP boundaries, and the REQ-191/REQ-194/REQ-195 trusted-publishing contract (create `POST` URL, method, and wrapped `github_config` payload, list-endpoint printing, HTTP 404 and 422 aborts) through monkeypatched `urllib` boundaries; its `cargo` subprocess boundaries remain untested.
 TST-027 verifies the bundled versions and release rule, installation decisions and result lines, and filesystem failures on isolated home directories. The CLI suite also verifies rejection of the retired remote command.
 The `vibe` YOLO launcher (REQ-211) is covered by `tests/test_tst_028_vibe_command.py`, which verifies the `vibe --yolo` argv vector, executable resolution, inherited stdio, propagated return codes, and registry and global-help exposure through monkeypatched subprocess boundaries.
+The non-login `PATH` activation introduced by PRJ-012 and DES-081 plus the `shellinit` activation hint and warning (REQ-212, REQ-213) are covered by `tests/test_tst_029_shellinit_activation.py`, which sources the bundled `.bashrc` in an isolated non-interactive `bash` with controlled `HOME` and `PATH` values and runs `shellinit` on isolated home directories.
 
 ### 4.2 Verification Requirements
 - **TST-001**: MUST verify REQ-001, REQ-002, REQ-047, REQ-066, REQ-196, and REQ-197 by invoking `shell_scripts.core.main`, passing only if return codes, grouped help/error outputs, dedicated Trusted-Publisher Bootstrap section rendering, and startup OS-detection invocation match specified behavior.
@@ -411,6 +416,7 @@ The `vibe` YOLO launcher (REQ-211) is covered by `tests/test_tst_028_vibe_comman
 - **TST-026**: MUST verify DES-071 through DES-073 by rendering the shared box-table renderer output and `--print` output on an isolated HOME directory, passing only if corner, border, and header-separator glyphs match the declared sets.
 - **TST-027**: MUST verify `shellinit` help, version selection and reporting, overwrite and link handling, resource and destination failures, and release rules against the bundled dotfiles.
 - **TST-028**: MUST verify REQ-211 by monkeypatching `subprocess.run` and `require_commands`, passing only if the `vibe --yolo` argv vector, inherited stdio with blocking wait, propagated return codes, and registry and global-help exposure match specifications.
+- **TST-029**: MUST verify PRJ-012, DES-081, REQ-212, and REQ-213 by sourcing the bundled `.bashrc` in an isolated `bash` and by running `shellinit` on isolated `HOME` and `PATH` values.
 
 ## 5. Evidence
 
@@ -455,3 +461,4 @@ The `vibe` YOLO launcher (REQ-211) is covered by `tests/test_tst_028_vibe_comman
 | DES-071 through DES-073, TST-026 | `src/shell_scripts/config_cli.py`; `tests/test_tst_026_ascii_table_style.py` | `_render_box_table` | Shared box-table renderer emits rounded corner glyphs `╭ ╮ ╰ ╯`, single-line frame glyphs, and the double-line `╞ ═ ╪ ╡` header separator; the dedicated suite asserts the glyph sets on renderer output and `--print` collection tables. |
 | PRJ-011, DES-078 through DES-080, REQ-205 through REQ-210, TST-027 | `src/shell_scripts/commands/shellinit.py`, `src/shell_scripts/shell_init/`, `pyproject.toml`, `.galias.conf`, `tests/test_tst_027_shellinit.py` | `run`, `_install_dotfiles`, `print_help`, `ver_rules` | The installed CLI validates the bundled versions, compares local versions, atomically installs selected dotfiles, and prints before and after versions. Tests exercise skipped and updated files, failure behavior, and the release rule for all nine assets. |
 | REQ-211, REQ-064 | `src/shell_scripts/commands/vibe.py`; `src/shell_scripts/commands/_yolo_common.py`; `src/shell_scripts/core.py` | `run`, `run_yolo_cli`, `HELP_SECTION_COMMANDS` | `vibe` delegates to the shared YOLO CLI launcher and executes `vibe --yolo` plus pass-through args via `subprocess.run` with inherited stdio and blocking wait; no Git repository root validation; listed in the AI Commands help section. |
+| PRJ-012, DES-081, REQ-212, REQ-213, TST-029 | `src/shell_scripts/shell_init/.bashrc`; `src/shell_scripts/commands/shellinit.py`; `tests/test_tst_029_shellinit_activation.py` | `_is_on_path`, `_print_activation_hint`, `run` | The bundled `.bashrc` runs the idempotent local tool-directory `PATH` loop outside its interactive block, so non-login shells add `$HOME/.local/bin` once it exists; after a successful run `shellinit` prints an activation hint and warns when `<home>/.local/bin` exists but is missing from `PATH`. |
