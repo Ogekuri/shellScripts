@@ -68,6 +68,8 @@ uv tool install shellscripts
 
 Later upgrades are managed by the CLI itself with `s --upgrade` (see the User's Guide).
 
+`uv tool install` places the `shellscripts` and `s` executables in `~/.local/bin`. If that directory is not on your `PATH` yet (common on a fresh desktop session whose login shell ran before the directory existed), run `uvx shellscripts shellinit` once and open a new terminal: the bundled `.bashrc` adds `~/.local/bin` to `PATH` in non-login shells as well (see `shellinit` in the User's Guide).
+
 ### Configure (Optional)
 
 The CLI works out of the box with built-in defaults. To generate the default configuration file:
@@ -267,11 +269,13 @@ s --info dispatch
 | `meld-highlight-theme` | Create `<id>-highlight` Meld/GtkSourceView color schemes with red inline highlighting. |
 | `chrome-debug` | Launch Google Chrome detached with remote debugging on port 9222. |
 | `net` | Print network status (`status`) and activate/deactivate VLANs (`vlan <id> up\|down`). |
-| `shellinit` | Install or update nine bundled shell dotfiles in `$HOME` and report each file's previous and final version. |
+| `shellinit` | Install or update nine bundled shell dotfiles in `$HOME`, report each file's previous and final version, then print an activation hint and warn when `~/.local/bin` is not on your `PATH`. |
 | `npm-bootstrap-trust` | Publish a 0.0.0 placeholder with dist-tag `bootstrap` and register the GitHub Trusted Publisher. |
 | `cargo-bootstrap-trust` | Bootstrap a 0.0.0 placeholder crates.io crate and register the GitHub Trusted Publisher. |
 
 Run `s shellinit` to install missing dotfiles and replace older or unversioned ones with the bundled copies. It keeps files with the same or a newer version and reports the before and after version for each file. Symbolic links are treated as unversioned and replaced with regular files.
+
+After a successful run `shellinit` prints `Open a new terminal or run '. ~/.bashrc' to load the installed configuration.` and, when `~/.local/bin` exists but is not on your `PATH`, the warning `[WARN] <home>/.local/bin is not on your PATH; open a new terminal or run '. ~/.bashrc' to add it.` so the `shellscripts` and `s` executables installed there by `uv tool install` become reachable. The bundled `.bashrc` adds the existing local tool directories (including `~/.local/bin`) to `PATH` in non-login shells too (the default in graphical terminals such as GNOME Terminal, whose shells do not read `~/.profile`) without duplicating entries already present.
 
 ## Selected Usage Examples
 
