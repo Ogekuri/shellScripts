@@ -46,7 +46,7 @@ PDF/DICOM utilities, development helpers, and editor integrations, exposed throu
 # Feature Highlights
 
 - Single CLI entrypoint with command dispatch and grouped built-in help (`shellscripts` and alias `s`).
-- YOLO-mode launchers for AI CLIs (`agy`, `claude`, `codex`, `copilot`, `opencode`) and project-root IDE launchers (`vscode`, `vsinsider`).
+- YOLO-mode launchers for AI CLIs (`agy`, `claude`, `codex`, `copilot`, `opencode`, `vibe`) and project-root IDE launchers (`vscode`, `vsinsider`).
 - PDF workflow commands for crop, merge, split, TOC cleanup, and tiling.
 - DICOM helpers (`dicom2jpg`, `dicomviewer`) and video transcoders (`video2h264`, `video2h265`).
 - Project maintenance and automation commands (`clean`, `venv`, `tests`, `doxygen`, `ubuntu-dark-theme`).
@@ -94,7 +94,7 @@ s <command> [args...]
 - Python `>=3.11`.
 - Astral `uv` is the supported install and launcher tool (`uv tool install`, `uvx`, `uv run`); the package also runs as `python -m shell_scripts`.
 - Git is required for project-root commands (`clean`, `venv`, `tests`, `doxygen`, `vscode`, `vsinsider`).
-- AI CLI launchers (`agy`, `claude`, `codex`, `copilot`, `opencode`) execute in the current directory without Git root validation.
+- AI CLI launchers (`agy`, `claude`, `codex`, `copilot`, `opencode`, `vibe`) execute in the current directory without Git root validation.
 - Command-specific external tools are required only for related commands:
   - `doxygen` (plus optional `make` and `pdflatex`) for `doxygen`.
   - `gs`, `pdfinfo`, `qpdf`, `pdftk`, `plakativ` for PDF commands.
@@ -242,6 +242,7 @@ s --info dispatch
 | `codex` | Launch Codex CLI in YOLO mode (`codex --yolo`). |
 | `copilot` | Launch Copilot CLI in YOLO mode (`copilot --yolo`; alternative `--allow-all` documented in help). |
 | `opencode` | Launch OpenCode CLI in auto-approval mode (`opencode --auto`). |
+| `vibe` | Launch Mistral Vibe CLI in YOLO mode (`vibe --yolo`). |
 | `clean` | Find and delete cache directories under the project root (or a passed directory). |
 | `venv` | Recreate `.venv` and install `requirements.txt` if present. |
 | `tests` | Ensure/create `.venv` and run pytest (arguments passed through). |
