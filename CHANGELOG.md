@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.30.0](https://github.com/Ogekuri/shellScripts/compare/v0.29.0..v0.30.0) - 2027-01-01
+### ⛰️  Features
+- add .bashrc PATH loop and activation hint for ~/.local/bin [useReq] *(shellinit)*
+- add vibe YOLO launcher command executing vibe --yolo [useReq] *(vibe)*
+  Add REQ-211/TST-028, register the Mistral Vibe CLI in the shared YOLO
+  registry, add the thin command module and AI help entry, and cover the
+  launcher with unit tests. [useReq]
+
+### 🐛  Bug Fixes
+- Update .usereq.conf file.
+- .usereq.conf file.
+
 ## [0.29.0](https://github.com/Ogekuri/shellScripts/compare/v0.28.0..v0.29.0) - 2026-12-30
 ### ⛰️  Features
 - install bundled local shell configuration [useReq] *(shellinit)*
@@ -934,6 +946,7 @@
 - \[0.27.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.27.0
 - \[0.28.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.28.0
 - \[0.29.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.29.0
+- \[0.30.0\]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.30.0
 
 [0.1.0]: https://github.com/Ogekuri/shellScripts/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/shellScripts/compare/v0.1.0..v0.2.0
@@ -964,3 +977,4 @@
 [0.27.0]: https://github.com/Ogekuri/shellScripts/compare/v0.26.0..v0.27.0
 [0.28.0]: https://github.com/Ogekuri/shellScripts/compare/v0.27.0..v0.28.0
 [0.29.0]: https://github.com/Ogekuri/shellScripts/compare/v0.28.0..v0.29.0
+[0.30.0]: https://github.com/Ogekuri/shellScripts/compare/v0.29.0..v0.30.0
