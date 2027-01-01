@@ -98,6 +98,12 @@ YOLO_CLI_REGISTRY: tuple[YoloCliSpec, ...] = (
             "no formal --yolo flag exists."
         ),
     ),
+    YoloCliSpec(
+        command="vibe",
+        executable="vibe",
+        option="--yolo",
+        note="Skips confirmation prompts for the entire session.",
+    ),
 )
 
 ## @var YOLO_CLI_INDEX
@@ -174,7 +180,7 @@ def run_yolo_cli(command: str, args: list[str]) -> int:
     @return {int} Child process return code.
     @throws {KeyError} If the command token is not registered.
     @satisfies REQ-014, REQ-015, REQ-017, REQ-018, REQ-085,
-        REQ-055, REQ-056, REQ-064
+        REQ-211, REQ-055, REQ-056, REQ-064
     """
     spec = get_yolo_spec(command)
     cmd = [spec.executable, spec.option] + args

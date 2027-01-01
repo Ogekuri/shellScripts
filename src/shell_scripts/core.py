@@ -89,6 +89,7 @@ HELP_SECTION_COMMANDS = (
             "codex",
             "copilot",
             "opencode",
+            "vibe",
         ),
     ),
     (

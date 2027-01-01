@@ -334,6 +334,9 @@
       - `opencode.run(...)`: Launch OpenCode CLI in auto-approval mode via the shared launcher command token `opencode --auto` [`src/shell_scripts/commands/opencode.py`]
         - `_yolo_common.run_yolo_cli(...)`: Shared registry-based launcher resolving the declarative record, validating executable availability, and executing the fixed YOLO command vector via blocking subprocess run with no Git repository root validation [`src/shell_scripts/commands/_yolo_common.py`]
           - `require_commands(...)`: Resolve and validate command executable path before subprocess invocation [`src/shell_scripts/utils.py`]
+      - `vibe.run(...)`: Launch Mistral Vibe CLI in YOLO mode via the shared launcher `vibe --yolo` and document it in inline help [`src/shell_scripts/commands/vibe.py`]
+        - `_yolo_common.run_yolo_cli(...)` [`src/shell_scripts/commands/_yolo_common.py`] -> see `_yolo_common.run_yolo_cli(...)`
+          - `require_commands(...)` [`src/shell_scripts/utils.py`] -> see `require_commands(...)`
       - `diff_cmd.run(...)`: Generic differ wrapper [`src/shell_scripts/commands/diff_cmd.py`]
         - `get_dispatch_profile(...)`: Resolve command-category and fallback vectors for diff from runtime config [`src/shell_scripts/config.py`]
           - `_normalize_categories(...)`: Validate category command map payload [`src/shell_scripts/config.py`]

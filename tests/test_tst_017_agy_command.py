@@ -7,12 +7,12 @@
   pure stdout rendering), `shell_scripts.commands._yolo_common.run_yolo_cli`
   (Level 1: executable resolution, subprocess boundary),
   thin delegation in
-  `shell_scripts.commands.{agy,claude,codex,copilot,opencode}.run` (Level 1),
+  `shell_scripts.commands.{agy,claude,codex,copilot,opencode,vibe}.run` (Level 1),
   registry/global-help exposure (Level 0 lookups).
   External dependencies isolated: `subprocess.run`,
   `require_commands`. The YOLO launchers perform no Git repository root
   validation, so no project-root boundary exists in this module.
-@satisfies TST-017, REQ-085, REQ-086, REQ-092, REQ-093, DES-030, DES-031
+@satisfies TST-017, REQ-085, REQ-086, REQ-092, REQ-093, REQ-211, DES-030, DES-031
 @return {None} Pytest module scope.
 """
 
@@ -22,10 +22,18 @@ import pytest
 
 import shell_scripts.commands._yolo_common as yolo_common
 from shell_scripts import core
-from shell_scripts.commands import agy, claude, codex, copilot, get_command, opencode
+from shell_scripts.commands import (
+    agy,
+    claude,
+    codex,
+    copilot,
+    get_command,
+    opencode,
+    vibe,
+)
 
 _HELP_LISTING_HEADER = "Registered YOLO CLIs (alphabetical order):"
-_YOLO_MODULES = (agy, claude, codex, copilot, opencode)
+_YOLO_MODULES = (agy, claude, codex, copilot, opencode, vibe)
 
 
 def _expected_registry_rows() -> list[str]:
@@ -50,12 +58,12 @@ def test_yolo_registry_is_alphabetically_ordered_and_complete():
       alphabetical order and that every record exposes a non-empty
       executable, an executed option, and a behavioral note.
     @return {None} Assertions only.
-    @satisfies TST-017, REQ-086, DES-030
+    @satisfies TST-017, REQ-086, REQ-211, DES-030
     """
 
     commands = [spec.command for spec in yolo_common.YOLO_CLI_REGISTRY]
 
-    assert commands == ["agy", "claude", "codex", "copilot", "opencode"]  # nosec B101 # pytest assertion
+    assert commands == ["agy", "claude", "codex", "copilot", "opencode", "vibe"]  # nosec B101 # pytest assertion
     assert commands == sorted(commands)  # nosec B101 # pytest assertion
     for spec in yolo_common.YOLO_CLI_REGISTRY:
         assert spec.executable  # nosec B101 # pytest assertion
@@ -70,7 +78,7 @@ def test_yolo_registry_records_define_expected_yolo_options():
       syntax and that only the Copilot record documents an accepted
       alternative option.
     @return {None} Assertions only.
-    @satisfies TST-017, REQ-014, REQ-015, REQ-017, REQ-018, REQ-085, REQ-093
+    @satisfies TST-017, REQ-014, REQ-015, REQ-017, REQ-018, REQ-085, REQ-093, REQ-211
     """
 
     expected_options = {
@@ -79,6 +87,7 @@ def test_yolo_registry_records_define_expected_yolo_options():
         "codex": "--yolo",
         "copilot": "--yolo",
         "opencode": "--auto",
+        "vibe": "--yolo",
     }
 
     for command, option in expected_options.items():
@@ -103,6 +112,7 @@ def test_yolo_registry_records_define_expected_yolo_options():
         (codex, ["--x"], ["--yolo", "--x"]),
         (copilot, ["--extra"], ["--yolo", "--extra"]),
         (opencode, ["--inspect"], ["--auto", "--inspect"]),
+        (vibe, ["--prompt"], ["--yolo", "--prompt"]),
     ],
 )
 def test_yolo_modules_delegate_expected_yolo_argv(
@@ -121,7 +131,7 @@ def test_yolo_modules_delegate_expected_yolo_argv(
     @param args {list[str]} Forwarded command arguments.
     @param expected_command_tail {list[str]} Expected fixed and forwarded tail.
     @return {None} Assertions only.
-    @satisfies TST-017, REQ-085, REQ-014, REQ-015, REQ-017, REQ-018, REQ-064
+    @satisfies TST-017, REQ-085, REQ-014, REQ-015, REQ-017, REQ-018, REQ-211, REQ-064
     """
 
     observed = {}

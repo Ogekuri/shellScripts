@@ -4,7 +4,7 @@
 Dictionary lookup enforces deterministic command availability; missing keys
 resolve to `None` to drive unknown-command error handling in the caller.
 @satisfies PRJ-001, PRJ-002, PRJ-003, PRJ-008, PRJ-009, PRJ-011, DES-001, DES-008,
-DES-069, DES-070, DES-078, REQ-057, REQ-058
+DES-069, DES-070, DES-078, REQ-057, REQ-058, REQ-211
 """
 
 import importlib
@@ -14,7 +14,7 @@ from types import ModuleType
 #  @brief Static map from CLI command names to importable module paths.
 #  @details Enables lazy command loading and deterministic command exposure.
 #  Removing an entry removes command discoverability and dispatch reachability.
-#  @satisfies PRJ-003, PRJ-011, DES-001, DES-078
+#  @satisfies PRJ-003, PRJ-011, DES-001, DES-078, REQ-211
 _COMMAND_MODULES = {
     "agy": "shell_scripts.commands.agy",
     "cargo-bootstrap-trust": "shell_scripts.commands.cargo_bootstrap_trust",
@@ -24,6 +24,7 @@ _COMMAND_MODULES = {
     "codex": "shell_scripts.commands.codex",
     "copilot": "shell_scripts.commands.copilot",
     "opencode": "shell_scripts.commands.opencode",
+    "vibe": "shell_scripts.commands.vibe",
     "dicom2jpg": "shell_scripts.commands.dicom2jpg",
     "dicomviewer": "shell_scripts.commands.dicomviewer",
     "diff": "shell_scripts.commands.diff_cmd",
@@ -59,7 +60,7 @@ def get_command(name: str) -> ModuleType | None:
     @param name {str} CLI command token.
     @return {ModuleType|None} Imported command module for known token; `None` otherwise.
     @throws {ImportError} If module path exists in map but import fails.
-    @satisfies PRJ-001, DES-001, DES-008, DES-069, REQ-057, REQ-058
+    @satisfies PRJ-001, DES-001, DES-008, DES-069, REQ-057, REQ-058, REQ-211
     """
     module_path = _COMMAND_MODULES.get(name)
     if module_path is None:
@@ -75,7 +76,7 @@ def get_all_commands() -> dict[str, str]:
     Time complexity O(N log N) for N commands due to key sorting.
     @return {dict[str, str]} Mapping `command_name -> description`.
     @throws {ImportError} If any mapped command module import fails.
-    @satisfies PRJ-002, DES-001, DES-008, DES-069, REQ-057, REQ-058
+    @satisfies PRJ-002, DES-001, DES-008, DES-069, REQ-057, REQ-058, REQ-211
     """
     result: dict[str, str] = {}
     for name in sorted(_COMMAND_MODULES):
